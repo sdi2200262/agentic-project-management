@@ -29,7 +29,7 @@ Apply the session selection and metadata checks in `{SKILL_PATH:apm-communicatio
 
    Proceed only with the User's explicit agreement.
 7. Ask for an archive name, or use the default: the session name, then the session ID, then a dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. If the CLI reports that the archive name exists, ask the User for another and rerun with `--name`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
-8. Read `.apm/archives/index.md`, creating it per §2.2 if it is missing or malformed, and add the new archive at the top of its table.
+8. Read `.apm/archives/index.md` and add the new archive at the top of the table that matches §2.2. If the index is missing, create it. If it exists without a matching table, leave its contents intact and append a table in the current format.
 9. If the APM session documents are version controlled, commit the archive records and the removal of the active files per the Spec's arrangement for the APM session documents. Keep linked worktrees out of that repository’s index. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and opens a new Planner conversation. Reuse the same `--session-dir` if continuing in that location.
 
 ### 1.1 Subagents
@@ -86,7 +86,7 @@ This summary reflects the session as of <date>. The deliverables may have change
 
 | Archive | Session ID | Date | Scope | Stages | Tasks |
 |---------|------------|------|-------|--------|-------|
-| [auth-rework](auth-rework/session.summary.md) | 2026-03-04-a1b2c3 | 2026-03-04 | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
+| [<archive name>](<relative link path>) | <session ID> | <YYYY-MM-DD> | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
 ```
 
-List newest archives first. Link each name to its summary, or to its folder if no summary exists, and use `—` for a missing session ID.
+List newest archives first in the current table. Link each archive name to its Session Summary (`<archive>/session.summary.md`), or to its folder (`<archive>/`) if no summary exists. URL-encode the archive folder name in the link path when needed. Use `—` for a missing session ID.
