@@ -7,11 +7,10 @@
  */
 
 import path from 'path';
-import { ARCHIVES_DIR } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { readMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { formatAssistantList } from '../core/assistants.js';
-import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives, generateArchiveName, archivePathFor } from '../services/archive.js';
+import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives, chooseArchiveName } from '../services/archive.js';
 import { confirmDestructiveAction } from '../ui/prompts.js';
 import logger from '../ui/logger.js';
 
@@ -21,7 +20,7 @@ import logger from '../ui/logger.js';
  * @param {Object} [options={}] - Command options.
  * @param {boolean} [options.list] - List archives instead of creating one.
  * @param {boolean} [options.force] - Skip confirmation prompt.
- * @param {string} [options.name] - Custom archive name.
+ * @param {string} [options.name] - Archive folder name for the current session.
  * @param {string} [options.remove] - Archive name to remove.
  * @param {boolean} [options.clear] - Clear all archives.
  * @returns {Promise<void>}
@@ -134,20 +133,19 @@ function worktreeWarnings(worktrees) {
  */
 async function createMode(roots, force, archiveName) {
   const { workspaceRoot, sessionParent } = roots;
-  if (!await readMetadata(sessionParent)) {
+  const metadata = await readMetadata(sessionParent);
+  if (!metadata) {
     throw CLIError.notInitialized(sessionCommand('init', roots));
   }
 
-  // Determine archive name ahead of time for the confirmation message
-  const archivesDir = path.join(sessionParent, ARCHIVES_DIR);
-  const resolvedName = archiveName || await generateArchiveName(archivesDir);
-  archivePathFor(sessionParent, resolvedName);
+  // Choose and check the archive name before confirmation
+  const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
 
   // Confirm destructive action
   if (!force) {
     const proceed = await confirmDestructiveAction(
       [
-        `Archive session records in ${path.join(archivesDir, resolvedName)} and move any linked Git worktrees there`,
+        `Archive session records in ${plannedPath} and move any linked Git worktrees there`,
         'Clear the active session after archival. Agents must stop writing first.',
         'Keep workspace instructions in place'
       ],
@@ -158,7 +156,7 @@ async function createMode(roots, force, archiveName) {
       return;
     }
   }
-  const { archivePath, worktrees } = await createArchive(sessionParent, { reason: 'archive', name: resolvedName });
+  const { archivePath, worktrees } = await createArchive(sessionParent, { reason: 'archive', name: resolvedName, expectedMetadata: metadata });
 
   // Clear content for final output
   logger.clearAndBanner();

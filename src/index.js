@@ -60,7 +60,8 @@ function displayHelp() {
   console.log(`  ${chalk.bold('-a, --assistant <id...>')}   Installation target(s) ${chalk.dim('(init, custom, add, remove)')}`);
   console.log(`  ${chalk.bold('-t, --tag <tag>')}           Specific release version ${chalk.dim('(init, custom)')}`);
   console.log(`  ${chalk.bold('-n, --name <name>')}         Name the new session ${chalk.dim('(init, custom)')}`);
-  console.log(`                              Custom archive name ${chalk.dim('(update, archive)')}`);
+  console.log(`                              Name the archive folder for the current session ${chalk.dim('(update, archive)')}`);
+  console.log(`                              ${chalk.dim('Archives default to the session name, then the session ID')}`);
   console.log(`  ${chalk.bold('-f, --force')}               Skip destructive action confirmations`);
   console.log(`                              ${chalk.dim('(init, custom, add, restore, update, archive, remove)')}`);
   console.log('');
@@ -179,7 +180,7 @@ program
   .description('Archive the selected session and install an update')
   .allowExcessArguments(false)
   .option('-f, --force', 'Skip destructive action confirmations')
-  .option('-n, --name <name>', 'Custom archive name')
+  .option('-n, --name <name>', 'Archive folder name for the current session')
   .action(async (options) => {
     try {
       await updateCommand({ ...program.opts(), ...options });
@@ -194,7 +195,7 @@ program
   .allowExcessArguments(false)
   .option('-l, --list', 'List archived sessions')
   .option('-f, --force', 'Skip destructive action confirmations')
-  .option('-n, --name <name>', 'Custom archive name')
+  .option('-n, --name <name>', 'Archive folder name for the current session')
   .option('--delete <name>', 'Delete a specific archive')
   .option('--clear', 'Delete all archives')
   .action(async (options) => {

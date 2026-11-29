@@ -10,7 +10,9 @@ import fs from 'fs-extra';
 import path from 'path';
 import { isDeepStrictEqual } from 'node:util';
 import { ARCHIVES_DIR } from '../core/constants.js';
+import { CLIError } from '../core/errors.js';
 import { readMetadata } from '../core/metadata.js';
+import { isInteractive, inputArchiveName } from '../ui/prompts.js';
 import { inspectWorktrees, moveWorktree, verifyMovedWorktree, restoreWorktree, removeWorktrees } from './worktrees.js';
 
 /**
@@ -99,6 +101,36 @@ export function archivePathFor(cwd, name) {
     throw new Error('Archive name must be a single directory name.');
   }
   return path.join(cwd, ARCHIVES_DIR, name);
+}
+
+/** Default archive folder: sessionName, then sessionId, then the legacy daily counter for older metadata. */
+export async function defaultArchiveName(cwd, metadata) {
+  return metadata.sessionName || metadata.sessionId || generateArchiveName(path.join(cwd, ARCHIVES_DIR));
+}
+
+/** Return why an archive name cannot be used, or null when it is free. */
+async function archiveNameProblem(cwd, name) {
+  try {
+    if (await fs.pathExists(archivePathFor(cwd, name))) return `Archive "${name}" already exists. Pass --name to choose another name.`;
+  } catch (error) {
+    return error.message;
+  }
+  return null;
+}
+
+/**
+ * Chooses the outgoing archive name and refuses an existing folder before any confirmation.
+ * Interactive runs without --name or --force can edit the default in a prompt.
+ *
+ * @returns {Promise<{name: string, archivePath: string}>} Checked archive name and path.
+ */
+export async function chooseArchiveName(cwd, metadata, { name, force = false } = {}) {
+  name ??= !force && isInteractive()
+    ? await inputArchiveName(await defaultArchiveName(cwd, metadata), async value => await archiveNameProblem(cwd, value) || true)
+    : await defaultArchiveName(cwd, metadata);
+  const problem = await archiveNameProblem(cwd, name);
+  if (problem) throw CLIError.invalidName(problem);
+  return { name, archivePath: archivePathFor(cwd, name) };
 }
 
 async function reserveArchive(cwd, requestedName) {
@@ -243,6 +275,8 @@ export default {
   generateArchiveName,
   listArchivesWithInfo,
   countArchives,
+  defaultArchiveName,
+  chooseArchiveName,
   createArchive,
   inspectArchiveDeletion,
   inspectArchiveDeletions,

@@ -201,6 +201,30 @@ export async function inputSessionName() {
 }
 
 /**
+ * Prompts for the archive folder name, pre-filled with the default.
+ *
+ * @param {string} defaultName - Name kept when the user presses Enter.
+ * @param {Function} validate - Async check returning true or an error message.
+ * @returns {Promise<string>} Archive folder name.
+ */
+export async function inputArchiveName(defaultName, validate) {
+  requireInteractive('Archive name:', 'Pass -n <name> to choose the archive name.');
+  logger.clearAndBanner();
+  console.log('  ' + chalk.dim('Choose the folder name for this archive in .apm/archives/'));
+  console.log('');
+  console.log('  ' + chalk.dim('Enter to keep the name • Ctrl+C to cancel'));
+  console.log('');
+  const result = await input({
+    message: 'Archive name:',
+    default: defaultName,
+    prefill: 'editable',
+    validate
+  });
+  logger.clearAndBanner();
+  return result;
+}
+
+/**
  * Prompts user to confirm an action.
  *
  * @param {string} message - Confirmation message.
@@ -311,6 +335,7 @@ export default {
   selectCustomRepo,
   inputRepository,
   inputSessionName,
+  inputArchiveName,
   confirmAction,
   confirmSecurityDisclaimer,
   confirmDestructiveAction,

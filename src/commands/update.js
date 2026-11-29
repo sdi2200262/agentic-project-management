@@ -7,13 +7,13 @@
  * @module src/commands/update
  */
 
-import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION, ARCHIVES_DIR } from '../core/constants.js';
+import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest, resolveUpdateTargets } from '../core/assistants.js';
 import { fetchOfficialReleases, fetchCustomReleases, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, isStableRelease, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, prepareBundleInstall, inspectBundleInstall, applyBundleInstall, assertInstructionChangesApproved } from '../services/extractor.js';
-import { createArchive, generateArchiveName, archivePathFor } from '../services/archive.js';
+import { createArchive, chooseArchiveName } from '../services/archive.js';
 import { removeInstalledFiles, validateInstalledFileRemoval, workspaceChangeDetails, instructionFileChanges } from '../services/cleanup.js';
 import { confirmDestructiveAction, confirmAction, selectRelease, selectPrompt, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
 import { getRepoSettings, addCustomRepo, updateRepoSettings } from '../core/config.js';
@@ -25,6 +25,7 @@ import path from 'path';
  *
  * @param {Object} [options={}] - Command options.
  * @param {boolean} [options.force] - Skip confirmation prompt.
+ * @param {string} [options.name] - Archive folder name for the outgoing session.
  * @returns {Promise<void>}
  */
 export async function updateCommand(options = {}) {
@@ -40,6 +41,8 @@ export async function updateCommand(options = {}) {
   if (!metadata) {
     throw CLIError.notInitialized(command('init'));
   }
+  // Check an explicit archive name before looking for releases
+  if (archiveName !== undefined) await chooseArchiveName(sessionParent, metadata, { name: archiveName });
 
   let release;
 
@@ -76,11 +79,8 @@ export async function updateCommand(options = {}) {
   assertCompatibleTargets(manifest, survivingAssistants, { sources, removeCommand: command('remove') });
   const bundles = getRequiredBundles(release, manifest, survivingAssistants);
 
-  // Pre-compute archive name for confirmation message
-  const archivesDir = path.join(sessionParent, ARCHIVES_DIR);
-  const resolvedName = archiveName || await generateArchiveName(archivesDir);
-
-  archivePathFor(sessionParent, resolvedName);
+  // Choose and check the archive name before confirmation
+  const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
 
   const readyBundles = await downloadBundles(bundles);
   const installPlan = await prepareBundleInstall(readyBundles, workspaceRoot, { sessionParent });
@@ -103,7 +103,7 @@ export async function updateCommand(options = {}) {
     const survivingList = formatAssistantList(survivingAssistants, names);
 
     const bullets = [
-      `Archive session records in ${path.join(archivesDir, resolvedName)} and move any linked Git worktrees there`,
+      `Archive session records in ${plannedPath} and move any linked Git worktrees there`,
       'Clear the active session after archival. Agents must stop writing first.',
       `Install ${release.tag_name} for ${survivingList}`,
       ...workspaceActions
@@ -135,6 +135,7 @@ export async function updateCommand(options = {}) {
   const archived = await createArchive(sessionParent, { reason: 'update', name: resolvedName, expectedMetadata: metadata });
   archiveStop();
 
+  let newMetadata;
   try {
     await removeInstalledFiles(workspaceRoot, obsoleteFiles);
 
@@ -142,7 +143,7 @@ export async function updateCommand(options = {}) {
     const newInstalledFiles = await applyBundleInstall(installPlan);
 
     // Write fresh metadata
-    const newMetadata = createMetadata({
+    newMetadata = createMetadata({
       source: metadata.source,
       repository: metadata.repository,
       releaseVersion: release.tag_name,
@@ -194,6 +195,7 @@ export async function updateCommand(options = {}) {
     for (const worktree of archived.worktrees) logger.info(`${worktree.from} -> ${worktree.to}${worktree.unfinished ? ' (unfinished work)' : ''}`);
   }
   logger.info(`Your previous session is in ${path.relative(workspaceRoot, archived.archivePath)}.`);
+  logger.info(`New session ID: ${newMetadata.sessionId}`);
   logger.showInstallationNotes(manifest, survivingAssistants, roots);
 }
 
