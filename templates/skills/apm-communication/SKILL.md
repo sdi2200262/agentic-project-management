@@ -11,7 +11,7 @@ Resolve installed skills and guides from the workspace where this conversation s
 
 Resolve a named session directory from the workspace. In paths to session files, `.apm/` means the selected directory. Keep it through recovery and working directory changes. During recovery, if you lose the session path, use the path the User supplies or ask before opening session files. If a supplied path conflicts with the established selection, ask the User before continuing. Resolve Markdown links from the document containing them.
 
-If the session has `metadata.json`, compare its `releaseVersion` with these instructions’ version (`{VERSION}`), ignoring a leading `v`. Tell the User about any mismatch before writing session files.
+If the session has `metadata.json`, compare its `releaseVersion` with these instructions’ version (`{VERSION}`), ignoring a leading `v`. Tell the User about any mismatch before writing session files. Also read its `sessionId` (the session ID) and any `sessionName`, and keep both with the session selection. Formats show them as `<session ID>` and `<session name>`; omit a field or title suffix whose value is missing.
 
 Use relevant context the User provides when starting a chat or delivering a message. Run APM commands from the workspace. For a nondefault session, pass the directory containing `.apm/` as `--session-dir` in commands you run or give the User.
 

@@ -53,6 +53,7 @@ The Handoff Log is written at `.apm/memory/handoffs/<agent-slug>/handoff-<NN>.lo
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 conversation: <number>
 stage: <N>
@@ -71,6 +72,7 @@ stage: <N>
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 conversation: <number + 1>
 handoff_log: <path of the Handoff Log>

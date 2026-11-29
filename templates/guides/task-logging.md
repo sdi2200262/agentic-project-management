@@ -56,6 +56,7 @@ The original log is `.apm/memory/stage-<NN>/task-<NN>-<MM>.log.md`; follow-ups u
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <worker-slug or manager>
 conversation: <number>
 stage: <N>
@@ -87,6 +88,7 @@ important_findings: true | false
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 conversation: <number>
 stage: <N>
@@ -103,6 +105,7 @@ log_path: <log_path from the Task Prompt>
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 conversation: <number>
 tasks:

@@ -12,7 +12,7 @@ When requested, write a short, dated account of the whole session and link the f
 
 Use these instructions in a new chat without adopting an APM role, or as the Manager at completion or early stopping. If you are the Planner or a Worker, tell the User and stop.
 
-Apply the session selection and version checks in `{SKILL_PATH:apm-communication}` before reading session documents.
+Apply the session selection and metadata checks in `{SKILL_PATH:apm-communication}` before reading session documents.
 
 ## 1. Summary and Archive
 
@@ -42,13 +42,16 @@ You may delegate useful source review or independent checks of deliverables and 
 
 ```markdown
 ---
+session_id: <session ID>
+session_name: <session name>
 date: <YYYY-MM-DDTHH:MM:SSZ>
 stages_completed: <N>
+tasks_completed: <N Done>
 total_tasks: <N planned>
 outcome: <complete | partial | incomplete>
 ---
 
-# APM Session Summary
+# APM Session Summary — <session name>
 
 ## Scope
 <The session’s intended outcomes and scope, why the work was needed, what it achieved, and any work left for later sessions>

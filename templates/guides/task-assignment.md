@@ -115,6 +115,7 @@ An agent outside APM can join the Message Bus with its own bus folder. Write it 
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 stage: <N>
 task: <M>
@@ -150,6 +151,7 @@ A batch Task Prompt sends several Tasks to one Worker in one Task Bus file. The 
 
 ```markdown
 ---
+session_id: <session ID>
 agent: <agent-slug>
 tasks:
   - stage: <N>

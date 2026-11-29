@@ -76,7 +76,7 @@ Continue with `{SKILL_PATH:apm-1-initiate-planner}` §4.
 The Spec is `.apm/spec.md`.
 
 ```markdown
-# APM Spec
+# APM Spec — <session name>
 
 <In three to five sentences: this session’s intended outcomes, the problem it addresses, its scope and its success criteria>
 
@@ -104,7 +104,7 @@ The Spec is `.apm/spec.md`.
 The Plan is `.apm/plan.md`.
 
 ```markdown
-# APM Plan
+# APM Plan — <session name>
 
 <One or two sentences on how the work described in the Spec is divided, ordered and assigned, with a reference to the Spec>
 

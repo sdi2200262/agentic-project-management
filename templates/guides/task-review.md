@@ -137,7 +137,7 @@ Update the Tracker with changes to assignments, responsibilities, Task states an
 The Tracker is `.apm/tracker.md`:
 
 ```markdown
-# APM Tracker
+# APM Tracker — <session name>
 
 ## Notes
 <Blockers, pending decisions and other context that affects current coordination, with sources and reasons. Keep notes across Stage boundaries while they still require attention.>
@@ -165,7 +165,7 @@ Revise affected Task rows and Notes together. Replace superseded information, up
 The Index is `.apm/memory/index.md`:
 
 ```markdown
-# APM Memory Index
+# APM Memory Index — <session name>
 
 ## Notes
 <Findings, limits, established User preferences and agreed changes that matter to later work, with their scope, implications and sources>
@@ -184,6 +184,15 @@ Keep Index Notes brief and limited to what later work needs. State the scope and
 Each Stage summary is `.apm/memory/stage-<NN>/stage-<NN>.summary.md`, beside its Task Logs:
 
 ```markdown
+---
+session_id: <session ID>
+stage: <N>
+date: <YYYY-MM-DDTHH:MM:SSZ>
+tasks_completed: <N Done>
+total_tasks: <N in the Stage>
+outcome: <complete | partial | incomplete>
+---
+
 # Stage <N> - <Stage Name>
 
 ## Outcome
@@ -199,6 +208,8 @@ Each Stage summary is `.apm/memory/stage-<NN>/stage-<NN>.summary.md`, beside its
 
 - Task <N>.<M>: [Original](task-<NN>-<MM>.log.md), [Follow-up 1](task-<NN>-<MM>.followup-01.log.md)
 ```
+
+`date` is the latest update. `outcome` is `complete` when the Stage is complete per §7, `partial` when at least one of its Tasks is Done, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.
 
 Group original and follow-up logs by Task and identify the final reviewed attempt. Preserve findings affecting future work, acceptance, compatibility, reproduction or unresolved risk. Keep implementation details in logs; the Index provides lasting context and navigation, the summary decisions and evidence.
 

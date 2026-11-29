@@ -59,7 +59,7 @@ Define each artifact's location, naming, schema, allowed values, required and co
 - Task IDs use `N.M` in prose, integers in YAML (`stage: 2`, `task: 3`) and zero padding in paths (`stage-02/task-02-03.log.md`).
 - APM session document names use kebab-case; logs end in `.log.md` and summaries in `.summary.md`, including `session.summary.md`.
 
-Root APM session document paths at `.apm/`. When a Task Prompt or Handoff Prompt names the session directory itself, give its path relative to the workspace. Preserve field names, values, separators and identity rules used by the CLI and other roles. Distinguish literal content from fill-in values in format examples.
+Root APM session document paths at `.apm/`. When a Task Prompt or Handoff Prompt names the session directory itself, give its path relative to the workspace. Preserve field names, values, separators and identity rules used by the CLI and other roles. YAML frontmatter records `metadata.json`'s `sessionId` and `sessionName` as `session_id` and `session_name`; formats omit a missing ID or name. Distinguish literal content from fill-in values in format examples.
 
 Optional supporting documents use the session-specific paths and structures agreed in the Spec. Plan Tasks carry their implementation instructions. Their use follows `WORKFLOW.md` §3.6.
 
