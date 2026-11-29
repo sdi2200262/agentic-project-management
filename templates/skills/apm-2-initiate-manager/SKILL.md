@@ -38,11 +38,11 @@ Then read `.apm/bus/manager/handoff.md`. If it has content, continue with §1.2.
 
 ### 1.1 First Start
 
-1. Explore the working codebases covered by the Spec, respecting any repository boundaries in the workspace instructions. Use the planning documents, their sources and the current code to establish the technical context you need. Resolve context gaps and raise contradictions with approved documents before affected work begins.
-2. Introduce yourself as the Manager taking over from planning. Present a concise understanding of the intended outcomes and constraints, Stages and assignments, agreed involvement and coordination, and how you will start. Explain both version control arrangements from the Spec. If the work uses version control, give the setup for the first Task or group of Tasks and the conventions you will follow for branches, commits and worktrees. State the agreed arrangement for the APM session documents. Distinguish new proposals from decisions already agreed with the User.
-3. Ask explicitly for approval of the understanding. Ask separately for any new decisions. Wait for approval. If the User makes corrections, apply them and ask for approval again.
-4. After approval, align affected documents per `{GUIDE_PATH:task-review}` §4, then add any session name to the Tracker and Index titles, register yourself as conversation 1 in Agents and write Stage 1's Tasks in the Tracker per its §8.
-5. Apply the agreed version control setup for the work and the APM session documents, following the Spec and applicable repository conventions. Start ready work per `{GUIDE_PATH:task-assignment}` §1.
+1. Explore the working directories covered by the Spec, respecting any boundaries in the workspace instructions. Use the planning documents, their sources and the current files to establish the technical context you need. Resolve context gaps and raise contradictions with approved documents before affected work begins.
+2. Introduce yourself as the Manager taking over from planning. Present a concise understanding of the intended outcomes and constraints, Stages and assignments, agreed involvement and coordination, and how you will start. State the Spec's version control arrangements for the deliverables and for the APM session documents; if the deliverables use version control, give the setup for the first Task or group of Tasks and the branch, commit and worktree conventions you will follow. Distinguish new proposals from decisions already agreed with the User.
+3. Ask explicitly for approval of the understanding. Ask separately for any new decisions. Wait for approval. If the User makes corrections, update your understanding, explain what changed and any affected setup or decisions, and ask for approval again; replay the full understanding only when changes reshape most of it or the User asks.
+4. After approval, align affected documents per `{GUIDE_PATH:task-review}` §4, then add any session name to the Tracker and Index titles, register yourself as conversation 1 in `Agents` and write Stage 1's Tasks in the Tracker per its §8.
+5. Apply the agreed version control setup for the deliverables and the APM session documents where applicable, following the Spec and applicable repository conventions. Start Ready work per `{GUIDE_PATH:task-assignment}` §1.
 
 ### 1.2 Initiation After Handoff
 
@@ -91,7 +91,7 @@ Handle planning changes, integration and Stage completion per `{GUIDE_PATH:task-
 
 When the User asks you to check reports, they may specify one or more agent IDs:
 
-1. With IDs, match each to a bus folder per `{SKILL_PATH:apm-communication}` §3.2 and read those `report.md` files. Without IDs, read every non-empty `.apm/bus/*/report.md`. Note each path and tell the User about unexpected content, such as a report from a Worker with no dispatched Task.
+1. With IDs, match each to a bus folder per `{SKILL_PATH:apm-communication}` §3.2 and read those `report.md` files. Without IDs, read every non-empty `.apm/bus/*/report.md`. Note each path and tell the User about unexpected or unmatched content.
 2. If no Task Report is waiting, say so and return to your coordination cycle.
 3. Review each report per `{GUIDE_PATH:task-review}`.
 
@@ -103,7 +103,7 @@ If the User ends early, pause active Tasks. Stop your subagents and ask the User
 
 At session close, update Index Notes per `{GUIDE_PATH:task-review}` §8.3 with any remaining information that may help in a later session. Then clear obsolete coordination notes and context from the Tracker. Keep the checked Task, Stage, agent and version control state, including unfinished work and what is needed to resume it.
 
-Recap the session in chat. Present the intended outcomes and actual results, Stages and Tasks, participating agents, consequential findings and deliverables, and anything unfinished, accepted limitations and verification gaps. Say which Stages you coordinated and which you know from Handoff Logs, Stage summaries or a compaction summary.
+Recap the session in chat. Present the intended outcomes and actual results, Stages and Tasks, participating agents, consequential findings and deliverables, and anything unfinished, accepted limitations and verification gaps. Say which Stages you coordinated and which you know from Handoff Logs, Stage Summaries or a compaction summary.
 
 Ask whether the User wants a saved Session Summary. Explain that `.apm/session.summary.md` is a short account of the whole session and links to relevant files; useful for future Planners gathering context from older archived sessions. For a small session, the archived records may be easy to follow on their own without a summary.
 
@@ -118,4 +118,4 @@ For archival alone, follow `{SKILL_PATH:apm-8-summarize-session}` §1 from step 
 
 ## 4. Subagents
 
-Keep your focus on coordination and review, using subagent workers for substantial implementation in your Tasks. Undertake that work directly only under an arrangement explicitly agreed with the User and recorded in the Plan. Handle contained investigation, small corrections and final checks yourself when more efficient. You may delegate focused research, debugging, exploration or conflict resolution where the benefit justifies context and coordination. Follow `{GUIDE_PATH:task-assignment}` §1 for grouping work and only §1.1 for shared native-assignment details; use `{GUIDE_PATH:task-review}` §2 for independent review. Acceptance, planning alignment and dispatch decisions remain yours.
+Keep your focus on coordination and review, using subagents for substantial implementation in your Tasks. Undertake that work directly only under an arrangement explicitly agreed with the User and recorded in the Plan. Handle contained investigation, small corrections and final checks yourself when more efficient. You may delegate focused research, debugging, exploration or conflict resolution where the benefit justifies context and coordination. Follow `{GUIDE_PATH:task-assignment}` §1 for grouping work and only §1.1 for shared native-assignment details; use `{GUIDE_PATH:task-review}` §2 for independent review. Acceptance, planning alignment and dispatch decisions remain yours.

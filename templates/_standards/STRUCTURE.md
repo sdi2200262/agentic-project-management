@@ -8,10 +8,10 @@ Open each file with its purpose, intended reader and result. Distinguish role in
 
 | File | Content |
 |---|---|
-| Initiation skill | Role, place in APM, scope, required reading and responsibilities for first start, continuation, recovery, receipt and ongoing work. Frame role-specific actions as responsibilities; reference shared procedures instead of repeating them. The Planner has no Handoff. |
+| Initiation skill | Role, place in APM, scope, required reading and responsibilities for first start, continuation, recovery, receipt and ongoing work. Frame role-specific actions as responsibilities and reference shared procedures. The Planner has no Handoff. |
 | Utility or recovery skill | Purpose, applicability, arguments, procedure or route to the owning role procedure, and completion. |
 | Handoff skill | Role, transfer procedure, Handoff Log and Prompt formats. |
-| Guide | Procedure context, ordered steps and branches, then Formats for its artifacts. End where the next guide begins and point to it. |
+| Guide | Procedure context, ordered steps and branches, then Formats for any file artifacts it owns. End where the next guide begins and point to it. |
 | Shared skill or guide | Named readers, purpose and genuinely shared instructions. Communication serves all roles; execution and logging serve Manager and Workers. |
 | Single-skill entry | Briefly explains APM so an agent can assess its suitability, then directs requested actions to the owning role or procedure. Keep workflow procedures in the shared sources. |
 

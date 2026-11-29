@@ -42,7 +42,7 @@ Each procedure is a part of the workflow. The first six each have their own guid
 
 | Term | Performed by | Definition |
 |---|---|---|
-| **Context Gathering** | Planner | Defining the session's work through at least one User exchange on each of three discovery topics, with research, analysis, design and preparation as needed, ending with approval of the complete understanding. |
+| **Context Gathering** | Planner | Defining the session's work through at least one User exchange on each of three discovery areas, with research, analysis, design and preparation as needed, ending with approval of the complete understanding. |
 | **Work Breakdown** | Planner | Turning the approved understanding into the Spec and then the Plan, each approved separately, and proposing needed updates to `AGENTS.md`. |
 | **Task Assignment** | Manager | Choosing which work to start next, assigning it to a Worker or undertaking it itself, and preparing its context. |
 | **Task Execution** | Manager, Worker | Carrying out assigned work, validating it and fixing what fails. |

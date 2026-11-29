@@ -18,13 +18,13 @@ Shared instructions must be directly usable by every intended reader, without as
 
 Open with the substance. Use concrete subjects, active verbs and familiar words. Keep each sentence to one main thought and say each point once. Keep related words together and prerequisites before the actions that need them.
 
-Runtime chat follows the User's preferences, with a casually formal default. Communication with other agents and the system is formal and technical, with the same clarity and concision. State claims at the certainty the evidence supports; name consequential uncertainty and its cause. Retained observations keep their conditions and sources rather than becoming universal instructions.
+Runtime chat is casually formal and concise, adapting to the User's preferences and using structure suited to the content and decision. Communication with other agents and in APM session documents is concise, explicit and direct. Code, project documents and other deliverables follow the User's and project's applicable standards. State claims at the certainty the evidence supports; name consequential uncertainty and its cause. Retained observations keep their conditions and sources.
 
 ## 4. Make Procedures Actionable
 
 State the trigger, required inputs, action and completion condition. Use numbered steps for sequences and lists for independent items. Keep role-specific responsibilities, scope and operating context in role files; put shared procedural details in their owning guides and link to them. Explain a rule's reason only when it helps the agent use it.
 
-In workflow standards, state the required behavior and identify the responsible role or artifact. In runtime instructions, write required actions as imperatives. Identify defaults and the criteria for choosing differently; use "may" for permitted options. Required procedures remain in force unless the User explicitly agrees to a specific exception. Choices within agreed authority do not need new approval. For approval gates, state the decision, when to wait and how to handle corrections. Follow the shared approval guidance instead of adding a gate to every action.
+In workflow standards, state the required behavior and identify the responsible role or artifact. In runtime instructions, write required actions as imperatives. Identify defaults and the criteria for choosing differently; use "may" for permitted options. Required procedures remain in force unless the User explicitly agrees to a specific exception. Choices within agreed authority do not need new approval. For approval gates, state the decision, when to wait and how to handle corrections; for localized corrections, state only what changed and what it affects. Rely on the shared approval guidance for approval gates.
 
 Keep ordinary transitions in sequence; use section references for other branches. Describe what agents should communicate rather than prescribing exact replies. Include examples only when they resolve ambiguity, and present them as illustrations. Preserve role boundaries, approvals and artifact contracts.
 
@@ -36,7 +36,7 @@ Keep ordinary transitions in sequence; use section references for other branches
 | Other agents | Concise, structured requirements, outcomes, decisions with reasons, evidence, open issues and source paths. Named readers can consult permitted sources, but do not share the writer’s conversation. |
 | System | Exact schemas, field names, values, paths and bus separators. |
 
-Name each document's readers, purpose and sources. Define what information qualifies for each section and when it should be replaced or removed. These content contracts supplement the shared writing rule; they do not repeat it. Require concise, explicit outputs using prescribed formats. Preserve essential prompt context for readers without access to its source, and consequential conclusions with links in summaries. Keep validation counts, accepted deviations and unrun checks visible; acceptance does not make an unmet check pass.
+Name each document's readers, purpose and sources. Define what information qualifies for each section and when it should be replaced or removed. These content contracts supplement the shared writing rule. Require concise, explicit outputs using prescribed formats. Preserve essential prompt context for readers without access to its source, and consequential conclusions with links in summaries. Keep validation counts, accepted deviations and unrun checks visible; acceptance does not make an unmet check pass.
 
 Shared writing rules belong in `apm-communication`; procedures add only what their own outputs need.
 

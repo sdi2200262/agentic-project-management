@@ -16,11 +16,10 @@ Before drafting, review the approved understanding. Put agreed outcomes, require
 
 Use this cycle for the Spec, then the Plan.
 
-1. Present the proposed organization and consequential choices, reasons and assumptions.
-2. In the same turn, read the target file and write the draft using its format in §5. Reuse material that fits after checking it against current sources and decisions. Distinguish agreements, recommendations and open choices.
-3. Check the saved file's section order and required fields against its format. Use §2 or §3 to check the content against the approved understanding and any document already approved for this session.
-4. Link the file. Briefly summarize its contents per §2 or §3 and explain the reasons for consequential choices. Say what comes next, ask for explicit approval and wait.
-5. Apply corrections to all affected documents, including earlier ones. Repeat steps 3 and 4 for revisions.
+1. Read the target file and write the draft using its format in §5. Reuse material that fits after checking it against current sources and decisions. Distinguish agreements, recommendations and open choices.
+2. Check the saved file's section order and required fields against its format. Use §2 or §3 to check the content against the approved understanding and any document already approved for this session.
+3. Link the file. Briefly cover how it is organized, what matters most per §2 or §3, and the reasons for consequential choices or open points. Say what comes next, ask for explicit approval and wait.
+4. If the User requests changes, even while approving, apply corrections to all affected documents, including earlier ones. Re-check each updated file per step 2, link it, explain what changed and any affected sections or decisions, say what comes next, ask for explicit approval and wait.
 
 After Plan approval, resolve any `AGENTS.md` changes per §4.
 
@@ -28,15 +27,15 @@ After Plan approval, resolve any `AGENTS.md` changes per §4.
 
 Write `.apm/spec.md` per §5.1 from the approved understanding of what the session will deliver. Reserve delivery arrangements for the Plan (§1).
 
-Group requirements and design choices by subject. Draw on the full range of Markdown, including headings, paragraphs, lists and tables. Choose the forms that make each subject easy for the User to review and the Manager to find during implementation. Name the working targets and authoritative sources. For workspace files, use paths relative to a named directory where possible. Record agreed behavior, output formats, schemas, interface contracts, constraints and acceptance criteria with the decisions they concern. Include brief reasons and relevant alternatives. Name who will settle open choices.
+Group requirements and design choices by subject. Draw on the full range of Markdown, including headings, paragraphs, lists and tables. Choose the forms that make each subject easy for the User to review and the Manager to find during implementation. Name the working targets and authoritative sources. For workspace files, use paths relative to a named directory where possible. Record agreed behavior, formats, schemas, interface contracts, constraints and acceptance criteria once, with the decisions they concern. Include brief reasons and relevant alternatives. Name who will settle open choices.
 
 Record both version control arrangements under one Spec heading, with a subsection for each. For the work, include its repositories, branch and commit conventions, and constraints on work locations, commits, integration and publication. For the APM session documents, record the agreed arrangement. Carry their effects on work and sequencing into the Plan.
 
-Write each note as a separate list item. Frame notes as observations, not instructions. Include context that applies across design subjects, such as shared assumptions, reasons, open choices or later-session scope. For a relevant alternative, explain why it still matters, when it applies and whether the choice is open or settled.
+Write each note as a separate list item. Frame notes as observations. Include context that applies across design subjects, such as shared assumptions, reasons, open choices or later-session scope. For a relevant alternative, explain why it still matters, when it applies and whether the choice is open or settled.
 
 Use supporting documents for retained material with a purpose outside the Spec, Plan, Tracker and Memory. Agree each document's purpose, path under `.apm/`, structure, maintainer and readers with the User. Reuse suitable documents and conventions and keep them easy to navigate as they grow. When supporting documents are needed, place a Supporting Documents section immediately after Notes. Give each document its own subsection and put its implementation work in Plan Tasks.
 
-Summarize the expected behavior, what counts as success and the choices or constraints that need the User's judgment. Name the delivery agreements from the approved understanding that you will carry into the Plan, such as how the User will take part, when reviews will happen and how the work will be coordinated.
+Summarize the expected behavior, what counts as success and the choices or constraints that need the User's judgment. Briefly note which delivery agreements carry into the Plan.
 
 ## 3. Plan
 
@@ -48,11 +47,11 @@ Organize the work by assignment, Task result and Stage milestone.
 - **Tasks.** Give each Task a result its assigned agent can deliver and check. Prefer to keep continuous work together when it uses the same context. Split work when its size, complexity, uncertainty, need for different expertise or opportunity to deliver and check separate results in parallel justifies the coordination. Keep routine reviews, approvals and delivery actions with the work they concern. Give them a separate Task when they involve substantial work with its own result. For bounded technical investigation, follow `{GUIDE_PATH:context-gathering}` §3 and state the completion checks and affected dependencies.
 - **Stages.** Group Tasks around a result the User can assess. Prefer fewer Stages for small sessions. Add a Stage boundary when the result guides what happens next or the User wants to assess it before further work starts. Weigh that benefit against the work that would have to wait. Within a Stage, use a Task dependency when one Task needs another’s result. Each new Stage starts after the previous one is complete and the User explicitly agrees to advance, unless a different arrangement was explicitly agreed.
 
-Record the agreed delivery approach. The Manager prepares workspaces, integrates work and pushes changes. Workers carry out their Tasks in prepared workspaces, follow the commit instructions in their Task Prompts and may delegate selected parts. The Manager uses subagents for substantial implementation and reviews their results. The Manager may carry out substantial work directly when the User explicitly agrees and the Plan records that arrangement. The Manager may handle contained investigation, small corrections and final checks directly. Let the implementation roles choose and group subagents and arrange routine independent reviews.
+Assume APM's defaults: the Manager prepares workspaces, handles integration and pushing for version-controlled changes, uses subagents for substantial implementation and reviews results, and handles contained fixes and final checks directly. Workers work in prepared workspaces, follow any commit instructions in their Task Prompts and may delegate selected parts. Record only session-specific arrangements or departures from defaults, such as agreed User involvement, Worker assignments or direct Manager implementation. Leave subagent grouping and routine independent reviews to the implementation roles.
 
 Identify what can start together, what needs an earlier result or outside prerequisite, and what lets affected work resume. Record the agreed response if prerequisites remain unresolved. Give each Task observable checks for its own result, with expected results, timing and who runs them. Identify required User or outside reviews, actions and credentials. Say when affected work pauses for their input.
 
-Write each note as a separate list item. Frame notes as observations and recommendations, not instructions to the Manager. State agreed involvement, review points, timing, update frequency, shared constraints and additional Stage checks as facts when they span Tasks. Keep Task instructions in their fields and link to those fields or the Spec for details. For later sessions, record relevant sequencing and prerequisites and refer to the Spec for scope.
+Write each note as a separate list item. Frame notes as observations and recommendations. State agreed involvement, review points, timing, update frequency, shared constraints and additional Stage checks as facts when they span Tasks. Keep Task instructions in their fields and link to those fields or the Spec for details. For later sessions, record relevant sequencing and prerequisites and refer to the Spec for scope.
 
 Note which Tasks could run in parallel or be batched and what makes that possible. For a potential blocker, say when it could arise and what work it could affect. If you recommend an option, explain when it would help. The Manager decides how to dispatch ready work within the agreed Plan.
 
