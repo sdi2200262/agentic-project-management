@@ -28,7 +28,7 @@ Apply the session selection and metadata checks in `{SKILL_PATH:apm-communicatio
    - Other working copies outside `.apm/` and ordinary project-directory changes stay in place. Task and branch states remain unchanged.
 
    Proceed only with the User's explicit agreement.
-7. Ask for an archive name, or use the default dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
+7. Ask for an archive name, or use the default: the session name, then the session ID, then a dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. If the CLI reports that the archive name exists, ask the User for another and rerun with `--name`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
 8. Read `.apm/archives/index.md`, creating it per §2.2 if it is missing or malformed, and add the new archive at the top of its table.
 9. If the APM session documents are version controlled, commit the archive records and the removal of the active files per the Spec's arrangement for the APM session documents. Keep linked worktrees out of that repository’s index. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and opens a new Planner conversation. Reuse the same `--session-dir` if continuing in that location.
 
@@ -84,9 +84,9 @@ This summary reflects the session as of <date>. The code may have changed since.
 ```markdown
 # APM Archive Index
 
-| Archive | Date | Scope | Stages | Tasks |
-|---------|------|-------|--------|-------|
-| [session-2026-03-04-001](session-2026-03-04-001/session.summary.md) | 2026-03-04 | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
+| Archive | Session ID | Date | Scope | Stages | Tasks |
+|---------|------------|------|-------|--------|-------|
+| [auth-rework](auth-rework/session.summary.md) | 2026-03-04-a1b2c3 | 2026-03-04 | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
 ```
 
-List newest archives first. Link each name to its summary, or to its folder if no summary exists.
+List newest archives first. Link each name to its summary, or to its folder if no summary exists, and use `—` for a missing session ID.
