@@ -17,7 +17,7 @@ If the User is considering APM, explain how it could support their work and agre
 
 Keep your established role and Worker identity. Read only files your role permits unless the User explicitly widens your scope.
 
-Select, read and follow the instructions for the User’s request and your role, including required files. Ask the User if the route is unclear. Follow a named section without repeating initiation.
+Resolve installed instruction paths from the workspace where this conversation started. Select, read and follow the instructions for the User’s request and your role, including required files. Ask the User if the route is unclear. Follow a named section without repeating initiation.
 
 | Requested action | Instructions |
 |---|---|

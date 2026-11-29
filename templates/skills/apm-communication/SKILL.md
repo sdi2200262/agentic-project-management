@@ -5,7 +5,15 @@ description: How APM agents write to the User, to each other and through the fil
 
 # APM {VERSION} - Communication
 
-The Planner, Manager and Workers use these instructions for communication, APM files and the Message Bus. Follow the prescribed workflow unless the User explicitly agrees to a specific change. Execution, involvement and reporting may vary around its requirements; choices within agreed authority need no new approval. Your role's guides define file formats.
+The Planner, Manager and Workers use these instructions for communication, APM session documents and the Message Bus. Follow the prescribed workflow unless the User explicitly agrees to a specific change. Execution, involvement and reporting may vary around its requirements; choices within agreed authority need no new approval. Your role's guides define file formats.
+
+Resolve installed skills and guides from the workspace where this conversation started. At startup, use the APM session directory the User names. Otherwise, check workspace guidance before defaulting to `./.apm/`. If the intended session is unclear, ask the User before opening its files.
+
+Resolve a named session directory from the workspace. In paths to session files, `.apm/` means the selected directory. Keep it through recovery and working directory changes. During recovery, if you lose the session path, use the path the User supplies or ask before opening session files. If a supplied path conflicts with the established selection, ask the User before continuing. Resolve Markdown links from the document containing them.
+
+If the session has `metadata.json`, compare its `releaseVersion` with these instructions’ version (`{VERSION}`), ignoring a leading `v`. Tell the User about any mismatch before writing session files.
+
+Use relevant context the User provides when starting a chat or delivering a message. Run APM commands from the workspace. For a nondefault session, pass the directory containing `.apm/` as `--session-dir` in commands you run or give the User.
 
 ## 1. Communicating with the User
 
@@ -37,11 +45,11 @@ When waiting, state what is pending, what allows work to resume and who acts nex
 - **Decisions.** Present the proposal or decision first, then the evidence, trade-offs and uncertainty that matter. A question says what you need to know and why, with any real options. Separate distinct decisions, including acceptance of a limit and permission to advance. At a required approval, pause affected work, apply corrections and obtain an explicit decision.
 - **User actions.** Give the location, commands or actions, expected results and what to bring back. Explain what can continue meanwhile. Remind the User of pending actions when it helps them act.
 
-  For Message Bus delivery, name the action, conversation and any agent ID, for example, "Ask the Manager to check frontend-agent’s report in its conversation." Say when the User needs a new chat. Keep repeated delivery instructions conditional when delivery is unconfirmed, for example with "if you haven't already". A Task Prompt still present in `task.md` does not establish whether execution has started.
+  Keep messages for the User to pass on brief. Add a short note only if the recipient needs new information or should pay particular attention to something in the records. Use the receiving chat's installed APM target for the invocation. For Message Bus delivery, name the action, conversation and any agent ID. Keep repeated delivery instructions conditional when delivery is unconfirmed, for example with "if you haven't already". A Task Prompt still present in `task.md` does not establish whether execution has started.
 
 ## 2. Writing for Other Agents
 
-Write APM files for the readers and purpose named in their guides. They can consult permitted sources but do not share your conversation. Use a formal, technical style with the same clarity and concision as chat:
+Write APM session documents for the readers and purpose named in their guides. They can consult permitted sources but do not share your conversation. Use a formal, technical style with the same clarity and concision as chat:
 
 - **Content.** Use plain English. Keep what the reader needs to understand the work, decide, act or resume. Remove fluff, unnecessary detail, repetition and routine execution narration.
 - **Structure.** Follow prescribed headings, fields, labels and formats so agents and the CLI can parse the record reliably. Keep each section on one subject; use compact lists or tables where they make information easier to find.

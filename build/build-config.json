@@ -3,7 +3,7 @@
     "sourceDir": "templates",
     "outputDir": "dist",
     "cleanOutput": true,
-    "minCliVersion": "1.0.4"
+    "minCliVersion": "1.0.5"
   },
   "targets": [
     {

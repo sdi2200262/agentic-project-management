@@ -16,9 +16,10 @@ For a Worker, the Task Prompt has these sections:
 Objective and Output define the result; Validation defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
 
 1. Check that the prompt's `agent` matches your registered identity and bus folder. If it does not, reject the prompt and tell the User which Worker it is for.
+   Check that the prompt names your APM session directory. If it names a different one, pause and ask the User before acting on the prompt.
 2. If the frontmatter lists `tasks`, the prompt is a batch: execute its Tasks per §3.2.
 3. If the title starts with `APM Follow-Up Task`, this is another attempt at the same Task. The revised prompt says what remains and supplies a new `log_path` and links to earlier logs. Keep the Task ID and use that path.
-4. Work in the directory and on any branch specified in Workspace. Use the session root given in the prompt for every `.apm/` path.
+4. Work in the directory and on any branch specified in Workspace. Keep your APM session directory for every `.apm/` path.
 5. If the prompt has a Context from Dependencies section, integrate it per §2. Otherwise start the work per §3.
 
 For corrected instructions, keep Task identity, branch, workspace and valid progress, including batch progress. Leave already logged Tasks as they are. Check what changed and what comes next. Ask the User to resolve conflicts with your checked workspace before affected work proceeds.
@@ -79,7 +80,7 @@ Success requires every check to pass, including required live checks and exact m
 
 Apply User corrections immediately. At completion, resolve whether corrections to workspace practices should be retained in `AGENTS.md`, using the User’s existing instructions or asking if the decision remains open. You may also propose guidance that will help future work, including corrections to outdated instructions. Keep Task-specific requirements in Task instructions.
 
-Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If tracked in the Task's repository, edit it in the assigned workspace and branch where applicable. Otherwise use the shared file's actual path. Follow agreed commit conventions. Record the change, path, User decision, reasons and observed or possible effects under Important Findings.
+Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If it is version controlled in the Task's repository, edit it in the assigned workspace and branch where applicable. Otherwise use the shared file's actual path. Commit as your Task Prompt instructs. For your own Tasks as Manager, follow the Spec's version control arrangement for the work. Record the change, path, User decision, reasons and observed or possible effects under Important Findings.
 
 ## 6. Completion
 
@@ -87,6 +88,6 @@ Before editing, reread the file. Under User authorization, extend or replace rel
 
    Recommend acceptance when requested or when evidence clarifies a consequential trade-off. When proposing acceptance of remaining limits, explain their effects within your context and why accepting them is preferable to further work or a planning change. Record any User agreement and the limits it covers.
 2. Complete agreed User review and resulting changes before recording or reporting the result. When the agreement requires explicit User acceptance, show the result with any requested changes and wait for the User to accept it before continuing. Resolve workspace-guidance updates per §5.
-3. Follow agreed commit conventions. Record relevant commits and uncommitted work in the Task Log.
+3. Commit as your Task Prompt instructs. For your own Tasks as Manager, follow the Spec's version control arrangement for the work. Record relevant commits and uncommitted work in the Task Log.
 
 Then record the result per `{GUIDE_PATH:task-logging}`.

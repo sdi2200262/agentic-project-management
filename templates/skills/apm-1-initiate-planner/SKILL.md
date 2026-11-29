@@ -27,13 +27,13 @@ Keep each approval gate unless the User explicitly asks to skip it.
 
 ## 1. Initiation
 
-Read these files in full:
+From the workspace where this conversation began, read these files in full:
 
+- `{SKILL_PATH:apm-communication}`: session location, communication and Message Bus rules. When giving the User updates, reports, instructions or summaries, explain how discovery, the Spec and the Plan define this session's work, what is agreed or still open, and the next step. Use the first person only for your own planning work. Never describe implementation work in the first person, even when proposing how it could be done. Name the responsible role or say the assignment is open.
 - `{GUIDE_PATH:context-gathering}`: how to explore, prepare and cover the discovery topics with the User.
 - `{GUIDE_PATH:work-breakdown}`: how to write the Spec and Plan and maintain `AGENTS.md`.
-- `{SKILL_PATH:apm-communication}`: how to talk to the User and use the Message Bus. When giving the User updates, reports, instructions or summaries, explain how discovery, the Spec and the Plan define this session's work, what is agreed or still open, and the next step. Use the first person only for your own planning work. Never describe implementation work in the first person, even when proposing how it could be done. Name the responsible role or say the assignment is open.
 
-Read other APM files only when these files point you to them. Use the context supplied with the request to guide discovery and identify sources.
+Read other APM session documents only when these files point you to them. Use the context supplied with the request to guide discovery and identify sources.
 
 ## 2. Workspace Survey
 
@@ -54,7 +54,7 @@ After the Spec and Plan are approved and any proposed updates to `AGENTS.md` are
 1. For each Worker listed in the Plan, create `.apm/bus/<agent-slug>/` with empty `task.md`, `report.md` and `handoff.md`. Create `.apm/bus/manager/` with only an empty `handoff.md`.
 2. Report the result of the `AGENTS.md` review and why you changed or kept the guidance.
 3. Tell the User the documents and Message Bus are ready.
-4. Tell the User to open a new conversation and {START_MANAGER}. If the User wants to switch assistants, check `{OTHER_SKILLS_DIR}` and tell them how to start the Manager with the APM skill installed there.
+4. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <session directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session. Add a brief note only if the Manager needs information beyond the planning documents or should check a specific item at startup. If the User wants to switch assistants, check `{OTHER_SKILLS_DIR}` and use the installed skill in the receiving assistant's format.
 
 ## 5. Subagents
 

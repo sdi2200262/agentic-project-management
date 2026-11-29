@@ -42,7 +42,7 @@ Shared writing rules belong in `apm-communication`; procedures add only what the
 
 ## 6. Skills and Native Actions
 
-Runtime directions name the action, conversation and any agent ID. Conversations may use different assistants and APM formats, so the sender’s installation does not determine how the receiver is invoked. Keep concrete invocation examples in installation and startup guidance; shared runtime prose describes the requested action.
+Runtime directions name the action, conversation and any agent ID. The receiving chat's installed target determines the invocation. Concrete invocation examples belong in installation, startup or delivery guidance. Shared prose describes the requested action.
 
 Describe assistant actions in plain English. Role instructions define delegation policy; procedure guides specify the work and evidence needed. Keep assistant-specific instructions in the supported placeholders defined in `STRUCTURE.md`.
 

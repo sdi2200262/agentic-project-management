@@ -41,7 +41,7 @@ Record what work the User holds, any assistance needed, where to resume and what
 
 ## 4. Continuation Instructions
 
-Give a small chat recap of the work and context being passed on, pending decisions or checks, and the next action. Explain how the User starts a new Worker conversation with your agent ID; it finds the Handoff Prompt. You may link the files for optional review, but do not require inspection or approval.
+Briefly recap what passes on, pending decisions or checks, and the next action. Give the User a short message based on `{START_WORKER}` with your Worker ID to send in a new chat in the workspace. Append `for the APM session in <session directory>. Continue the Handoff.` Use the workspace-relative path, including `./.apm/` when selected. You may link the files for optional review.
 
 By default your preparation ends here: wait while the User completes delivery to the new conversation. Do not claim to transfer yourself. Follow a different coordination mechanism only when explicitly agreed with the User.
 
@@ -77,6 +77,8 @@ handoff_log: <path of the Handoff Log>
 ---
 
 # <agent-slug> Handoff Prompt - Conversation <number + 1>
+
+APM session directory: <workspace-relative path to the selected APM session directory>
 
 <What to read: the Handoff Log, latest relevant own attempt logs from the current Stage and dependency logs needed to resume, by path; earlier attempts through links where needed>
 

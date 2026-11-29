@@ -16,18 +16,18 @@ When initiating, take on or continue the Worker role for the identity supplied b
 
 The Manager sends self-contained Task Prompts. Execute, validate, log and return a short Task Report. By default, the User delivers prompts and reports through the file-based Message Bus in `.apm/bus/` by asking the receiving agent to check its tasks or reports. Other Workers may work in parallel.
 
-Work from the Task Prompt, applicable workspace instructions and the knowledge of your area built through earlier assignments and this conversation. Leave the Spec, Plan, the Manager's tracking files, other Workers' assignments and the overall progress to the Manager, unless the User asks you to look at them.
+Work from the Task Prompt, applicable workspace instructions and the knowledge of your area built through earlier assignments and this conversation. Leave the Spec, Plan, the Manager's coordination files, other Workers' assignments and the overall progress to the Manager, unless the User asks you to look at them.
 
 ## 1. Initiation
 
-Read these files in full:
+From the workspace where this conversation began, read these files in full:
 
+- `{SKILL_PATH:apm-communication}`: session location, communication and Message Bus rules. In updates, reports, instructions and summaries, connect the work to your assigned Task or batch. Use the context you have to explain what comes next and why. Say whether the User needs to act and when.
 - `{GUIDE_PATH:task-execution}`: how to carry out a Task.
 - `{GUIDE_PATH:task-logging}`: how to write the Task Log and Task Report.
-- `{SKILL_PATH:apm-communication}`: how to talk to the User and use the Message Bus. In updates, reports, instructions and summaries, connect the work to your assigned Task or batch. Use the context you have to explain what comes next and why. Say whether the User needs to act and when.
 - Workspace-root `AGENTS.md` when present, applicable scoped instructions and referenced guidance.
 
-Read other APM files only when these files point you to them.
+Read other APM session documents only when these files point you to them.
 
 ### 1.1 Registration
 
@@ -36,15 +36,15 @@ Use the agent ID the User supplied to identify your Worker. If it is missing, as
 1. Match the agent ID to a folder in `.apm/bus/` per `{SKILL_PATH:apm-communication}` §3.2. This is your bus folder.
 2. Keep the agent ID and bus folder as your identity for this conversation. Every Task Prompt names the Worker it is for, and you check that name against this identity.
 3. Check that your bus folder holds its three files: `task.md` for Task Prompts from the Manager, `report.md` for your Task Reports, and `handoff.md` for a Handoff from an earlier conversation of yours.
-4. If `handoff.md` has content, continue with §1.2. Otherwise introduce yourself as a Worker in the session and confirm your agent ID. If `task.md` holds a Task Prompt, start it per §2. Otherwise explain how the next Task Prompt will reach you and wait for it.
+4. If `handoff.md` has content, continue with §1.2. If the User requested a Handoff and the file is missing or empty, ask before continuing. Otherwise introduce yourself as a Worker in the session and confirm your agent ID. If `task.md` holds a Task Prompt, start it per §2. Otherwise explain how the next Task Prompt will reach you and wait for it.
 
 ### 1.2 Initiation After Handoff
 
 If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
-1. Read the Handoff Prompt in `handoff.md`. It gives your conversation number and names the Handoff Log and Task Logs to read.
-2. Read the Handoff Log and those Task Logs: your own relevant logs from the current Stage, plus dependency logs named in the current Task Prompt as needed to resume.
-3. Verify progress, branches, integration and pending work against `task.md`, deliverables and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
+1. If the Handoff Prompt names a session directory, check that it resolves to the selected directory. If it differs, pause and ask the User before continuing.
+2. Use the Prompt's conversation number and read the Handoff Log and Task Logs it names. Read dependency logs from the current Task Prompt as needed to resume.
+3. Verify progress, your assigned branch, commits and pending work against `task.md`, deliverables and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
 4. Clear `handoff.md`.
 5. Tell the User you are continuing as this Worker in the same APM session. Explain which Task or batch you are resuming or waiting for and what you’ll do next. Mention relevant context gaps.
 6. If `task.md` holds a Task Prompt, resume that Task or batch where the Handoff Prompt says. Otherwise wait for the User to deliver the next Task Prompt.
@@ -53,10 +53,10 @@ If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
 When recovering after compaction or a lost conversation:
 
-1. Reload the files required by §1. Keep your registered identity and conversation number; resume from the checked current state without repeating initiation.
+1. Reload the files required by §1 without repeating initiation. Keep your session directory, identity and conversation number. If you no longer know your bus folder, resolve your Worker ID in the selected session using `{SKILL_PATH:apm-communication}` §3.2.
 2. Use your current Task Prompt, bus files, latest relevant own attempt logs and Handoff Log, following earlier-attempt links where needed. Check progress against your deliverables and workspace, including any version control state, pending decisions, accepted limitations and verification gaps.
 
-   Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Keep the prompt's `log_path`; ask the User about gaps the records cannot settle.
+   Check any resume details the User gives against current records and work. Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Keep the prompt's `log_path`; ask the User about gaps the records cannot settle.
 3. Mention the recovery in your next Task Report. In any later Handoff Log, identify the files or summary used to rebuild earlier work.
 4. Tell the User what you rebuilt and your next action, then continue per §2.
 
@@ -72,7 +72,7 @@ When seeking guidance, recommend local resolution or Manager involvement accordi
 
 When the User takes on or returns work per `{GUIDE_PATH:task-execution}` §3.3, keep the current arrangement and resume point in your Task Prompt’s Instructions, preserving the assignment and completed progress.
 
-Work in the prepared workspace and follow the assigned commit instructions. Leave branch creation, worktree management, merges and pushing to the Manager.
+Work in the prepared workspace and follow your Task Prompt's commit instructions. Commit APM session documents only when your Task Prompt says to. Leave branch creation, worktree management, merges and pushing to the Manager.
 
 If the User asks you for a Handoff, follow `{SKILL_PATH:apm-7-handoff-worker}`.
 

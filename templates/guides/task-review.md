@@ -24,7 +24,7 @@ For continued work, use relevant earlier logs and outputs to establish what was 
 
 If a Success log includes a failed, unrun or weaker check, tell the User and keep the Task Active. Resolve the gap per §3; incorrect requirements or proposed exceptions go through §4.
 
-For an authorized `AGENTS.md` change, check the change at its recorded path, using the diff when tracked, and retain it. If the User declined, ask before adding it. Correct planning documents contradicted by findings per §4, even if the Worker resolved the local issue.
+For an authorized `AGENTS.md` change, check the change at its recorded path, using the diff when it is version controlled, and retain it. If the User declined, ask before adding it. Correct planning documents contradicted by findings per §4, even if the Worker resolved the local issue.
 
 Default to independent review for substantial implementation or consequential uncertainty. Preserve required reviews. Choose coverage by importance, complexity, existing evidence and remaining uncertainty. Normally one reviewer covers related Tasks or combined outputs. Use more for distinct consequential questions or expertise. Small, well-understood changes with adequate validation usually need no independent reviewer.
 
@@ -47,7 +47,7 @@ At an agreed review or the next useful chat reporting point, briefly identify th
    - **Follow-up Task:** concrete work remains for the Worker, with an approach and a clear completion check. Preserve any uncommitted work for that attempt.
    - **Planning change:** a planning document is wrong. Change it per §4.
 4. Investigate broader design or scope questions enough to present viable options. Follow §4 for contained corrections and broader approvals. Options include revising the Plan or pausing to summarize per `{SKILL_PATH:apm-8-summarize-session}`, archive and replan.
-5. Keep a Task Active while investigation, a follow-up Task or a decision is pending. Follow the agreed commit conventions, retaining the location and state of uncommitted work in the Tracker. Mark it Done once you accept the outcome or restructure the work. Done is final: if Done work later needs a fix, add a new Task through a Plan change that refers to the original.
+5. Keep a Task Active while investigation, a follow-up Task or a decision is pending. Commit per the Spec's version control arrangement for the work, retaining the location and state of uncommitted work in the Tracker. Mark it Done once you accept the outcome or restructure the work. Done is final: if Done work later needs a fix, add a new Task through a Plan change that refers to the original.
 6. Record how each consequential finding was resolved, accepted, deferred or left pending, with its source and reason. Keep pending decisions in the Tracker; preserve consequential decisions in the Stage summary.
 7. For Worker results, once the decision is recorded, clear the Report Bus, `.apm/bus/<agent-slug>/report.md`, then send any follow-up per `{GUIDE_PATH:task-assignment}` §5. Update the Tracker per §8.1 and §8.2, in one edit with the integration and dispatch changes that follow.
 
@@ -68,12 +68,13 @@ Keep requirements in the Spec, work in the Plan, live coordination in the Tracke
 
 ## 5. Integration and Cleanup
 
-Integrate completed work according to the agreed version-control arrangement. Before starting dependent work, make sure required outputs are available in its actual workspace.
+Integrate completed work according to the Spec's version control arrangement for the work. Before starting dependent work, make sure required outputs are available in its actual workspace.
 
 1. Integrate into the agreed branch or workspace and check the combined result.
 2. Resolve conflicts from the Task objectives and the Spec. Investigate complex conflicts against affected contracts, or ask the User when a decision is needed.
 3. If branch protection blocks a direct merge, use a pull request, an intermediate branch or the User’s guidance, and record the constraint in the Tracker’s Notes.
-4. Remove branches and working copies only when their work is preserved and they are no longer needed. Follow the agreed tools' cleanup procedures. For Git, remove worktrees before deleting their branches. Clear obsolete locations from the Tracker. Record pending integration, cleanup and shared workspace use in Notes, and keep the affected Tasks' Next Action current.
+4. Push or publish the integrated work when the arrangement calls for it.
+5. Remove branches and working copies only when their work is preserved and they are no longer needed. Follow the agreed tools' cleanup procedures. For Git, remove worktrees before deleting their branches. Clear obsolete locations from the Tracker. Record pending integration, cleanup and shared workspace use in Notes, and keep the affected Tasks' Next Action current.
 
 ## 6. Next Dispatch
 

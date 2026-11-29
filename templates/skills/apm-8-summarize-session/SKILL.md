@@ -12,7 +12,7 @@ When requested, write a short, dated account of the whole session and link the f
 
 Use these instructions in a new chat without adopting an APM role, or as the Manager at completion or early stopping. If you are the Planner or a Worker, tell the User and stop.
 
-Read `{SKILL_PATH:apm-communication}` if it is not already loaded.
+Apply the session selection and version checks in `{SKILL_PATH:apm-communication}` before reading session documents.
 
 ## 1. Summary and Archive
 
@@ -21,16 +21,16 @@ Read `{SKILL_PATH:apm-communication}` if it is not already loaded.
 3. Check the planning documents, Tracker and Stage summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
 4. Write `.apm/session.summary.md` per §2.1. Count unique Task IDs from the session records and ignore copies in worktrees. Summarize conclusions where they belong and link the evidence. Say which work you remember and which you reconstructed from files or a compaction summary. In a new chat, all of it comes from the files.
 5. Link the saved summary, briefly state its conclusions and invite corrections. Apply any corrections the User gives.
-6. If the User chose a summary only, stop after reporting it. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
+6. If the User chose a summary only, stop after reporting it. CLI archival requires `.apm/metadata.json`. If it is missing, tell the User and stop. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
    - The CLI copies active session records from `.apm/` to the same relative paths under `.apm/archives/<name>/`.
    - Any linked Git worktrees under `.apm/worktrees/` move to the archive’s `worktrees/` directory at the same relative paths. They keep their uncommitted changes and links to their source repositories.
-   - The CLI verifies the moves before clearing active APM files and installed instructions. `apm init` reinstalls the instructions.
+   - The CLI verifies the moves before clearing the active session material. Installed workspace instructions remain available.
    - Other working copies outside `.apm/` and ordinary project-directory changes stay in place. Task and branch states remain unchanged.
 
    Proceed only with the User's explicit agreement.
-7. Ask for an archive name, or use the default dated name. Run `apm archive --force`, or `apm archive --force --name <name>`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
+7. Ask for an archive name, or use the default dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
 8. Read `.apm/archives/index.md`, creating it per §2.2 if it is missing or malformed, and add the new archive at the top of its table.
-9. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and then starts a new Planner conversation; the next Planner can use the archives.
+9. If the APM session documents are version controlled, commit the archive records and the removal of the active files per the Spec's arrangement for the APM session documents. Keep linked worktrees out of that repository’s index. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and opens a new Planner conversation. Reuse the same `--session-dir` if continuing in that location.
 
 ### 1.1 Subagents
 

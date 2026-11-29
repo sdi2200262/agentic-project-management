@@ -11,7 +11,7 @@ A term is defined when it names a part of the workflow an agent must find, or on
 | Term | Definition |
 |---|---|
 | **Planner** | The agent that plans the work with the User. It works in a single conversation. |
-| **Manager** | The agent that coordinates implementation: it assigns work to Workers or undertakes it, reviews results and keeps the APM files current. One Manager works at a time. |
+| **Manager** | The agent that coordinates implementation: it assigns work to Workers or undertakes it, reviews results and keeps the APM session documents current. One Manager works at a time per session. |
 | **Worker** | An agent that carries out the work the Manager assigns in one area of the work. Each Worker has its own conversation with the User. |
 
 ---
@@ -26,6 +26,16 @@ A term is defined when it names a part of the workflow an agent must find, or on
 
 ---
 
+## Locations and Documents
+
+| Term | Definition |
+|---|---|
+| **workspace** | The directory from which the User opens APM conversations and runs the CLI. Installed skills and guides resolve from here. |
+| **APM session directory** | The `.apm/` directory that holds the session’s documents. It can sit directly in the workspace or in a directory beneath it. |
+| **APM session documents** | The planning, coordination and historical documents agents maintain in the APM session directory. |
+
+---
+
 ## Procedures
 
 Each procedure is a part of the workflow. The first six each have their own guide; Handoff has its own command skills.
@@ -37,7 +47,7 @@ Each procedure is a part of the workflow. The first six each have their own guid
 | **Task Assignment** | Manager | Choosing which work to start next, assigning it to a Worker or undertaking it itself, and preparing its context. |
 | **Task Execution** | Manager, Worker | Carrying out assigned work, validating it and fixing what fails. |
 | **Task Logging** | Manager, Worker | Recording a Task's outcome; Workers also report each attempt to the Manager. |
-| **Task Review** | Manager | Reviewing reported work, deciding the next action and updating the APM files. |
+| **Task Review** | Manager | Reviewing reported work, deciding the next action and updating the APM session documents. |
 | **Handoff** | Manager, Worker | Preparing continuation in a new conversation when context runs low or the User asks. The outgoing agent records the context and explains how to continue; by default the User starts the incoming conversation. Each role's conversations are numbered. |
 
 ---
@@ -121,7 +131,7 @@ The Tracker and Memory, including the Index, Stage summaries and logs, make up t
 | **Message Bus** | The file-based system through which agents exchange messages. Each agent has its own folder, each file holds at most one message, and the User delivers messages by default unless another coordination arrangement is explicitly agreed. | `.apm/bus/` |
 | **Task Prompt** | The Manager's message giving a Worker everything needed to execute and validate a Task or batch. | |
 | **Task Report** | The Worker's short message to the Manager with a Task's outcome and the path to its Task Log, or with the outcomes of a batch. | |
-| **Handoff Prompt** | The outgoing agent's message telling the incoming agent the current state, what to read and what to do next. | |
+| **Handoff Prompt** | The outgoing agent's message identifying the APM session directory, current state, what to read and what to do next. | |
 | **Task Bus** | The file that carries Task Prompts to a Worker. | `<worker>/task.md` |
 | **Report Bus** | The file that carries a Worker's Task Reports to the Manager. | `<worker>/report.md` |
 | **Handoff Bus** | The file that carries a Handoff Prompt to the incoming agent. | `<agent-slug>/handoff.md` |

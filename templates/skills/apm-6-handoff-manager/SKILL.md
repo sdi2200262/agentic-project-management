@@ -21,7 +21,7 @@ If subagents are running when a Handoff is requested, tell the User, pause them 
 Check current state before writing either file:
 
 - Read the Tracker and each Worker’s bus files. Check progress, outputs and pending validation for your active Tasks, including subagent contributions.
-- If using version control, verify branches and integration. For Git, check worktrees as well.
+- If the work uses version control, check branches, working copies, uncommitted work and pending integration or cleanup. If the APM session documents are version controlled, check for uncommitted session documents.
 
 Check the continuation details in §3. Before writing the Handoff files, use verified state and agreed changes to update the Tracker and any affected planning documents, Index Notes and Task instructions. Record pending Task actions in the Tracker’s Next Action.
 
@@ -37,7 +37,7 @@ Record what work the User holds, any assistance needed, where to resume and what
 
 ## 4. Continuation Instructions
 
-Give a small chat recap of the work and context being passed on, pending decisions or checks, and the next action. Explain how the User starts a new Manager conversation; it finds the Handoff Prompt. You may link the files for optional review, but do not require inspection or approval.
+Briefly recap what passes on, pending decisions or checks, and the next action. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <session directory>. Continue the Handoff.` Use the workspace-relative path, including `./.apm/` when selected. You may link the files for optional review.
 
 By default your preparation ends here: wait while the User completes delivery to the new conversation. Do not claim to transfer yourself. Follow a different coordination mechanism only when explicitly agreed with the User.
 
@@ -74,10 +74,12 @@ handoff_log: <path of the Handoff Log>
 
 # Manager Handoff Prompt - Conversation <number + 1>
 
+APM session directory: <workspace-relative path to the selected APM session directory>
+
 <What to read: the Handoff Log and the Task Logs the next conversation needs, by path>
 
 ## Current State
-<Checked state: your active Tasks and progress, reports awaiting review, Workers with dispatched Tasks, work locations and pending integration or cleanup; pending alignment decisions, accepted limitations and verification gaps, with source paths>
+<Checked state: your active Tasks and progress, reports awaiting review, Workers with dispatched Tasks, work locations, pending integration or cleanup and any uncommitted session documents; pending alignment decisions, accepted limitations and verification gaps, with source paths>
 
 ## Next Action
 <The coordination step to resume with>
