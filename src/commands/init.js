@@ -9,8 +9,8 @@
 
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { createMetadata, writeMetadata, readMetadata } from '../core/metadata.js';
-import { fetchOfficialReleases, findReleaseByTag, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion } from '../services/releases.js';
+import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession } from '../core/metadata.js';
+import { fetchOfficialReleases, findReleaseByTag, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
 import { selectAssistant } from '../ui/prompts.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
@@ -22,21 +22,26 @@ import logger from '../ui/logger.js';
  * @param {Object} [options={}] - Command options.
  * @param {string} [options.tag] - Specific release tag to install.
  * @param {string[]} [options.assistant] - Assistant ID(s) to install.
+ * @param {boolean} [options.force] - Replace differing instructions without confirmation.
  * @returns {Promise<void>}
  */
 export async function initCommand(options = {}) {
-  const { tag, assistant: assistantArgs } = options;
+  const { tag, assistant: assistantArgs, force = false } = options;
 
   logger.clearAndBanner();
 
   // Fresh only — show info for existing installations
-  const existing = await readMetadata();
+  const roots = await sessionPaths(options);
+  const { workspaceRoot, sessionParent } = roots;
+  const command = action => sessionCommand(action, roots);
+  const existing = await readMetadata(sessionParent);
   if (existing) {
-    logger.warn(`Already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
+    logger.warn(`This session is already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
     logger.blank();
-    logger.info('Use "apm add" to add installation targets, "apm update" to update, or "apm archive" to start fresh.');
+    logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
   }
+  await checkFreshSession(roots);
 
   // Fetch and filter releases
   let stop = logger.progress('Fetching releases');
@@ -68,13 +73,14 @@ export async function initCommand(options = {}) {
         logger.info(`  ${r.tag_name}`, { indent: true });
       }
       logger.blank();
-      logger.info('To install a pre-release, use: apm init --tag <tag>');
+      logger.info(`To install a pre-release, run ${command('init')} --tag <tag>.`);
       return;
     }
   }
 
   // Fetch and validate manifest
   stop = logger.progress('Fetching release manifest');
+  assertSplitSupport(roots, { source: 'official', releaseVersion: release.tag_name });
   const manifest = await fetchReleaseManifest(release);
   stop();
 
@@ -111,7 +117,8 @@ export async function initCommand(options = {}) {
   const bundles = getRequiredBundles(release, manifest, assistantIds);
 
   const downloaded = await downloadBundles(bundles);
-  const installedFiles = await installBundles(downloaded, process.cwd());
+  const installedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, force });
+  if (!installedFiles) return;
 
   // Write metadata
   const metadata = createMetadata({
@@ -123,17 +130,15 @@ export async function initCommand(options = {}) {
     assistantNames: assistantNamesFromManifest(manifest, assistantIds),
     installedFiles
   });
-  await writeMetadata(metadata);
+  await writeMetadata(metadata, sessionParent);
 
-  // Clear content for final output
-  logger.clearAndBanner();
   for (const w of warnings) logger[w.level](w.msg);
   for (const id of assistantIds) {
     const assistant = manifest.assistants.find(a => a.id === id);
     if (installedFiles[id]) logger.success(`Installed ${formatAssistant(id, assistant.name)}`);
   }
   logger.success('APM initialized!');
-  logger.showInstallationNotes(manifest, assistantIds);
+  logger.showInstallationNotes(manifest, assistantIds, roots);
   console.log('');
   logger.info('New to APM? The apm-assist skill lets your assistant explain how APM works: https://github.com/sdi2200262/agentic-project-management/tree/main/skills/apm-assist');
 }

@@ -10,6 +10,50 @@ import fs from 'fs-extra';
 import path from 'path';
 import { METADATA_FILE } from './constants.js';
 
+/** Resolve --session-dir from the invocation directory without following symlinks. */
+export async function sessionPaths({ sessionDir = '.' } = {}) {
+  const workspaceRoot = process.cwd();
+  const sessionParent = path.resolve(workspaceRoot, sessionDir);
+  const relative = path.relative(workspaceRoot, sessionParent);
+  const parts = relative.split(path.sep);
+  if (path.isAbsolute(relative) || parts[0] === '..' || parts.some(part => ['.git', '.apm'].includes(part.toLowerCase()))) {
+    throw new Error('--session-dir must name a directory in the workspace that contains .apm/.');
+  }
+  let current = workspaceRoot;
+  for (const part of [...parts, '.apm']) {
+    current = path.join(current, part);
+    try {
+      if (!(await fs.lstat(current)).isDirectory()) throw new Error(`Expected a directory at ${current}`);
+    } catch (error) {
+      if (error.code === 'ENOENT') break;
+      throw error;
+    }
+  }
+  return { workspaceRoot, sessionParent, sessionDir: path.join(sessionParent, '.apm') };
+}
+
+export function sessionCommand(action, { workspaceRoot, sessionParent }) {
+  const relative = path.relative(workspaceRoot, sessionParent).split(path.sep).join('/');
+  if (!relative) return `apm ${action}`;
+  const argument = /^[a-zA-Z0-9_./-]+$/.test(relative) ? relative : `'${relative.replaceAll("'", "'\\''")}'`;
+  return `apm ${action} --session-dir ${argument}`;
+}
+
+export async function hasActiveDocuments(sessionDir) {
+  try {
+    return (await fs.readdir(sessionDir)).some(name => name !== 'archives');
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
+export async function checkFreshSession({ sessionDir }) {
+  if (await hasActiveDocuments(sessionDir)) {
+    throw new Error(`APM session documents already exist in ${sessionDir} without metadata.json. Recover the metadata for an existing CLI session. To retry a failed fresh install, move the partial documents to a safe location before retrying.`);
+  }
+}
+
 /**
  * Reads the workspace metadata file.
  *

@@ -16,6 +16,7 @@ import { updateCommand } from './commands/update.js';
 import { archiveCommand } from './commands/archive.js';
 import { addCommand } from './commands/add.js';
 import { removeCommand } from './commands/remove.js';
+import { restoreCommand } from './commands/restore.js';
 import { statusCommand } from './commands/status.js';
 import { CLI_VERSION } from './core/constants.js';
 import { CLIError } from './core/errors.js';
@@ -44,13 +45,14 @@ function displayHelp() {
   console.log(chalk.gray('Usage:') + ' ' + chalk.white('apm [command] [options]'));
   console.log('');
   console.log(chalk.cyan.bold('Commands:'));
-  console.log(`  ${chalk.bold('init')}              Initialize APM with official releases`);
-  console.log(`  ${chalk.bold('custom')}            Install from a custom repository`);
-  console.log(`  ${chalk.bold('update')}            Archive the session, then install an update from the installed source`);
-  console.log(`  ${chalk.bold('archive')}           Archive the current session or manage archives`);
-  console.log(`  ${chalk.bold('add')}               Add installation target(s) to existing installation`);
-  console.log(`  ${chalk.bold('remove')}            Remove installation target(s) from installation`);
-  console.log(`  ${chalk.bold('status')}            Show installation status`);
+  console.log(`  ${chalk.bold('init')}              Create a session from official templates`);
+  console.log(`  ${chalk.bold('custom')}            Create a session from custom templates or manage saved repositories`);
+  console.log(`  ${chalk.bold('update')}            Archive the selected session and install an update`);
+  console.log(`  ${chalk.bold('archive')}           Archive the selected session or manage its archives`);
+  console.log(`  ${chalk.bold('add')}               Add installation targets for the selected session`);
+  console.log(`  ${chalk.bold('remove')}            Remove installation targets for the selected session`);
+  console.log(`  ${chalk.bold('restore')}           Restore workspace instructions from the recorded release`);
+  console.log(`  ${chalk.bold('status')}            Show session metadata and check for workspace instruction files`);
   console.log('');
   console.log(chalk.gray('Official installation targets: agents (AGENTS.md and .agents/skills/), claude (Claude Code).'));
   console.log('');
@@ -59,7 +61,7 @@ function displayHelp() {
   console.log(`  ${chalk.bold('-t, --tag <tag>')}           Specific release version ${chalk.dim('(init, custom)')}`);
   console.log(`  ${chalk.bold('-n, --name <name>')}         Custom archive name ${chalk.dim('(update, archive)')}`);
   console.log(`  ${chalk.bold('-f, --force')}               Skip destructive action confirmations`);
-  console.log(`                              ${chalk.dim('(update, archive, remove, custom --remove-repo/--clear)')}`);
+  console.log(`                              ${chalk.dim('(init, custom, add, restore, update, archive, remove)')}`);
   console.log('');
   console.log(chalk.cyan.bold('Custom Repository (apm custom):'));
   console.log(`  ${chalk.bold('-r, --repo <repo>')}         Repository in owner/repo format`);
@@ -74,6 +76,8 @@ function displayHelp() {
   console.log(`  ${chalk.bold('--clear')}                   Delete all archives`);
   console.log('');
   console.log(chalk.cyan.bold('Global:'));
+  console.log(`  ${chalk.bold('--session-dir <dir>')}       Use <dir>/.apm/ for session documents and metadata (default: ./.apm/)`);
+  console.log('                              APM manages instruction files in the current directory.');
   console.log(`  ${chalk.bold('-v, -V, --version')}         Show version number`);
   console.log(`  ${chalk.bold('-h, --help')}                Show help`);
   console.log('');
@@ -99,6 +103,7 @@ const program = new Command();
 program
   .name('apm')
   .description('Agentic Project Management CLI')
+  .option('--session-dir <dir>', 'Use <dir>/.apm/ for session documents and metadata (default: ./.apm/)')
   .version(CLI_VERSION, '-v, -V, --version')
   .allowUnknownOption(true)
   .configureHelp({
@@ -109,7 +114,7 @@ program
   });
 
 // Known command names for typo suggestions
-const KNOWN_COMMANDS = ['init', 'custom', 'update', 'archive', 'add', 'remove', 'status'];
+const KNOWN_COMMANDS = ['init', 'custom', 'update', 'archive', 'add', 'remove', 'restore', 'status'];
 
 // Default action (no command or unknown command)
 program.action(() => {
@@ -131,14 +136,15 @@ program.action(() => {
 
 program
   .command('init')
-  .description('Initialize APM with official releases')
+  .description('Create a session from official templates')
   .argument('[extras...]')
   .option('-t, --tag <tag>', 'Install specific release version')
   .option('-a, --assistant <ids...>', 'Installation target(s) to install')
+  .option('-f, --force', 'Replace differing instructions without confirmation')
   .action(async (extras, options) => {
     checkStrayArgs(extras, 'init');
     try {
-      await initCommand(options);
+      await initCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -146,7 +152,7 @@ program
 
 program
   .command('custom')
-  .description('Install from a custom repository')
+  .description('Create a session from custom templates or manage saved repositories')
   .argument('[extras...]')
   .option('-r, --repo <repo>', 'Repository in owner/repo format')
   .option('-t, --tag <tag>', 'Install specific release version (requires --repo)')
@@ -159,7 +165,7 @@ program
   .action(async (extras, options) => {
     checkStrayArgs(extras, 'custom');
     try {
-      await customCommand(options);
+      await customCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -167,12 +173,13 @@ program
 
 program
   .command('update')
-  .description('Archive the session, then install an update from the installed source')
+  .description('Archive the selected session and install an update')
+  .allowExcessArguments(false)
   .option('-f, --force', 'Skip destructive action confirmations')
   .option('-n, --name <name>', 'Custom archive name')
   .action(async (options) => {
     try {
-      await updateCommand(options);
+      await updateCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -180,7 +187,8 @@ program
 
 program
   .command('archive')
-  .description('Archive the current session or manage archives')
+  .description('Archive the selected session or manage its archives')
+  .allowExcessArguments(false)
   .option('-l, --list', 'List archived sessions')
   .option('-f, --force', 'Skip destructive action confirmations')
   .option('-n, --name <name>', 'Custom archive name')
@@ -188,7 +196,7 @@ program
   .option('--clear', 'Delete all archives')
   .action(async (options) => {
     try {
-      await archiveCommand(options);
+      await archiveCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -196,13 +204,14 @@ program
 
 program
   .command('add')
-  .description('Add installation target(s) to existing installation')
+  .description('Add installation targets for the selected session')
   .argument('[extras...]')
   .option('-a, --assistant <ids...>', 'Installation target(s) to add')
+  .option('-f, --force', 'Replace differing instructions without confirmation')
   .action(async (extras, options) => {
     checkStrayArgs(extras, 'add');
     try {
-      await addCommand(options);
+      await addCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -210,14 +219,27 @@ program
 
 program
   .command('remove')
-  .description('Remove installation target(s) from installation')
+  .description('Remove installation targets for the selected session')
   .argument('[extras...]')
   .option('-a, --assistant <ids...>', 'Installation target(s) to remove')
   .option('-f, --force', 'Skip destructive action confirmations')
   .action(async (extras, options) => {
     checkStrayArgs(extras, 'remove');
     try {
-      await removeCommand(options);
+      await removeCommand({ ...program.opts(), ...options });
+    } catch (err) {
+      handleError(err);
+    }
+  });
+
+program
+  .command('restore')
+  .description('Restore workspace instructions from the recorded release')
+  .allowExcessArguments(false)
+  .option('-f, --force', 'Replace differing instructions without confirmation')
+  .action(async (options) => {
+    try {
+      await restoreCommand({ ...program.opts(), ...options });
     } catch (err) {
       handleError(err);
     }
@@ -225,10 +247,11 @@ program
 
 program
   .command('status')
-  .description('Show installation status')
+  .description('Show session metadata and check for workspace instruction files')
+  .allowExcessArguments(false)
   .action(async () => {
     try {
-      await statusCommand();
+      await statusCommand(program.opts());
     } catch (err) {
       handleError(err);
     }

@@ -175,9 +175,9 @@ export class CLIError extends Error {
    *
    * @returns {CLIError} Formatted error instance.
    */
-  static notInitialized() {
+  static notInitialized(command = 'apm init') {
     return new CLIError(
-      'APM has not been initialized here. Run "apm init" first.',
+      `No CLI metadata for the selected session. To create a new session, run ${command}.`,
       CLIErrorCode.NOT_INITIALIZED
     );
   }

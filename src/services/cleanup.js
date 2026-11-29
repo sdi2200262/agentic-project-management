@@ -49,6 +49,17 @@ function foldedPath(file) {
   return file.normalize('NFD').toUpperCase();
 }
 
+/** Keep workspace instruction paths out of Git internals and nested session directories. */
+export function checkAssistantPath(relativePath) {
+  const segments = relativePath.split(path.sep).map(foldedPath);
+  if (segments.includes('.GIT')) {
+    throw new Error(`Reserved installation path: ${relativePath}`);
+  }
+  if (segments.slice(1).includes('.APM')) {
+    throw new Error(`Assistant file overlaps a nested APM session directory: ${relativePath}`);
+  }
+}
+
 /** Check every file selected for removal before changing the installation. */
 export async function validateInstalledFileRemoval(cwd, installedFiles, assistantIds = null) {
   const selected = new Set();
@@ -61,6 +72,7 @@ export async function validateInstalledFileRemoval(cwd, installedFiles, assistan
         || relative.startsWith('..' + path.sep) || relative.split(path.sep)[0] === '.apm') {
         throw new Error(`Invalid installed file path: ${file}`);
       }
+      checkAssistantPath(relative);
       // Older metadata could record a case alias of the session directory under a target.
       if (await isSessionPath(cwd, relative.split(path.sep).join('/'))) continue;
       if (!assistantIds || assistantIds.includes(id)) {
@@ -88,7 +100,10 @@ export async function validateInstalledFileRemoval(cwd, installedFiles, assistan
           throw new Error(`Cannot remove installed file "${file}": unexpected file type at ${current}`);
         }
       } catch (error) {
-        if (error.code === 'ENOENT') break;
+        if (error.code === 'ENOENT') {
+          selected.delete(file);
+          break;
+        }
         throw error;
       }
     }
@@ -97,81 +112,47 @@ export async function validateInstalledFileRemoval(cwd, installedFiles, assistan
 }
 
 /**
- * Removes installed files for specified assistants, then cleans up
- * empty directories that belonged to those files.
- *
- * Safety rules:
- * - Only deletes files explicitly listed in installedFiles.
- * - Keeps files that an assistant staying installed also lists.
- * - Only removes directories that are parent segments of those files.
- * - Removes the assistant root directory (e.g. .agents/) only when it is empty.
- * - Stops climbing at any directory that still contains other content
- *   (user files, non-APM subdirectories, etc.).
+ * Rechecks the selected files, removes them, and prunes empty parent directories.
  *
  * @param {string} cwd - Working directory.
- * @param {Object} installedFiles - Map of assistantId to file paths.
- * @param {string[]} [assistantIds] - Assistant IDs to clean (all if omitted).
- * @returns {Promise<{removed: number, keptDirs: string[]}>} Count of removed files and list of dirs kept due to non-APM content.
+ * @param {Set<string>} files - Validated paths to remove.
  */
-export async function removeInstalledFiles(cwd, installedFiles, assistantIds = null) {
-  const files = await validateInstalledFileRemoval(cwd, installedFiles, assistantIds);
-  let removed = 0;
+export async function removeInstalledFiles(cwd, files) {
+  const root = path.resolve(cwd);
+  const currentFiles = await validateInstalledFileRemoval(root, { selected: files });
+  const parents = new Set();
 
-  // Collect every parent directory from our installed file paths.
-  // For ".github/skills/context-gathering/SKILL.md" this yields:
-  //   .github/skills/context-gathering
-  //   .github/skills
-  //   .github (the root, removed only if empty and never reported as kept)
-  // but NOT cwd.
-  const ownedDirs = new Set();
-  const rootDirs = new Set();
-
-  for (const file of files) {
+  for (const file of currentFiles) {
+    const destination = path.join(root, file);
     try {
-      await fs.unlink(path.join(cwd, file));
-      removed++;
+      await fs.unlink(destination);
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
     }
-    const segments = file.split(path.sep);
-    for (let i = segments.length - 1; i >= 1; i--) {
-      const dir = path.join(cwd, ...segments.slice(0, i));
-      ownedDirs.add(dir);
-      if (i === 1) rootDirs.add(dir);
+    for (let parent = path.dirname(destination); parent !== root; parent = path.dirname(parent)) {
+      parents.add(parent);
     }
   }
 
-  // Remove owned directories that are now empty, deepest first.
-  // Track dirs we skip because they still have non-APM content.
-  const sorted = [...ownedDirs].sort((a, b) => b.length - a.length);
-  const removedDirs = new Set();
-  const keptDirs = [];
-
-  for (const dir of sorted) {
+  for (const dir of [...parents].sort((a, b) => b.length - a.length)) {
     try {
-      const entries = await fs.readdir(dir);
-      if (entries.length === 0) {
-        await fs.rmdir(dir);
-        removedDirs.add(dir);
-      } else {
-        // Only report if all remaining entries are non-APM content
-        // (not a parent dir we already cleaned — that would be noise)
-        const hasRealContent = entries.some(e => !removedDirs.has(path.join(dir, e)));
-        if (hasRealContent && !rootDirs.has(dir)) {
-          keptDirs.push(path.relative(cwd, dir));
-        }
-      }
+      await fs.rmdir(dir);
     } catch {
-      // Directory already gone or inaccessible — skip
+      // Keep directories that still contain files or cannot be removed.
     }
   }
+}
 
-  // Only report leaf-level kept dirs (filter out parents of other kept dirs)
-  const leafKeptDirs = keptDirs.filter(d =>
-    !keptDirs.some(other => other !== d && other.startsWith(d + path.sep))
-  );
+export function workspaceChangeDetails(workspaceRoot, sessionDir) {
+  return [
+    `Workspace: ${workspaceRoot}`,
+    `APM session directory: ${sessionDir}`,
+    'Other sessions started in this workspace may use these files.'
+  ];
+}
 
-  return { removed, keptDirs: leafKeptDirs };
+export function instructionFileChanges(action, files) {
+  return `${action}:\n${Array.from(files, file => `  ${file}`).join('\n')}`;
 }
 
 export default { removeInstalledFiles };

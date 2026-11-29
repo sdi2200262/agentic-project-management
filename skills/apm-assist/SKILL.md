@@ -17,7 +17,7 @@ APM is a spec-driven multi-agent framework for AI-assisted software engineering.
 
 The Planner and Manager recommend involvement that helps the User understand and retain authority over the work. The User chooses its form and frequency, for example automated Manager execution, Worker conversations the User coordinates by delivering Message Bus notifications, or User-led work with assistance, and can combine them.
 
-The session's records live in `.apm/`. A Handoff moves a Manager or Worker to a new conversation; recovery rebuilds context after compaction. A session can cover part of a larger goal and can be archived for later planning.
+A Handoff moves a Manager or Worker to a new conversation; recovery rebuilds context after compaction. A session can cover part of a larger goal and can be archived for later planning.
 
 Install or upgrade the CLI with `npm install -g agentic-pm@latest`, and compare `apm --version` with the release's `minCliVersion`.
 
@@ -52,12 +52,14 @@ Paths use `https://agentic-project-management.dev`. Source documentation is in [
 
 ## 3. Installation State
 
-When the answer depends on the installation:
+Run APM from the workspace where chats start. The CLI manages instruction files there. It uses `./.apm/` for session documents and metadata by default. For a session under another directory in that workspace, pass the directory containing `.apm/` with `--session-dir` on each session command. For example, `apm restore --session-dir team` reads `team/.apm/metadata.json` and restores instructions in the current workspace.
 
-1. Read `.apm/metadata.json` for `source`, `repository`, `releaseVersion`, `cliVersion`, `assistants` (installed target IDs) and `installedFiles`.
+Sessions started in the same workspace share installed instructions. The User coordinates overlapping work across them. Manage a nested workspace’s own instructions from that workspace. If the assistant shows two skills with the same name, use the path in the intended workspace.
+
+1. Run `apm status` from the workspace with the intended session selected. It shows the expected release and checks whether the recorded instruction paths exist. Read the session's `metadata.json` for details.
 2. Run `apm --version` for the current CLI version. Metadata records the CLI version that most recently installed or updated the templates, or added or removed a target.
-3. Inspect relevant installed files and session records. Missing or unfamiliar metadata needs investigation against the installed release's source before choosing an update procedure.
-4. If APM is not installed, guide the User through `apm init` or `apm custom` as appropriate.
+3. Inspect relevant workspace instructions and session records. If metadata is missing or unfamiliar, check the source for the expected release before choosing an update procedure.
+4. Use `apm init` or `apm custom` for a new session. After cloning a repository that version-controls a session's APM session documents, use `apm restore` to install its recorded instruction files from the recorded repository and release. Use it again if a pull changes the release or targets, or if the instructions need repair. Restore asks before replacing differing files. Declining cancels the restore.
 
 ## 4. Migration
 
@@ -69,9 +71,9 @@ For an installation that needs migration:
 4. Remove only identified APM-installed files. Keep User files and content whose ownership is uncertain; ask about unresolved cases. Preserve the source version in archived metadata and any summary.
 5. Complete the update or fresh installation, check it with `apm status`, and direct the User to a new Planner chat. Earlier archives remain available as planning context.
 
-### Changing Formats
+### Switching Installation Targets
 
-Updates keep the installed format. To switch, pause affected chats and preserve customised installed instructions, then run `apm remove -a <old-target>` and `apm add -a <new-target>`. Both keep `.apm/` records, and `add` installs the same release. Check with `apm status` and continue in fresh chats. On a target conflict, explain the incompatible pair and let the User choose which target to remove; `--force` does not bypass the check.
+Pause affected chats and preserve customised instructions, then run `apm remove -a <old-target>` and `apm add -a <new-target>` for the selected session. Both keep `.apm/` records. Check with `apm status` and continue in fresh chats. On a target conflict, explain the incompatible pair and let the User choose which target to remove.
 
 ## 5. Answers
 

@@ -8,9 +8,9 @@
 
 import { CLI_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { createMetadata, writeMetadata, readMetadata } from '../core/metadata.js';
+import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession } from '../core/metadata.js';
 import { getCustomRepos, addCustomRepo, removeCustomRepo, getRepoSettings, updateRepoSettings } from '../core/config.js';
-import { fetchCustomReleases, findReleaseByTag, fetchReleaseManifest, getRequiredBundles } from '../services/releases.js';
+import { fetchCustomReleases, findReleaseByTag, fetchReleaseManifest, getRequiredBundles, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
 import { selectAssistant, selectRelease, selectCustomRepo, inputRepository, confirmAction, confirmDestructiveAction, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
@@ -34,6 +34,7 @@ function isValidRepoFormat(repo) {
  * @param {string[]} [options.removeRepo] - Remove custom repository(ies).
  * @param {boolean} [options.list] - List saved custom repositories.
  * @param {boolean} [options.clear] - Clear all saved custom repositories.
+ * @param {boolean} [options.force] - Skip destructive action confirmations.
  * @returns {Promise<void>}
  */
 export async function customCommand(options = {}) {
@@ -54,22 +55,24 @@ export async function customCommand(options = {}) {
   }
 
   // Fresh only — show info for existing installations
-  const existing = await readMetadata();
+  const roots = await sessionPaths(options);
+  const { workspaceRoot, sessionParent } = roots;
+  const command = action => sessionCommand(action, roots);
+  const existing = await readMetadata(sessionParent);
   if (existing) {
-    logger.warn(`Already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
+    logger.warn(`This session is already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
     logger.blank();
-    logger.info('Use "apm add" to add installation targets, "apm update" to update, or "apm archive" to start fresh.');
+    logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
   }
+  await checkFreshSession(roots);
 
-  let hadInteractivePrompt = false;
 
   // Determine repository
   let repoString;
   if (repoArg) {
     repoString = repoArg;
   } else {
-    hadInteractivePrompt = true;
     const savedRepos = await getCustomRepos();
     if (savedRepos.length > 0) {
       const selected = await selectCustomRepo(savedRepos, {
@@ -84,7 +87,6 @@ export async function customCommand(options = {}) {
   // Security disclaimer
   const repoSettings = await getRepoSettings(repoString);
   if (!repoSettings?.skipDisclaimer) {
-    hadInteractivePrompt = true;
     const accepted = await confirmSecurityDisclaimer();
     if (!accepted) {
       logger.info('Aborted.');
@@ -108,7 +110,6 @@ export async function customCommand(options = {}) {
       throw CLIError.releaseNotFound(`${repoString} (tag: ${tag})`);
     }
   } else {
-    hadInteractivePrompt = true;
     const selectedTag = await selectRelease(releases);
     release = releases.find(r => r.tag_name === selectedTag);
   }
@@ -141,17 +142,18 @@ export async function customCommand(options = {}) {
       return;
     }
   } else {
-    hadInteractivePrompt = true;
     const header = `Found ${logger.plural(manifest.assistants.length, 'installation target')} available in ${release.tag_name}`;
     const selected = await selectAssistant(manifest.assistants, { header });
     assistantIds = [selected];
   }
 
   assertCompatibleTargets(manifest, assistantIds);
+  assertSplitSupport(roots, { source: 'custom', releaseVersion: release.tag_name });
   const bundles = getRequiredBundles(release, manifest, assistantIds);
 
   const downloaded = await downloadBundles(bundles);
-  const installedFiles = await installBundles(downloaded, process.cwd());
+  const installedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, force });
+  if (!installedFiles) return;
 
   // Write metadata
   const metadata = createMetadata({
@@ -163,7 +165,7 @@ export async function customCommand(options = {}) {
     assistantNames: assistantNamesFromManifest(manifest, assistantIds),
     installedFiles
   });
-  await writeMetadata(metadata);
+  await writeMetadata(metadata, sessionParent);
 
   // Offer to save repo (optional, so skipped without a terminal)
   let repoSaved = false;
@@ -183,8 +185,6 @@ export async function customCommand(options = {}) {
     }
   }
 
-  // Clear content for final output
-  logger.clearAndBanner();
   for (const w of warnings) logger[w.level](w.msg);
   for (const id of assistantIds) {
     const assistant = manifest.assistants.find(a => a.id === id);
@@ -192,7 +192,7 @@ export async function customCommand(options = {}) {
   }
   logger.success(`APM initialized from ${repoString}!`);
   if (repoSaved) logger.info('Repository saved.');
-  logger.showInstallationNotes(manifest, assistantIds);
+  logger.showInstallationNotes(manifest, assistantIds, roots);
 }
 
 // --- Repo management handlers ---

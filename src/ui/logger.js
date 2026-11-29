@@ -236,7 +236,7 @@ export function list(names) {
 }
 
 /** Displays release-provided guidance for successfully installed targets. */
-export function showInstallationNotes(manifest, ids) {
+export function showInstallationNotes(manifest, ids, { workspaceRoot, sessionParent, sessionDir }) {
   for (const id of ids) {
     const target = manifest.assistants.find(assistant => assistant.id === id);
     const note = target.postInstallNote?.trim()
@@ -244,6 +244,7 @@ export function showInstallationNotes(manifest, ids) {
     const label = ids.length > 1 ? `${formatAssistant(id, target.name)}: ` : '';
     info(label + note);
   }
+  if (workspaceRoot !== sessionParent) info(`For new chats, specify ${sessionDir} as the session directory.`);
 }
 
 export default {

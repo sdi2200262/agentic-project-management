@@ -6,14 +6,12 @@
  * @module src/commands/archive
  */
 
-import fs from 'fs-extra';
 import path from 'path';
-import { METADATA_FILE, ARCHIVES_DIR } from '../core/constants.js';
+import { ARCHIVES_DIR } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { readMetadata, getInstalledFiles, getAssistantNames } from '../core/metadata.js';
+import { readMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { formatAssistantList } from '../core/assistants.js';
-import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchive, clearArchives, generateArchiveName, archivePathFor } from '../services/archive.js';
-import { removeInstalledFiles, validateInstalledFileRemoval } from '../services/cleanup.js';
+import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives, generateArchiveName, archivePathFor } from '../services/archive.js';
 import { confirmDestructiveAction } from '../ui/prompts.js';
 import logger from '../ui/logger.js';
 
@@ -33,27 +31,19 @@ export async function archiveCommand(options = {}) {
 
   logger.clearAndBanner();
 
-  if (list) return listMode();
-  if (deleteArchive || clear) {
-    try {
-      return await (deleteArchive ? deleteMode(deleteArchive, force) : clearMode(force));
-    } catch (error) {
-      if (error.name !== 'ExitPromptError' && error.code !== 'NOT_INTERACTIVE') {
-        logger.warn(`Archive deletion did not complete. Check the remaining files in ${path.join(process.cwd(), ARCHIVES_DIR)} and their Git worktrees before retrying; cleanup may be partial.`);
-      }
-      throw error;
-    }
-  }
+  const roots = await sessionPaths(options);
+  if (list) return listMode(roots.sessionParent);
+  if (deleteArchive) return deleteMode(roots.sessionParent, deleteArchive, force);
+  if (clear) return clearMode(roots.sessionParent, force);
 
-  return createMode(force, name);
+  return createMode(roots, force, name);
 }
 
 /**
  * Lists archives with metadata.
  */
-async function listMode() {
-  const cwd = process.cwd();
-  const archives = await listArchivesWithInfo(cwd);
+async function listMode(sessionParent) {
+  const archives = await listArchivesWithInfo(sessionParent);
 
   if (!archives.length) {
     logger.info('No archives found.');
@@ -70,7 +60,7 @@ async function listMode() {
     console.log(`  Version:     ${metadata.releaseVersion || 'unknown'}`);
     console.log(`  Targets:     ${formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'unknown'}`);
     console.log(`  Archived:    ${metadata.archivedAt || 'unknown'}`);
-    if (metadata.archivedWorktrees?.length) console.log(`  Worktrees:   ${metadata.archivedWorktrees.length} (attached to source repositories)`);
+    if (metadata.archivedWorktrees?.length) console.log(`  Worktrees:   ${metadata.archivedWorktrees.length} (recorded at archival)`);
     if (metadata.reason) {
       console.log(`  Reason:      ${metadata.reason}`);
     }
@@ -81,9 +71,8 @@ async function listMode() {
 /**
  * Removes a single archive.
  */
-async function deleteMode(name, force) {
-  const cwd = process.cwd();
-  const archive = await inspectArchiveDeletion(cwd, name);
+async function deleteMode(sessionParent, name, force) {
+  const archive = await inspectArchiveDeletion(sessionParent, name);
   if (!archive) {
     logger.error(`Archive "${name}" not found.`);
     return;
@@ -91,7 +80,7 @@ async function deleteMode(name, force) {
 
   if (!force) {
     const proceed = await confirmDestructiveAction(
-      [`Delete archive "${name}" and all its files permanently`, ...worktreeWarnings(archive.worktrees)],
+      [`Permanently delete ${archive.archivePath} and all its files`, ...worktreeWarnings(archive.worktrees)],
       'Delete?'
     );
     if (!proceed) {
@@ -100,7 +89,7 @@ async function deleteMode(name, force) {
     }
   }
 
-  await removeArchive(cwd, name);
+  await removeArchives(sessionParent, [archive]);
   logger.clearAndBanner();
   logger.success(`Deleted archive: ${name}`);
 }
@@ -108,9 +97,8 @@ async function deleteMode(name, force) {
 /**
  * Clears all archives.
  */
-async function clearMode(force) {
-  const cwd = process.cwd();
-  const archives = await inspectArchiveDeletions(cwd);
+async function clearMode(sessionParent, force) {
+  const archives = await inspectArchiveDeletions(sessionParent);
 
   if (!archives.length) {
     logger.info('No archives to clear.');
@@ -118,7 +106,7 @@ async function clearMode(force) {
   }
 
   if (!force) {
-    const actions = archives.map(a => `Delete ${path.basename(a.archivePath)} and all its files permanently`);
+    const actions = archives.map(a => `Permanently delete ${a.archivePath} and all its files`);
     actions.push(...worktreeWarnings(archives.flatMap(a => a.worktrees)));
     const proceed = await confirmDestructiveAction(actions, `Delete all ${archives.length} archives?`);
     if (!proceed) {
@@ -127,7 +115,7 @@ async function clearMode(force) {
     }
   }
 
-  const count = await clearArchives(cwd);
+  const count = await removeArchives(sessionParent, archives);
   logger.clearAndBanner();
   logger.success(`Deleted ${logger.plural(count, 'archive')}.`);
 }
@@ -142,62 +130,44 @@ function worktreeWarnings(worktrees) {
 }
 
 /**
- * Creates an archive, cleans tracked files, and removes metadata.
+ * Creates an archive and clears the active session metadata.
  */
-async function createMode(force, archiveName) {
-  const cwd = process.cwd();
-  const metadata = await readMetadata(cwd);
-
-  if (!metadata) {
-    throw CLIError.notInitialized();
+async function createMode(roots, force, archiveName) {
+  const { workspaceRoot, sessionParent } = roots;
+  if (!await readMetadata(sessionParent)) {
+    throw CLIError.notInitialized(sessionCommand('init', roots));
   }
 
   // Determine archive name ahead of time for the confirmation message
-  const archivesDir = path.join(cwd, ARCHIVES_DIR);
+  const archivesDir = path.join(sessionParent, ARCHIVES_DIR);
   const resolvedName = archiveName || await generateArchiveName(archivesDir);
-  archivePathFor(cwd, resolvedName);
-  const archiveOpts = { reason: 'archive', name: archiveName };
+  archivePathFor(sessionParent, resolvedName);
 
   // Confirm destructive action
   if (!force) {
-    const assistantList = formatAssistantList(metadata.assistants, getAssistantNames(metadata));
     const proceed = await confirmDestructiveAction(
       [
-        `Snapshot session records into .apm/archives/${resolvedName} and move worktrees there with Git`,
-        `Agents must have stopped writing before archival starts`,
-        `Remove active session files, installed templates for ${assistantList}, and active metadata (archives are kept)`
+        `Archive session records in ${path.join(archivesDir, resolvedName)} and move any linked Git worktrees there`,
+        'Clear the active session after archival. Agents must stop writing first.',
+        'Keep workspace instructions in place'
       ],
-      'Archive and clean?'
+      'Archive this session?'
     );
     if (!proceed) {
       logger.info('Aborted.');
       return;
     }
   }
-  const installedFiles = getInstalledFiles(metadata);
-  await validateInstalledFileRemoval(cwd, installedFiles);
-  const { archivePath, worktrees } = await createArchive(cwd, archiveOpts);
-
-  try {
-    // Clean tracked files
-    await removeInstalledFiles(cwd, installedFiles);
-
-    // Delete metadata
-    const metadataPath = path.join(cwd, METADATA_FILE);
-    await fs.remove(metadataPath);
-  } catch (error) {
-    const preserved = worktrees.map(worktree => worktree.to).join(', ');
-    throw new Error(`Session preserved at ${archivePath}${preserved ? `; worktrees: ${preserved}` : ''}, but installed-file cleanup failed: ${error.message}. Check the active installation before continuing.`);
-  }
+  const { archivePath, worktrees } = await createArchive(sessionParent, { reason: 'archive', name: resolvedName });
 
   // Clear content for final output
   logger.clearAndBanner();
-  logger.success(`Archived to ${path.relative(cwd, archivePath)}`);
+  logger.success(`Archived to ${path.relative(workspaceRoot, archivePath)}`);
   if (worktrees.length) {
     logger.info(`Preserved ${logger.plural(worktrees.length, 'worktree')}; they remain attached to their source repositories.`);
     for (const worktree of worktrees) logger.info(`${worktree.from} -> ${worktree.to}${worktree.unfinished ? ' (unfinished work)' : ''}`);
   }
-  logger.info('To start a new session, run "apm init" (or "apm custom") and follow the installation guidance.');
+  logger.info(`To start a new session here, run ${sessionCommand('init', roots)} or ${sessionCommand('custom', roots)}.`);
 }
 
 export default archiveCommand;

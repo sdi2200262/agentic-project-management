@@ -8,7 +8,9 @@
 
 import fs from 'fs-extra';
 import path from 'path';
+import { isDeepStrictEqual } from 'node:util';
 import { ARCHIVES_DIR } from '../core/constants.js';
+import { readMetadata } from '../core/metadata.js';
 import { inspectWorktrees, moveWorktree, verifyMovedWorktree, restoreWorktree, removeWorktrees } from './worktrees.js';
 
 /**
@@ -62,6 +64,9 @@ export async function listArchivesWithInfo(cwd) {
       if (await fs.pathExists(metadataPath)) {
         try {
           const metadata = await fs.readJson(metadataPath);
+          if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) continue;
+          if (metadata.archivedAt !== undefined && typeof metadata.archivedAt !== 'string') continue;
+          if (metadata.assistants !== undefined && !Array.isArray(metadata.assistants)) continue;
           archives.push({ name: entry.name, metadata });
         } catch {
           // Skip archives with unreadable metadata
@@ -108,7 +113,7 @@ async function reserveArchive(cwd, requestedName) {
       return archivePath;
     } catch (error) {
       if (error.code !== 'EEXIST') throw error;
-      if (requestedName) throw new Error(`Archive "${name}" already exists. Choose another name.`);
+      if (requestedName) throw new Error(`Archive "${name}" already exists. Run the command again or choose another name.`);
     }
   }
 }
@@ -116,19 +121,24 @@ async function reserveArchive(cwd, requestedName) {
 /** Snapshot session records, relocate linked worktrees, then clear active records. */
 export async function createArchive(cwd, options = {}) {
   const apmDir = path.join(cwd, '.apm');
+  const metadata = await readMetadata(cwd);
+  if (!metadata) throw new Error(`Session metadata is missing in ${apmDir}.`);
+  if (options.expectedMetadata && !isDeepStrictEqual(metadata, options.expectedMetadata)) {
+    throw new Error('Session metadata changed before archival. Run the command again to review the current session.');
+  }
+  const entries = (await fs.readdir(apmDir)).filter(entry => entry !== 'archives');
+  if (entries.some(entry => entry.toLowerCase() === '.git')) {
+    throw new Error('The APM session directory contains Git metadata. Keep .apm/ inside the tracking repository before archiving.');
+  }
   const worktreesDir = path.join(apmDir, 'worktrees');
   const worktrees = await inspectWorktrees(worktreesDir, { repositoryHint: cwd });
-  const entries = (await fs.readdir(apmDir)).filter(entry => entry !== 'archives');
-  const metadataSrc = path.join(apmDir, 'metadata.json');
-  const metadata = await fs.pathExists(metadataSrc) ? await fs.readJson(metadataSrc) : {};
-  const trackedTopLevel = new Set((metadata.installedFiles?._apm || []).map(file => file.replace(/^\.apm\//, '').split(/[\\/]/)[0]));
-  trackedTopLevel.add('metadata.json');
-  const runtimeEntries = entries.filter(entry => !trackedTopLevel.has(entry));
   const archivePath = await reserveArchive(cwd, options.name);
   const moved = [];
   try {
     for (const entry of entries) {
-      if (entry !== 'worktrees') await fs.copy(path.join(apmDir, entry), path.join(archivePath, entry), { overwrite: false, errorOnExist: true });
+      if (entry !== 'worktrees' && entry !== 'metadata.json') {
+        await fs.copy(path.join(apmDir, entry), path.join(archivePath, entry), { overwrite: false, errorOnExist: true });
+      }
     }
     for (const worktree of worktrees) {
       const destination = path.join(archivePath, 'worktrees', path.relative(worktreesDir, worktree.from));
@@ -143,7 +153,7 @@ export async function createArchive(cwd, options = {}) {
     await fs.writeJson(path.join(archivePath, 'metadata.json'), {
       ...metadata, archivedAt: new Date().toISOString(),
       ...(options.reason ? { reason: options.reason } : {}), archivedWorktrees: relocations
-    }, { spaces: 2 });
+    }, { spaces: 2, flag: 'wx' });
   } catch (error) {
     const failures = [];
     for (const { worktree, destination } of [...moved].reverse()) {
@@ -168,49 +178,63 @@ export async function createArchive(cwd, options = {}) {
     for (const entry of entries) {
       if (entry !== 'metadata.json') await fs.remove(path.join(apmDir, entry));
     }
+    await fs.unlink(path.join(apmDir, 'metadata.json'));
   } catch (error) {
-    throw new Error(`Session preserved at ${archivePath}, but active-file cleanup failed: ${error.message}. Check both locations before continuing.`);
+    const worktreePaths = moved.map(({ destination }) => destination).join(', ');
+    const worktreeDetails = worktreePaths ? ` Linked worktrees are at ${worktreePaths}.` : '';
+    throw new Error(`Session preserved at ${archivePath}.${worktreeDetails} Active session cleanup failed: ${error.message}. Check both session locations before continuing.`);
   }
-  return { archivePath, runtimeEntries, worktrees: moved.map(({ worktree, destination }) => ({ from: worktree.from, to: destination, unfinished: !!worktree.state.status })) };
+  return { archivePath, worktrees: moved.map(({ worktree, destination }) => ({ from: worktree.from, to: destination, unfinished: !!worktree.state.status })) };
+}
+
+async function inspectDirectory(directory) {
+  const stat = await fs.lstat(directory, { bigint: true }).catch(error => {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (stat && !stat.isDirectory()) throw new Error(`Expected an archive directory at ${directory}`);
+  return stat;
 }
 
 export async function inspectArchiveDeletion(cwd, name) {
   const archivePath = archivePathFor(cwd, name);
-  if (!await fs.pathExists(archivePath)) return null;
-  if ((await fs.lstat(path.join(cwd, ARCHIVES_DIR))).isSymbolicLink()) throw new Error('Archive directory is a symbolic link.');
-  if ((await fs.lstat(archivePath)).isSymbolicLink()) throw new Error(`Archive is a symbolic link: ${archivePath}`);
+  if (!await inspectDirectory(path.dirname(archivePath))) return null;
+  const stat = await inspectDirectory(archivePath);
+  if (!stat) return null;
   const worktrees = await inspectWorktrees(path.join(archivePath, 'worktrees'), { allowOtherFiles: true });
-  return { archivePath, worktrees };
-}
-
-/** Remove archived worktrees through Git before deleting their session records. */
-export async function removeArchive(cwd, name) {
-  const plan = await inspectArchiveDeletion(cwd, name);
-  if (!plan) return false;
-  await removeWorktrees(plan.worktrees);
-  await fs.remove(plan.archivePath);
-  return true;
+  return { name, archivePath, worktrees, device: stat.dev, inode: stat.ino };
 }
 
 /** Inspect every archive before confirmation or deletion. */
 export async function inspectArchiveDeletions(cwd) {
   const archivesDir = path.join(cwd, ARCHIVES_DIR);
-  if (!await fs.pathExists(archivesDir)) return [];
-  if ((await fs.lstat(archivesDir)).isSymbolicLink()) throw new Error('Archive directory is a symbolic link.');
+  if (!await inspectDirectory(archivesDir)) return [];
   const entries = await fs.readdir(archivesDir, { withFileTypes: true });
   const plans = [];
   for (const entry of entries) {
-    if (entry.isDirectory()) plans.push(await inspectArchiveDeletion(cwd, entry.name));
+    if (!entry.isDirectory()) continue;
+    const plan = await inspectArchiveDeletion(cwd, entry.name);
+    if (plan) plans.push(plan);
   }
   return plans;
 }
 
-/** Remove archives after confirmation, checking every archive before deleting any. */
-export async function clearArchives(cwd) {
-  const plans = await inspectArchiveDeletions(cwd);
+/** Recheck the approved archives before removing any of them. */
+export async function removeArchives(cwd, plans) {
   for (const plan of plans) {
-    await removeWorktrees(plan.worktrees);
-    await fs.remove(plan.archivePath);
+    const current = await inspectArchiveDeletion(cwd, plan.name);
+    if (!current || current.device !== plan.device || current.inode !== plan.inode
+      || !isDeepStrictEqual(current.worktrees, plan.worktrees)) {
+      throw new Error(`Archive changed during confirmation: ${plan.archivePath}. Run the command again to review it.`);
+    }
+  }
+  try {
+    for (const plan of plans) {
+      await removeWorktrees(plan.worktrees);
+      await fs.remove(plan.archivePath);
+    }
+  } catch (error) {
+    throw new Error(`Archive deletion stopped: ${error.message}. Check the remaining archives in ${path.join(cwd, ARCHIVES_DIR)} and their linked worktrees before retrying.`, { cause: error });
   }
   return plans.length;
 }
@@ -222,6 +246,5 @@ export default {
   createArchive,
   inspectArchiveDeletion,
   inspectArchiveDeletions,
-  removeArchive,
-  clearArchives
+  removeArchives
 };

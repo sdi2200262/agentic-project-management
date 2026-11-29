@@ -99,7 +99,7 @@ export function findTargetConflicts(manifest, ids) {
 }
 
 /** Check the complete resulting selection before downloading or changing files. */
-export function assertCompatibleTargets(manifest, ids, { installedIds = [], sources } = {}) {
+export function assertCompatibleTargets(manifest, ids, { installedIds = [], sources, removeCommand = 'apm remove' } = {}) {
   const conflicts = findTargetConflicts(manifest, ids);
   if (!conflicts.length) return;
 
@@ -110,12 +110,12 @@ export function assertCompatibleTargets(manifest, ids, { installedIds = [], sour
     for (const id of new Set(conflicts.flat())) {
       details.push(`  ${id} comes from installed targets: ${sources.get(id).join(', ')}`);
     }
-    guidance = 'Use "apm remove" to remove all installed targets contributing to one side of each conflict, then retry the update.';
+    guidance = `Use "${removeCommand}" to remove all installed targets contributing to one side of each conflict, then retry the update.`;
   } else {
     const installed = [...new Set(conflicts.flat())].filter(id => installedIds.includes(id));
     if (installed.length) {
       details.push(`  Already installed: ${installed.join(', ')}`);
-      guidance = 'Choose different targets, or use "apm remove" to remove conflicting installed targets before adding their alternatives.';
+      guidance = `Choose different targets, or use "${removeCommand}" to remove conflicting installed targets before adding their alternatives.`;
     }
   }
   throw CLIError.targetConflict(conflicts, details, guidance);
