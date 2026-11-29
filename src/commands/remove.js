@@ -10,7 +10,7 @@ import { CLI_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { getInstalledFiles, readMetadata, writeMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { formatAssistant, formatAssistantList } from '../core/assistants.js';
-import { removeInstalledFiles, validateInstalledFileRemoval, workspaceChangeDetails, instructionFileChanges } from '../services/cleanup.js';
+import { removeInstalledFiles, validateInstalledFileRemoval, workspaceChangeDetails, sessionDetails, instructionFileChanges } from '../services/cleanup.js';
 import { selectPrompt, confirmDestructiveAction } from '../ui/prompts.js';
 import logger from '../ui/logger.js';
 
@@ -72,8 +72,8 @@ export async function removeCommand(options = {}) {
 
   const files = await validateInstalledFileRemoval(workspaceRoot, getInstalledFiles(metadata), assistantIds);
   const actions = files.size
-    ? workspaceChangeDetails(workspaceRoot, sessionDir)
-    : [`APM session directory: ${sessionDir}`];
+    ? workspaceChangeDetails(workspaceRoot, sessionDir, metadata)
+    : [`APM session directory: ${sessionDir}`, ...sessionDetails(metadata)];
   actions.push(`Remove targets from session metadata: ${formatAssistantList(assistantIds, names)}`);
   if (files.size) actions.push(instructionFileChanges('Delete instruction files', files));
   if (!force) {

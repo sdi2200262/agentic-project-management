@@ -8,6 +8,7 @@
 
 import fs from 'fs-extra';
 import path from 'path';
+import { sessionLabel } from '../core/metadata.js';
 
 export async function sameFile(first, second) {
   try {
@@ -143,10 +144,17 @@ export async function removeInstalledFiles(cwd, files) {
   }
 }
 
-export function workspaceChangeDetails(workspaceRoot, sessionDir) {
+/** Session identity line for confirmations, when metadata records it. */
+export function sessionDetails(metadata) {
+  const label = sessionLabel(metadata);
+  return label ? [`Session: ${label}`] : [];
+}
+
+export function workspaceChangeDetails(workspaceRoot, sessionDir, metadata) {
   return [
     `Workspace: ${workspaceRoot}`,
     `APM session directory: ${sessionDir}`,
+    ...sessionDetails(metadata),
     'Other sessions started in this workspace may use these files.'
   ];
 }

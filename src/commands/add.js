@@ -105,7 +105,7 @@ export async function addCommand(options = {}) {
 
   const bundles = getRequiredBundles(release, manifest, assistantIds);
   const downloaded = await downloadBundles(bundles);
-  const addedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, skipApm: true, force });
+  const addedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, skipApm: true, force, metadata });
   if (!addedFiles) return;
 
   metadata.assistants = [...metadata.assistants, ...assistantIds];

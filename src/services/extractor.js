@@ -189,8 +189,8 @@ export async function applyBundleInstall({ files, installedFiles }) {
   return installedFiles;
 }
 
-export async function confirmInstructionReplacement({ workspaceRoot, sessionDir }, paths, { force, missingCount = 0 } = {}) {
-  const actions = workspaceChangeDetails(workspaceRoot, sessionDir);
+export async function confirmInstructionReplacement({ workspaceRoot, sessionDir, metadata }, paths, { force, missingCount = 0 } = {}) {
+  const actions = workspaceChangeDetails(workspaceRoot, sessionDir, metadata);
   const differing = [...paths];
   if (missingCount) actions.push(`Restore ${logger.plural(missingCount, 'missing instruction file')}`);
   actions.push(instructionFileChanges(`Replace ${logger.plural(differing.length, 'differing instruction file')}`, differing));
@@ -205,11 +205,11 @@ export function assertInstructionChangesApproved(approved, current) {
 }
 
 /** Returns null when the user declines replacements. */
-export async function installBundles(bundles, cwd, { force = false, ...options } = {}) {
+export async function installBundles(bundles, cwd, { force = false, metadata, ...options } = {}) {
   const plan = await prepareBundleInstall(bundles, cwd, options);
   const replacing = await inspectBundleInstall(plan);
   if (replacing.size) {
-    if (!await confirmInstructionReplacement(plan, replacing, { force })) {
+    if (!await confirmInstructionReplacement({ ...plan, metadata }, replacing, { force })) {
       logger.info('Aborted.');
       return null;
     }

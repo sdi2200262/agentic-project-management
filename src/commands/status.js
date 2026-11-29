@@ -50,6 +50,8 @@ export async function statusCommand(options = {}) {
   const chalk = logger.chalk;
 
   console.log(chalk.cyan.bold('Session metadata'));
+  if (metadata.sessionId) console.log(`  Session ID: ${metadata.sessionId}`);
+  if (metadata.sessionName) console.log(`  Session name: ${metadata.sessionName}`);
   console.log(`  Source: ${metadata.source}`);
   console.log(`  Template repository: ${metadata.repository}`);
   console.log(`  Expected release: ${metadata.releaseVersion}`);

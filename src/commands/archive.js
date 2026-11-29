@@ -8,7 +8,7 @@
 
 import path from 'path';
 import { CLIError } from '../core/errors.js';
-import { readMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
+import { readMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
 import { formatAssistantList } from '../core/assistants.js';
 import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives, chooseArchiveName } from '../services/archive.js';
 import { confirmDestructiveAction } from '../ui/prompts.js';
@@ -56,12 +56,14 @@ async function listMode(sessionParent) {
 
   for (const { name, metadata } of archives) {
     console.log(chalk.bold(name));
-    console.log(`  Version:     ${metadata.releaseVersion || 'unknown'}`);
-    console.log(`  Targets:     ${formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'unknown'}`);
-    console.log(`  Archived:    ${metadata.archivedAt || 'unknown'}`);
-    if (metadata.archivedWorktrees?.length) console.log(`  Worktrees:   ${metadata.archivedWorktrees.length} (recorded at archival)`);
+    if (metadata.sessionId) console.log(`  Session ID:   ${metadata.sessionId}`);
+    if (metadata.sessionName) console.log(`  Session name: ${metadata.sessionName}`);
+    console.log(`  Version:      ${metadata.releaseVersion || 'unknown'}`);
+    console.log(`  Targets:      ${formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'unknown'}`);
+    console.log(`  Archived:     ${metadata.archivedAt || 'unknown'}`);
+    if (metadata.archivedWorktrees?.length) console.log(`  Worktrees:    ${metadata.archivedWorktrees.length} (recorded at archival)`);
     if (metadata.reason) {
-      console.log(`  Reason:      ${metadata.reason}`);
+      console.log(`  Reason:       ${metadata.reason}`);
     }
     console.log('');
   }
@@ -140,12 +142,13 @@ async function createMode(roots, force, archiveName) {
 
   // Choose and check the archive name before confirmation
   const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
+  const session = sessionLabel(metadata);
 
   // Confirm destructive action
   if (!force) {
     const proceed = await confirmDestructiveAction(
       [
-        `Archive session records in ${plannedPath} and move any linked Git worktrees there`,
+        `Archive ${session ? `session ${session}` : 'session records'} in ${plannedPath} and move any linked Git worktrees there`,
         'Clear the active session after archival. Agents must stop writing first.',
         'Keep workspace instructions in place'
       ],

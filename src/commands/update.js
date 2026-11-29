@@ -9,7 +9,7 @@
 
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
+import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest, resolveUpdateTargets } from '../core/assistants.js';
 import { fetchOfficialReleases, fetchCustomReleases, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, isStableRelease, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, prepareBundleInstall, inspectBundleInstall, applyBundleInstall, assertInstructionChangesApproved } from '../services/extractor.js';
@@ -81,6 +81,7 @@ export async function updateCommand(options = {}) {
 
   // Choose and check the archive name before confirmation
   const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
+  const session = sessionLabel(metadata);
 
   const readyBundles = await downloadBundles(bundles);
   const installPlan = await prepareBundleInstall(readyBundles, workspaceRoot, { sessionParent });
@@ -94,7 +95,7 @@ export async function updateCommand(options = {}) {
     return { obsoleteFiles, replacing };
   };
   const { obsoleteFiles, replacing } = await inspectChanges();
-  const workspaceActions = replacing.size || obsoleteFiles.size ? workspaceChangeDetails(workspaceRoot, sessionDir) : [];
+  const workspaceActions = replacing.size || obsoleteFiles.size ? workspaceChangeDetails(workspaceRoot, sessionDir, metadata) : [];
   if (replacing.size) workspaceActions.push(instructionFileChanges('Replace instruction files', replacing));
   if (obsoleteFiles.size) workspaceActions.push(instructionFileChanges('Delete obsolete instruction files', obsoleteFiles));
 
@@ -103,7 +104,7 @@ export async function updateCommand(options = {}) {
     const survivingList = formatAssistantList(survivingAssistants, names);
 
     const bullets = [
-      `Archive session records in ${plannedPath} and move any linked Git worktrees there`,
+      `Archive ${session ? `session ${session}` : 'session records'} in ${plannedPath} and move any linked Git worktrees there`,
       'Clear the active session after archival. Agents must stop writing first.',
       `Install ${release.tag_name} for ${survivingList}`,
       ...workspaceActions

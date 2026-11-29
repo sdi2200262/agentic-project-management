@@ -45,7 +45,7 @@ export async function restoreCommand(options = {}) {
   const plan = await inspectRestore(bundles, roots.workspaceRoot, roots.sessionParent, metadata.installedFiles);
   if (plan.different.length) {
     const paths = plan.different.map(file => file.entryPath);
-    if (!await confirmInstructionReplacement(roots, paths, { force: options.force, missingCount: plan.missing.length })) {
+    if (!await confirmInstructionReplacement({ ...roots, metadata }, paths, { force: options.force, missingCount: plan.missing.length })) {
       logger.info('Aborted.');
       return;
     }
