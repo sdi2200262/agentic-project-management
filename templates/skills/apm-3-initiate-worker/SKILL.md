@@ -42,7 +42,7 @@ Use the agent ID the User supplied to identify your Worker. If it is missing, as
 
 If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
-1. If the Handoff Prompt names a session directory, check that it resolves to the selected directory. If it differs, pause and ask the User before continuing.
+1. Check that the Handoff Prompt belongs to the selected session per `{SKILL_PATH:apm-communication}` §3.
 2. Use the Prompt's conversation number and read the Handoff Log and Task Logs it names. Read dependency logs from the current Task Prompt as needed to resume.
 3. Verify progress, your assigned branch, commits and pending work against `task.md`, deliverables and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
 4. Clear `handoff.md`.

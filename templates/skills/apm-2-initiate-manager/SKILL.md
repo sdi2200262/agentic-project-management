@@ -48,7 +48,7 @@ Then read `.apm/bus/manager/handoff.md`. If it has content, continue with §1.2.
 
 If `handoff.md` contains a Handoff Prompt, continue the previous Manager's work:
 
-1. If the Handoff Prompt names a session directory, check that it resolves to the selected directory. If it differs, pause and ask the User before continuing.
+1. Check that the Handoff Prompt belongs to the selected session per `{SKILL_PATH:apm-communication}` §3.
 2. Use the Prompt's conversation number and read the Handoff Log and Task Logs it names.
 3. Verify recorded progress, branches, integration, Worker messages and pending reviews against the Tracker, Message Bus files and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
 4. Update your Agents row with the conversation number and remaining context gaps, then clear `handoff.md`.

@@ -16,7 +16,7 @@ For a Worker, the Task Prompt has these sections:
 Objective and Output define the result; Validation defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
 
 1. Check that the prompt's `agent` matches your registered identity and bus folder. If it does not, reject the prompt and tell the User which Worker it is for.
-   Check that the prompt names your APM session directory. If it names a different one, pause and ask the User before acting on the prompt.
+   Check that the prompt belongs to your session per `{SKILL_PATH:apm-communication}` §3.
 2. If the frontmatter lists `tasks`, the prompt is a batch: execute its Tasks per §3.2.
 3. If the title starts with `APM Follow-Up Task`, this is another attempt at the same Task. The revised prompt says what remains and supplies a new `log_path` and links to earlier logs. Keep the Task ID and use that path.
 4. Work in the directory and on any branch specified in Workspace. Keep your APM session directory for every `.apm/` path.

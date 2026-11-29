@@ -67,6 +67,8 @@ A bus file holds at most one temporary message. It may already be empty when you
 
 Read a bus file before writing it. Use the current assignment and findings to compose the message, then verify what you wrote before announcing it.
 
+Before acting on a Task Prompt, Task Report or Handoff Prompt, compare its `session_id` with your session ID. If either is missing, compare the session directory the message names, if any, with your selection instead. If the message belongs to another session, pause and ask the User.
+
 An agent outside APM can join the Message Bus without joining the workflow; `{SKILL_DIR:apm-communication}/bus-integration.md` describes how.
 
 ### 3.1 Agent Slugs
