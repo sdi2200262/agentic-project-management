@@ -8,11 +8,11 @@
 
 import { CLI_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession } from '../core/metadata.js';
+import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession, assertSessionName, sessionLabel } from '../core/metadata.js';
 import { getCustomRepos, addCustomRepo, removeCustomRepo, getRepoSettings, updateRepoSettings } from '../core/config.js';
 import { fetchCustomReleases, findReleaseByTag, fetchReleaseManifest, getRequiredBundles, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
-import { selectAssistant, selectRelease, selectCustomRepo, inputRepository, confirmAction, confirmDestructiveAction, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
+import { selectAssistant, selectRelease, selectCustomRepo, inputRepository, inputSessionName, confirmAction, confirmDestructiveAction, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
 import logger from '../ui/logger.js';
 
@@ -35,12 +35,20 @@ function isValidRepoFormat(repo) {
  * @param {boolean} [options.list] - List saved custom repositories.
  * @param {boolean} [options.clear] - Clear all saved custom repositories.
  * @param {boolean} [options.force] - Skip destructive action confirmations.
+ * @param {string} [options.name] - Session name to record in metadata.
  * @returns {Promise<void>}
  */
 export async function customCommand(options = {}) {
-  const { repo: repoArg, tag, assistant: assistantArgs, addRepo, removeRepo, list, clear, force = false } = options;
+  const { repo: repoArg, tag, assistant: assistantArgs, addRepo, removeRepo, list, clear, force = false, name } = options;
 
   logger.clearAndBanner();
+
+  // --name names a new session, so it does not apply to repository management
+  if (name !== undefined && (addRepo || removeRepo || list || clear)) {
+    logger.error('--name cannot be used with --add-repo, --remove-repo, --list, or --clear.');
+    return;
+  }
+  if (name !== undefined) assertSessionName(name);
 
   // Handle repo management flags
   if (addRepo) return handleAddRepo(addRepo);
@@ -60,13 +68,14 @@ export async function customCommand(options = {}) {
   const command = action => sessionCommand(action, roots);
   const existing = await readMetadata(sessionParent);
   if (existing) {
-    logger.warn(`This session is already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
+    const label = sessionLabel(existing);
+    logger.warn(`This session is already initialized (${label ? `session ${label}, ` : ''}${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
     logger.blank();
     logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
   }
   await checkFreshSession(roots);
-
+  const sessionName = name ?? (!force && isInteractive() ? await inputSessionName() : null);
 
   // Determine repository
   let repoString;
@@ -163,7 +172,8 @@ export async function customCommand(options = {}) {
     cliVersion: CLI_VERSION,
     assistants: assistantIds,
     assistantNames: assistantNamesFromManifest(manifest, assistantIds),
-    installedFiles
+    installedFiles,
+    sessionName
   });
   await writeMetadata(metadata, sessionParent);
 
@@ -191,6 +201,8 @@ export async function customCommand(options = {}) {
     if (installedFiles[id]) logger.success(`Installed ${formatAssistant(id, assistant.name)}`);
   }
   logger.success(`APM initialized from ${repoString}!`);
+  logger.info(`Session ID: ${metadata.sessionId}`);
+  if (sessionName) logger.info(`Session name: ${sessionName}`);
   if (repoSaved) logger.info('Repository saved.');
   logger.showInstallationNotes(manifest, assistantIds, roots);
 }

@@ -37,6 +37,9 @@ export const CLIErrorCode = {
   // Archive errors
   ARCHIVE_FAILED: 'ARCHIVE_FAILED',
 
+  // Name errors
+  INVALID_NAME: 'INVALID_NAME',
+
   // Prompt errors
   NOT_INTERACTIVE: 'NOT_INTERACTIVE'
 };
@@ -180,6 +183,16 @@ export class CLIError extends Error {
       `No CLI metadata for the selected session. To create a new session, run ${command}.`,
       CLIErrorCode.NOT_INITIALIZED
     );
+  }
+
+  /**
+   * Creates an error for a session or archive name the CLI cannot use.
+   *
+   * @param {string} reason - Why the name was refused.
+   * @returns {CLIError} Formatted error instance.
+   */
+  static invalidName(reason) {
+    return new CLIError(reason, CLIErrorCode.INVALID_NAME);
   }
 
   /**

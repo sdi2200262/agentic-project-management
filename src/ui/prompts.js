@@ -10,6 +10,7 @@ import { select, input, confirm, Separator } from '@inquirer/prompts';
 import chalk from 'chalk';
 import { CLIError } from '../core/errors.js';
 import { formatAssistant } from '../core/assistants.js';
+import { isSessionName } from '../core/metadata.js';
 import logger from './logger.js';
 
 /**
@@ -179,6 +180,27 @@ export async function inputRepository({ hint = 'Pass -r <owner/repo> to choose t
 }
 
 /**
+ * Prompts for an optional session name. Callers run it only in an interactive terminal.
+ *
+ * @returns {Promise<string|null>} Session name, or null when skipped.
+ */
+export async function inputSessionName() {
+  requireInteractive('Session name (Enter to skip):', 'Pass -n <name> to name the session.');
+  logger.clearAndBanner();
+  console.log('  ' + chalk.dim('Name this session to identify it in status, archives, and agent messages'));
+  console.log('');
+  console.log('  ' + chalk.dim('Enter to skip • Ctrl+C to cancel'));
+  console.log('');
+  const result = await input({
+    message: 'Session name (Enter to skip):',
+    validate: value => !value || isSessionName(value)
+      || 'Use a single directory name: not blank, not "." or "..", and without slashes, backslashes, or null bytes'
+  });
+  logger.clearAndBanner();
+  return result || null;
+}
+
+/**
  * Prompts user to confirm an action.
  *
  * @param {string} message - Confirmation message.
@@ -288,6 +310,7 @@ export default {
   selectRelease,
   selectCustomRepo,
   inputRepository,
+  inputSessionName,
   confirmAction,
   confirmSecurityDisclaimer,
   confirmDestructiveAction,

@@ -8,7 +8,36 @@
 
 import fs from 'fs-extra';
 import path from 'path';
+import { randomBytes } from 'node:crypto';
 import { METADATA_FILE } from './constants.js';
+import { CLIError } from './errors.js';
+
+const SESSION_ID_PATTERN = /^\d{4}-\d{2}-\d{2}-[0-9a-f]{6}$/;
+
+/** Check a session name: one directory name, so it is also a valid archive folder name, and not blank. */
+export function isSessionName(name) {
+  return typeof name === 'string' && !!name.trim() && name !== '.' && name !== '..' && !/[\\/\0]/.test(name);
+}
+
+/** Throw unless a session name is valid. */
+export function assertSessionName(name) {
+  if (!isSessionName(name)) {
+    throw CLIError.invalidName(`Session name must be a single directory name: not blank, not "." or "..", and without slashes, backslashes, or null bytes.`);
+  }
+  return name;
+}
+
+/** Generate a stateless session ID: UTC date plus 6 random hex digits. */
+export function generateSessionId() {
+  return `${new Date().toISOString().slice(0, 10)}-${randomBytes(3).toString('hex')}`;
+}
+
+/** Describe a session by ID and name, or return null for metadata without either. */
+export function sessionLabel(metadata) {
+  const { sessionId, sessionName } = metadata || {};
+  if (sessionId && sessionName) return `${sessionId} (${sessionName})`;
+  return sessionId || sessionName || null;
+}
 
 /** Resolve --session-dir from the invocation directory without following symlinks. */
 export async function sessionPaths({ sessionDir = '.' } = {}) {
@@ -81,6 +110,13 @@ export async function readMetadata(cwd = process.cwd()) {
       || !Object.values(files).every(list => Array.isArray(list) && list.every(file => typeof file === 'string')))) {
       throw new Error('Invalid installedFiles list');
     }
+    // Sessions created before CLI 1.0.5 have no identity fields.
+    if (metadata.sessionId !== undefined && !(typeof metadata.sessionId === 'string' && SESSION_ID_PATTERN.test(metadata.sessionId))) {
+      throw new Error('Invalid sessionId');
+    }
+    if (metadata.sessionName !== undefined && !isSessionName(metadata.sessionName)) {
+      throw new Error('Invalid sessionName');
+    }
     return metadata;
   } catch (err) {
     if (err.code === 'ENOENT') return null;
@@ -133,10 +169,13 @@ export function getAssistantNames(metadata) {
  * @param {string} options.cliVersion - CLI version that performed the installation.
  * @param {Object} [options.installedFiles={}] - Map of assistantId to file paths.
  * @param {Object} [options.assistantNames={}] - Map of assistantId to display name.
- * @returns {Object} Metadata object.
+ * @param {string} [options.sessionName] - Optional session name, written only when set.
+ * @returns {Object} Metadata object with a fresh sessionId.
  */
-export function createMetadata({ source, repository, releaseVersion, assistants, cliVersion, installedFiles = {}, assistantNames = {} }) {
+export function createMetadata({ source, repository, releaseVersion, assistants, cliVersion, installedFiles = {}, assistantNames = {}, sessionName }) {
   return {
+    sessionId: generateSessionId(),
+    ...(sessionName ? { sessionName: assertSessionName(sessionName) } : {}),
     source,
     repository,
     releaseVersion,
@@ -153,5 +192,9 @@ export default {
   writeMetadata,
   getInstalledFiles,
   getAssistantNames,
-  createMetadata
+  createMetadata,
+  generateSessionId,
+  isSessionName,
+  assertSessionName,
+  sessionLabel
 };

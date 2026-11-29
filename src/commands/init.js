@@ -9,10 +9,10 @@
 
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession } from '../core/metadata.js';
+import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession, assertSessionName, sessionLabel } from '../core/metadata.js';
 import { fetchOfficialReleases, findReleaseByTag, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
-import { selectAssistant } from '../ui/prompts.js';
+import { selectAssistant, inputSessionName, isInteractive } from '../ui/prompts.js';
 import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
 import logger from '../ui/logger.js';
 
@@ -23,12 +23,14 @@ import logger from '../ui/logger.js';
  * @param {string} [options.tag] - Specific release tag to install.
  * @param {string[]} [options.assistant] - Assistant ID(s) to install.
  * @param {boolean} [options.force] - Replace differing instructions without confirmation.
+ * @param {string} [options.name] - Session name to record in metadata.
  * @returns {Promise<void>}
  */
 export async function initCommand(options = {}) {
-  const { tag, assistant: assistantArgs, force = false } = options;
+  const { tag, assistant: assistantArgs, force = false, name } = options;
 
   logger.clearAndBanner();
+  if (name !== undefined) assertSessionName(name);
 
   // Fresh only — show info for existing installations
   const roots = await sessionPaths(options);
@@ -36,12 +38,14 @@ export async function initCommand(options = {}) {
   const command = action => sessionCommand(action, roots);
   const existing = await readMetadata(sessionParent);
   if (existing) {
-    logger.warn(`This session is already initialized (${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
+    const label = sessionLabel(existing);
+    logger.warn(`This session is already initialized (${label ? `session ${label}, ` : ''}${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
     logger.blank();
     logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
   }
   await checkFreshSession(roots);
+  const sessionName = name ?? (!force && isInteractive() ? await inputSessionName() : null);
 
   // Fetch and filter releases
   let stop = logger.progress('Fetching releases');
@@ -128,7 +132,8 @@ export async function initCommand(options = {}) {
     cliVersion: CLI_VERSION,
     assistants: assistantIds,
     assistantNames: assistantNamesFromManifest(manifest, assistantIds),
-    installedFiles
+    installedFiles,
+    sessionName
   });
   await writeMetadata(metadata, sessionParent);
 
@@ -138,6 +143,8 @@ export async function initCommand(options = {}) {
     if (installedFiles[id]) logger.success(`Installed ${formatAssistant(id, assistant.name)}`);
   }
   logger.success('APM initialized!');
+  logger.info(`Session ID: ${metadata.sessionId}`);
+  if (sessionName) logger.info(`Session name: ${sessionName}`);
   logger.showInstallationNotes(manifest, assistantIds, roots);
   console.log('');
   logger.info('New to APM? The apm-assist skill lets your assistant explain how APM works: https://github.com/sdi2200262/agentic-project-management/tree/main/skills/apm-assist');

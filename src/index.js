@@ -59,7 +59,8 @@ function displayHelp() {
   console.log(chalk.cyan.bold('Shared Options:'));
   console.log(`  ${chalk.bold('-a, --assistant <id...>')}   Installation target(s) ${chalk.dim('(init, custom, add, remove)')}`);
   console.log(`  ${chalk.bold('-t, --tag <tag>')}           Specific release version ${chalk.dim('(init, custom)')}`);
-  console.log(`  ${chalk.bold('-n, --name <name>')}         Custom archive name ${chalk.dim('(update, archive)')}`);
+  console.log(`  ${chalk.bold('-n, --name <name>')}         Name the new session ${chalk.dim('(init, custom)')}`);
+  console.log(`                              Custom archive name ${chalk.dim('(update, archive)')}`);
   console.log(`  ${chalk.bold('-f, --force')}               Skip destructive action confirmations`);
   console.log(`                              ${chalk.dim('(init, custom, add, restore, update, archive, remove)')}`);
   console.log('');
@@ -140,6 +141,7 @@ program
   .argument('[extras...]')
   .option('-t, --tag <tag>', 'Install specific release version')
   .option('-a, --assistant <ids...>', 'Installation target(s) to install')
+  .option('-n, --name <name>', 'Name the new session')
   .option('-f, --force', 'Replace differing instructions without confirmation')
   .action(async (extras, options) => {
     checkStrayArgs(extras, 'init');
@@ -157,6 +159,7 @@ program
   .option('-r, --repo <repo>', 'Repository in owner/repo format')
   .option('-t, --tag <tag>', 'Install specific release version (requires --repo)')
   .option('-a, --assistant <ids...>', 'Installation target(s) to install')
+  .option('-n, --name <name>', 'Name the new session')
   .option('--add-repo <repos...>', 'Save custom repository(ies)')
   .option('--remove-repo <repos...>', 'Remove saved repository(ies)')
   .option('--list', 'List saved custom repositories')
