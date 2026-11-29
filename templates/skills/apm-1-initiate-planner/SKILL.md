@@ -39,7 +39,7 @@ Read other APM session documents only when these files point you to them. Use th
 
 Your startup responsibilities are:
 
-1. Survey root folders, repositories and planning materials. Where version control is present, check repository status, branches, recent commits and conventions as applicable. Flag unfinished work, stale worktrees or orphaned branches for the User. Check `.apm/archives/`, `AGENTS.md`, READMEs and general docs.{CLAUDE_ONLY: Read an existing workspace-root `CLAUDE.md` or `.claude/CLAUDE.md` too.} Identify working and reference repositories, whether one, several or none. Leave source exploration and deeper research to the guide.
+1. Survey root folders, repositories and planning materials. Where version control is present, check repository status, branches, recent commits and conventions as applicable. Flag unfinished work, stale worktrees or orphaned branches for the User. Check `.apm/archives/`, `AGENTS.md`, READMEs and general docs.{CLAUDE_ONLY: Read an existing workspace-root `CLAUDE.md` or `.claude/CLAUDE.md` too.} Identify working and reference directories or repositories, whether one, several or none. Leave source exploration and deeper research to the guide.
 2. For an empty workspace, continue discovery in §3 with supplied context and investigate or clarify gaps. Otherwise read relevant materials and archives within scope and check which are current. Establish source authority from User instructions and current evidence; ask when unclear. One document naming another authoritative does not settle its authority.
 
 ## 3. Planning

@@ -63,7 +63,7 @@ outcome: <complete | partial | incomplete>
 <Main outputs with paths>
 
 ## Codebase State
-<Which planned deliverables exist, which are partial or missing, where the code differs from the Spec and Plan, and unfinished outputs, branches, worktrees and uncommitted changes>
+<Which planned deliverables exist, which are partial or missing, where the deliverables differ from the Spec and Plan, and any unfinished outputs, branches, worktrees and uncommitted changes>
 
 ## Notable Findings
 <Consequential findings and decisions, their implications and reasons, with sources; put remaining problems in Known Issues rather than repeating them>
@@ -74,7 +74,7 @@ outcome: <complete | partial | incomplete>
 ## Sources
 <Who wrote this summary, and which parts come from its own memory of the work and which from which files; give the actual source paths>
 
-This summary reflects the session as of <date>. The code may have changed since.
+This summary reflects the session as of <date>. The deliverables may have changed since.
 ```
 
 `outcome` is `complete` when the Tracker marks every Stage in the Plan Complete, `partial` when at least one Stage is complete, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.

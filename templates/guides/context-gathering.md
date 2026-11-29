@@ -2,7 +2,7 @@
 
 The Planner uses this guide to explore three discovery areas with the User, agree session scope and obtain understanding approval. `{GUIDE_PATH:work-breakdown}` covers the documents that follow.
 
-Establish the session's intended outcomes, requirements, design choices, constraints and concrete success criteria. Your findings feed the Spec, Plan and any needed `AGENTS.md` updates. Agree with the User on coordination preferences and on version control for the work and for the APM session documents.
+Establish the session's intended outcomes, requirements, design choices, constraints and concrete success criteria. Your findings feed the Spec, Plan and any needed `AGENTS.md` updates. Agree with the User on coordination preferences and separately on version control for the session's deliverables and for the APM session documents.
 
 ## 1. Preparation
 
@@ -49,16 +49,16 @@ Establish how the defined work will proceed:
 - Required validation, User or outside reviews, acceptance and documentation.
 - Conventions, formats and reference material.
 - Expertise, available agents and how they could work together.
-- User involvement, coordination, timing constraints and version control for the work and the APM session documents.
+- User involvement, coordination, timing constraints and version control for the deliverables and for the APM session documents.
 
 Discuss possible responsibilities based on expertise, shared context and useful User involvement. Manager execution through subagents can support automation; separate Workers support close collaboration. Recommend checkpoints and ways to participate suited to risk, uncertainty, experience, availability and deadlines. The User chooses its form and frequency. Ask whether they want to perform any portion with the responsible agent's assistance and validation, or confirm an answer they already gave.
 
 When recommending any form of User participation, explain what the User would do, why it would help and how it would affect the work. When work depends on their input, agree what must wait and what can continue. If a review or approval could hold up independent work, clarify its timing with the User.
 
-Check repository instructions and recent contribution history. Agree two version control arrangements with the User:
+Where version control is present, check repository instructions and recent contribution history. Agree separate version control arrangements with the User:
 
-- **The work.** Whether the work uses version control and in which repositories. If it does, propose applicable branch and commit conventions with a sample branch name and commit subject, and explain departures from repository practice. Agree on work locations and on commit, integration and publication timing.
-- **The APM session documents.** Whether and how the session documents and archives are version controlled. You may recommend tracking the APM session directory in a repository that contains it. If they are not version controlled and the session directory sits inside a work repository, agree how to keep it out of that repository.
+- Whether the deliverables use version control and, if so, in which repositories. When they do, propose branch and commit conventions with a sample branch name and commit subject, explain departures from repository practice, and agree on work locations and on commit, integration and publication timing.
+- Whether and how the APM session documents and archives are version controlled. You may recommend tracking the APM session directory in a repository that contains it. If they are not version controlled and the session directory sits inside a work repository, agree how to keep it out of that repository.
 
 The Manager prepares the workspaces.
 

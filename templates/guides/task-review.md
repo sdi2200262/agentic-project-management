@@ -47,8 +47,8 @@ At an agreed review or the next useful chat reporting point, briefly identify th
    - **Follow-up Task:** concrete work remains for the Worker, with an approach and a clear completion check. Preserve any uncommitted work for that attempt.
    - **Planning change:** a planning document is wrong. Change it per §4.
 4. Investigate broader design or scope questions enough to present viable options. Follow §4 for contained corrections and broader approvals. Options include revising the Plan or pausing to summarize per `{SKILL_PATH:apm-8-summarize-session}`, archive and replan.
-5. Keep a Task Active while investigation, a follow-up Task or a decision is pending. Commit per the Spec's version control arrangement for the work, retaining the location and state of uncommitted work in the Tracker. Mark it Done once you accept the outcome or restructure the work. Done is final: if Done work later needs a fix, add a new Task through a Plan change that refers to the original.
-6. Record how each consequential finding was resolved, accepted, deferred or left pending, with its source and reason. Keep pending decisions in the Tracker; preserve consequential decisions in the Stage summary.
+5. Keep a Task Active while investigation, a follow-up Task or a decision is pending. If the deliverables use version control, commit per the Spec's version control arrangement for the deliverables, retaining the location and state of uncommitted work in the Tracker. Mark it Done once you accept the outcome or restructure the work. Done is final: if Done work later needs a fix, add a new Task through a Plan change that refers to the original.
+6. Record how each consequential finding was resolved, accepted, deferred or left pending, with its source and reason. Keep pending decisions in the Tracker; preserve consequential decisions in the Stage Summary.
 7. For Worker results, once the decision is recorded, clear the Report Bus, `.apm/bus/<agent-slug>/report.md`, then send any follow-up per `{GUIDE_PATH:task-assignment}` §5. Update the Tracker per §8.1 and §8.2, in one edit with the integration and dispatch changes that follow.
 
 ## 4. Planning and AGENTS.md Changes
@@ -68,13 +68,13 @@ Keep requirements in the Spec, work in the Plan, live coordination in the Tracke
 
 ## 5. Integration and Cleanup
 
-Integrate completed work according to the Spec's version control arrangement for the work. Before starting dependent work, make sure required outputs are available in its actual workspace.
+Integrate completed work into the agreed workspace or branch per the Plan, following the Spec's version control arrangement where deliverables use version control. Before starting dependent work, make sure required outputs are available in its actual workspace.
 
-1. Integrate into the agreed branch or workspace and check the combined result.
+1. Combine the deliverables in the agreed workspace or branch and check the combined result.
 2. Resolve conflicts from the Task objectives and the Spec. Investigate complex conflicts against affected contracts, or ask the User when a decision is needed.
-3. If branch protection blocks a direct merge, use a pull request, an intermediate branch or the User’s guidance, and record the constraint in the Tracker’s Notes.
-4. Push or publish the integrated work when the arrangement calls for it.
-5. Remove branches and working copies only when their work is preserved and they are no longer needed. Follow the agreed tools' cleanup procedures. For Git, remove worktrees before deleting their branches. Clear obsolete locations from the Tracker. Record pending integration, cleanup and shared workspace use in Notes, and keep the affected Tasks' Next Action current.
+3. Where version control is used, if branch protection blocks a direct merge, use a pull request, an intermediate branch or the User’s guidance, and record the constraint in the Tracker’s `Notes`.
+4. Push or publish the integrated work when the agreed arrangement calls for it.
+5. Remove branches and separate working copies only when their work is preserved and they are no longer needed. Follow the agreed tools' cleanup procedures. For Git, remove worktrees before deleting their branches. Clear obsolete locations from the Tracker. Record pending integration, cleanup and shared workspace use in `Notes`, and keep the affected Tasks' `Next Action` current.
 
 ## 6. Next Dispatch
 

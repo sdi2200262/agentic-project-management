@@ -20,8 +20,8 @@ If subagents are running when a Handoff is requested, tell the User, pause them 
 
 Check current state before writing either file:
 
-- Read the Tracker and each Worker’s bus files. Check progress, outputs and pending validation for your active Tasks, including subagent contributions.
-- If the work uses version control, check branches, working copies, uncommitted work and pending integration or cleanup. If the APM session documents are version controlled, check for uncommitted session documents.
+- Read the Tracker and each Worker’s bus files. Check progress, outputs and pending validation for your Active Tasks, including subagent contributions.
+- If the deliverables use version control, check branches, working copies, uncommitted work and pending integration or cleanup. If the APM session documents are version controlled, check for uncommitted session documents.
 
 Check the continuation details in §3. Before writing the Handoff files, use verified state and agreed changes to update the Tracker and any affected planning documents, Index Notes and Task instructions. Record pending Task actions in the Tracker’s Next Action.
 

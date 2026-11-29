@@ -29,7 +29,7 @@ Write `.apm/spec.md` per §5.1 from the approved understanding of what the sessi
 
 Group requirements and design choices by subject. Draw on the full range of Markdown, including headings, paragraphs, lists and tables. Choose the forms that make each subject easy for the User to review and the Manager to find during implementation. Name the working targets and authoritative sources. For workspace files, use paths relative to a named directory where possible. Record agreed behavior, formats, schemas, interface contracts, constraints and acceptance criteria once, with the decisions they concern. Include brief reasons and relevant alternatives. Name who will settle open choices.
 
-Record both version control arrangements under one Spec heading, with a subsection for each. For the work, include its repositories, branch and commit conventions, and constraints on work locations, commits, integration and publication. For the APM session documents, record the agreed arrangement. Carry their effects on work and sequencing into the Plan.
+Record both version control decisions using headings or brief prose suited to the project: whether deliverables use version control (repositories, branch and commit conventions, and location, commit, integration and publication constraints when applicable) and whether and how APM session documents are version controlled. Carry their effects on work and sequencing into the Plan.
 
 Write each note as a separate list item. Frame notes as observations. Include context that applies across design subjects, such as shared assumptions, reasons, open choices or later-session scope. For a relevant alternative, explain why it still matters, when it applies and whether the choice is open or settled.
 
@@ -61,7 +61,7 @@ Summarize how the planned work and checks cover the approved Spec outcomes. Give
 
 ## 4. AGENTS.md
 
-Keep `AGENTS.md` useful across sessions. Include brief orientation, repository paths, working and read-only boundaries and workspace conventions. The Manager and Workers read it in full and maintain it under User authorization. Write it as a standalone reference for Workers.
+Keep `AGENTS.md` useful across sessions. Include brief orientation, relevant paths, working and read-only boundaries and workspace conventions. The Manager and Workers read it in full and maintain it under User authorization. Write it as a standalone reference for Workers.
 
 1. Review existing `AGENTS.md` and any applicable guidance. Propose concise additions or corrections that help future work, extending or replacing existing guidance where possible. Explain the evidence for changes, or why existing guidance is sufficient. If `AGENTS.md` is missing, propose its contents from discovery and ask the User whether to create it.
 2. Resolve decisions needing User agreement. Make and check the agreed changes to `AGENTS.md`. Use clear sections, respecting existing organization and unrelated content where present. State orientation as facts and rules as direct instructions, with conditions where needed.{CLAUDE_ONLY: If `AGENTS.md` exists, add its import to an existing workspace `CLAUDE.md` unless it already has one: `@AGENTS.md` at the workspace root, or `@../AGENTS.md` in `.claude/CLAUDE.md`. Keep it outside code blocks and preserve preexisting content. If references would form a cycle, include its correction in the proposal.}

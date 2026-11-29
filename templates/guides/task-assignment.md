@@ -52,7 +52,7 @@ Write each Task Prompt per §7.1, or §7.2 for a batch, from the aligned Plan's 
 1. Turn the Task’s steps and Guidance into actionable Instructions, preserving agreed User participation and review points. Include each needed Spec decision, constraint and authoritative User-document detail once, as direct content, preserving exact contracts. Include relevant Tracker context, lasting Index findings and corrections from earlier Tasks.
 
    Never refer the Worker to the Spec, Plan, Tracker or Index. Supply dependency logs per step 4. Workers read applicable workspace instructions directly.
-2. For code and supporting documents, name relevant paths or sections and how to use them. For supporting documents, include the relevant agreed structure and permitted updates directly in the prompt.
+2. For code, project documents and supporting documents, name relevant paths or sections and how to use them. For supporting documents, include the relevant agreed structure and permitted updates directly in the prompt.
 3. Keep the instructions on the Task. Supply enough purpose and participation context for the Worker to explain its Task, without copying the wider Stage structure or unrelated coordination. Include other Task IDs only where they identify dependencies.
 4. If the Plan lists dependencies, write Context from Dependencies. A dependency is Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
    - Name each earlier Task, its outputs and paths, and how to use them.
@@ -68,14 +68,14 @@ Reread the Spec at the first dispatch of a Stage and after any change to it.
 Prepare workspaces for your Tasks and Worker assignments. Workers use the assigned workspace and commit instructions.
 
 1. Apply §1.1's isolation rules to parallel Tasks, native contributions and Worker dispatches.
-2. If the work uses version control, follow the Spec's arrangement for work locations, branches, commits and integration. Consult applicable workspace instructions and recent repository history for conventions the Spec leaves open. Put APM-managed linked Git worktrees in `.apm/worktrees/`. Keep other working copies outside `.apm/` and record how their work will be preserved.
+2. If the deliverables use version control, follow the Spec's arrangement for work locations, branches, commits and integration. Consult applicable workspace instructions and recent repository history for conventions the Spec leaves open. Put APM-managed linked Git worktrees in `.apm/worktrees/`. Keep other working copies outside `.apm/` and record how their work will be preserved.
 
    If the APM session documents are version controlled, add `/<session-path>/worktrees/` and `/<session-path>/archives/*/worktrees/` to the root `.gitignore` of the repository that tracks them. Replace `<session-path>` with the path to the APM session directory from that repository root. The installed `.apm/.gitignore` holds the same rules for the session directory; keep both. If that repository’s index already contains these directories, agree with the User how to remove them. If the documents are not version controlled and the session directory sits inside a work repository, keep it out of that repository as the Spec agrees.
 3. Make sure required dependency outputs are usable in the assigned workspace. Provide any needed uncommitted or untracked files when the working copy lacks them.
-4. Record the Next Action, any branch and any separate working copy in the Tracker. Tasks may share a branch or workspace when the arrangement allows.
-5. In each Worker prompt, give the working directory and the workspace-relative path to the APM session directory. Include the work's branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the session directory sits inside the work's repository, say that `.apm/` paths stay out of work commits. For parallel work in a shared directory, describe the isolation constraints in Workspace per §7.1.
+4. Record the `Next Action`, any branch and any separate working copy in the Tracker. Tasks may share a branch or workspace when the arrangement allows.
+5. In each Worker prompt, give the working directory and the workspace-relative path to the APM session directory. Include the deliverables' branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the session directory sits inside a work repository, say that `.apm/` paths stay out of deliverable commits. For parallel work in a shared directory, describe the isolation constraints in `Workspace` per §7.1.
 
-Revisit commit and integration timing with the User when needed. If adding version control for the work or the APM session documents later, agree on the setup with the User, then apply it. Record session choices in the Spec and lasting conventions in `AGENTS.md`.
+Revisit commit and integration timing with the User when needed. If adding version control for the deliverables or the APM session documents later, agree on the setup with the User, then apply it. Record session choices in the Spec and lasting conventions in `AGENTS.md`.
 
 ## 4. Delivery
 
@@ -134,7 +134,7 @@ log_path: ".apm/memory/stage-<NN>/task-<NN>-<MM>.log.md"
 <Only when the Task has dependencies, per §2 step 4>
 
 ## Workspace
-<Working directory, the work's branch and commit instructions where applicable, the workspace-relative path to the APM session directory and any APM session document instructions per §3 step 5. For parallel work in a shared directory: writable scope, shared resources and when to coordinate or pause per §3>
+<Working directory, the deliverables' branch and commit instructions where applicable, the workspace-relative path to the APM session directory and any APM session document instructions per §3 step 5. For parallel work in a shared directory: writable scope, shared resources and when to coordinate or pause per §3>
 
 ## Output
 <The deliverables from the Plan's Output field>

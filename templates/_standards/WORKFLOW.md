@@ -60,20 +60,17 @@ Implementation ends when all Stages complete or the User stops early; closure fo
 
 ### 3.3 AGENTS.md
 
-`AGENTS.md` holds lasting project orientation, working and read-only repository boundaries and workspace conventions. All roles read it when present. The Planner proposes needed changes to existing guidance or asks the User whether to create a missing file with the proposed contents. The Manager and Workers maintain it under User authorization. Changes extend or replace existing guidance concisely and preserve unrelated content. Orientation states facts; instructions state their scope.
+`AGENTS.md` holds lasting project orientation, working and read-only paths or repository boundaries and workspace conventions. All roles read it when present. The Planner proposes needed changes to existing guidance or asks the User whether to create a missing file with the proposed contents. The Manager and Workers maintain it under User authorization. Changes extend or replace existing guidance concisely and preserve unrelated content. Orientation states facts; instructions state their scope.
 
 For Claude, when both workspace files exist, `CLAUDE.md` imports `AGENTS.md` outside code blocks, preserving preexisting content and avoiding circular references.
 
 ### 3.4 Version Control
 
-The Planner checks repository history and workspace instructions. When discussing how the work will proceed, it agrees two separate arrangements with the User.
-
-- **The work.** Whether the work uses version control and in which repositories. If it does, the Planner proposes applicable branch naming and commit message conventions with examples, explains departures from repository practice and agrees constraints on work locations and on commit, integration and publication timing.
-- **The APM session documents.** Whether and how the session documents and archives are version controlled, as the User and Planner decide. The Planner may recommend tracking the APM session directory in a repository that contains it. If the documents are not version controlled and the session directory sits inside a work repository, the agreement covers keeping the directory out of that repository.
+Where version control is present, the Planner checks repository history and repository instructions. When discussing how the work will proceed, it agrees separate version control arrangements for the deliverables and for the APM session documents and archives. If the deliverables use version control, it confirms the repositories, proposes branch and commit conventions with examples, explains departures from repository practice, and agrees constraints on work locations and on commit, integration and publication timing. For the APM session documents, it may recommend tracking the APM session directory in a repository that contains it; if they are not version controlled and the directory sits inside a work repository, the agreement covers keeping it out.
 
 Durable conventions belong in `AGENTS.md`, the session agreement in the Spec, coordination implications in the Plan, and live locations and actions in the Tracker.
 
-The Manager explains both arrangements in its first understanding (§2.2) and applies them after approval. The Manager prepares workspaces. When the work uses version control, it also handles integration, pushing and cleanup. When the APM session documents are version controlled, the Manager follows the agreed arrangement. Task Prompts give Workers the work's branch and commit instructions. They add APM session document instructions only when the Task needs them, such as committing the Worker's own Task Log or keeping `.apm/` paths out of work commits.
+The Manager states both arrangements in its first understanding (§2.2) and applies them after approval. The Manager prepares workspaces. If the deliverables use version control, it also handles integration, pushing and cleanup. If the APM session documents are version controlled, the Manager follows the agreed arrangement. Task Prompts give Workers the deliverables' branch and commit instructions where applicable. They add APM session document instructions only when the Task needs them, such as committing the Worker's own Task Log or keeping `.apm/` paths out of deliverable commits.
 
 - Parallel Tasks in one repository, including Manager Tasks, use separate working copies when the agreed tools support them, such as Git worktrees. Isolation checks cover interference through shared repository state and external resources.
 - Tasks running in parallel in a shared working directory must be independent and have disjoint writable paths. Shared reads use stable inputs. Worker prompts and native briefs name the shared directory, writable boundaries, shared resources and when to coordinate or pause.
@@ -82,7 +79,7 @@ Overlapping changes, shared generated outputs and test or service operations run
 
 Linked Git worktrees managed by APM live in `.apm/worktrees/`. When the APM session documents are version controlled, the Manager keeps active and archived worktree directories out of the index of the repository that tracks them. Each linked worktree belongs to its source repository. During archival, the CLI moves linked Git worktrees from `.apm/worktrees/` into the archive’s `worktrees/` directory. Other working copies stay outside `.apm/`, with a record of how their work will be preserved.
 
-Commits follow agreed conventions and timing and may span Tasks. Delegated instructions preserve commit timing and approvals. Logs record commits and uncommitted work. Branches and working copies may span Tasks or Stages. The Manager removes them only when their work is preserved and they are no longer needed. Acceptance is independent of their lifecycle. The Tracker locates work in Branch and Worktree, keeps Next Action current, and records shared arrangements, remaining limitations and pending integration or cleanup in Notes, including for Done Tasks.
+Commits follow agreed conventions and timing and may span Tasks. Delegated instructions preserve commit timing and approvals. Logs record commits and uncommitted work. Branches and working copies may span Tasks or Stages. The Manager removes them only when their work is preserved and they are no longer needed. Acceptance is independent of their lifecycle. The Tracker locates work in `Branch` and `Worktree`, keeps `Next Action` current, and records shared arrangements, remaining limitations and pending integration or cleanup in `Notes`, including for Done Tasks.
 
 ### 3.5 Planning Changes
 
@@ -208,7 +205,7 @@ Each Worker takes one dispatch at a time. The Manager reviews incoming reports a
 
 Task Prompts include the relevant Spec decisions, constraints, prerequisite versions and validation directly, along with Tracker context, lasting Index findings and corrections from earlier Tasks. Every dependency names outputs, paths and how to use them. Cross-Agent dependencies name the producer’s accepted Task Log for the Worker to read and supply reading and integration steps; Same-Agent dependencies do too when context is missing after Handoff or recovery from a lost, corrupted or compacted conversation. Dependency tracing stops where an intermediate output captures the needed contracts.
 
-Prompts supply the workspace, the APM session directory path, the work's commit instructions and any APM session document instructions established under §3.4. Each needed contract appears once. Follow-ups retain Task identity but receive a new numbered log path from the Manager, per Task. They focus on remaining work and use the Worker's established context, restoring detail where it is missing. Active corrections preserve the current attempt's log path, valid progress and workspace.
+Prompts supply the workspace, the APM session directory path, the deliverables' commit instructions where applicable and any APM session document instructions established under §3.4. Each needed contract appears once. Follow-ups retain Task identity but receive a new numbered log path from the Manager, per Task. They focus on remaining work and use the Worker's established context, restoring detail where it is missing. Active corrections preserve the current attempt's log path, valid progress and workspace.
 
 ### 7.2 Execution and Logging
 
@@ -222,7 +219,7 @@ The Worker confirms its identity, handles any Handoff and starts its waiting pro
 
 The Manager reads the requested reports, or all pending reports when none are specified, and returns to coordination if none are waiting. It matches Worker reports to the expected dispatch and attempt before applying outcomes.
 
-The Worker uses its Task Prompt, workspace instructions and knowledge of its area built through earlier assignments and its conversation. It integrates dependencies, follows instructions, validates the work and investigates failures before making targeted fixes. The Manager and Workers write for the intended readers and follow the project's writing conventions. If the style is unclear, they consult similar examples when available. Session coordination details stay in APM session documents unless they are part of the work itself.
+The Worker uses its Task Prompt, workspace instructions and knowledge of its area built through earlier assignments and its conversation. It integrates dependencies, follows instructions, validates the work and investigates failures before making targeted fixes. The Manager and Workers write for the intended readers and follow the User's and project's applicable standards. If the style is unclear, they consult similar examples when available. Session coordination details stay in APM session documents unless they are part of the work itself.
 
 Missing dependencies, unresolved instruction conflicts, repeated attempts without progress and work that substantially exceeds the assignment need guidance. Within an Active Task, missing outputs or failed integration checks pause dependent work; unaffected work may continue within required sequencing. User actions pause only affected work; required approvals and checks remain in force.
 
@@ -240,9 +237,9 @@ When the agreement requires explicit User acceptance, the responsible agent show
 
 In a Worker batch, each Task is validated and logged before the next; Partial or Failed stops the batch, with remaining Tasks reported as Not started.
 
-Workers apply User corrections immediately and resolve their retention in `AGENTS.md` at completion under existing authorization or a User decision. Other findings may justify guidance updates. Version-controlled changes use the assigned branch or working copy and the Task Prompt's commit instructions. Important Findings retain changes and paths.
+Workers apply User corrections immediately and resolve their retention in `AGENTS.md` at completion under existing authorization or a User decision. Other findings may justify guidance updates. Version-controlled changes use the assigned branch or working copy and any commit instructions in the Task Prompt. `Important Findings` retains changes and paths.
 
-The Worker completes agreed User review and resulting changes, follows its commit instructions, writes the Task Log, clears its Task Bus and writes a Task Report pointing to that attempt’s log. Follow-up logs leave earlier attempts unchanged, link to the original and previous follow-up, and record new work, validation and the resolution of earlier findings. Outcomes still assess the whole Task, including unresolved earlier criteria. The Worker tells the User how to deliver the report, then waits.
+The Worker completes agreed User review and resulting changes, follows any commit instructions, writes the Task Log, clears its Task Bus and writes a Task Report pointing to that attempt’s log. Follow-up logs leave earlier attempts unchanged, link to the original and previous follow-up, and record new work, validation and the resolution of earlier findings. Outcomes still assess the whole Task, including unresolved earlier criteria. The Worker tells the User how to deliver the report, then waits.
 
 ### 7.3 Review
 

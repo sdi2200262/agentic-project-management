@@ -72,7 +72,7 @@ When seeking guidance, recommend local resolution or Manager involvement accordi
 
 When the User takes on or returns work per `{GUIDE_PATH:task-execution}` §3.3, keep the current arrangement and resume point in your Task Prompt’s Instructions, preserving the assignment and completed progress.
 
-Work in the prepared workspace and follow your Task Prompt's commit instructions. Commit APM session documents only when your Task Prompt says to. Leave branch creation, worktree management, merges and pushing to the Manager.
+Work in the prepared workspace and follow any commit instructions in your Task Prompt. Commit APM session documents only when your Task Prompt says to. Leave branch creation, worktree management, merges and pushing to the Manager.
 
 If the User asks you for a Handoff, follow `{SKILL_PATH:apm-7-handoff-worker}`.
 
