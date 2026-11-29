@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # APM {VERSION} - Session Summary
 
-Follow these instructions only when the User requests a session summary or an APM instruction directs you here. Otherwise, stop.
+Follow these instructions only when the User requests a Session Summary or an APM instruction directs you here. Otherwise, stop.
 
 When requested, write a short, dated account of the whole session and link the files a future Planner may need when consulting the archive. Follow the User’s archive choice.
 
@@ -17,8 +17,8 @@ Apply the session selection and metadata checks in `{SKILL_PATH:apm-communicatio
 ## 1. Summary and Archive
 
 1. Read `.apm/spec.md`, `.apm/plan.md`, `.apm/tracker.md` and `.apm/memory/index.md`.
-2. Check the recorded state of active Tasks, including subagent and User-performed work. Use the Manager’s or User’s confirmation that active work has stopped when it is still current. Otherwise ask the User to pause affected work and collect its current state before continuing.
-3. Check the planning documents, Tracker and Stage summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
+2. Check the recorded state of Active Tasks, including subagent and User-performed work. Use the Manager’s or User’s confirmation that active work has stopped when it is still current. Otherwise ask the User to pause affected work and collect its current state before continuing.
+3. Check the planning documents, Tracker and Stage Summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
 4. Write `.apm/session.summary.md` per §2.1. Count unique Task IDs from the session records and ignore copies in worktrees. Summarize conclusions where they belong and link the evidence. Say which work you remember and which you reconstructed from files or a compaction summary. In a new chat, all of it comes from the files.
 5. Link the saved summary, briefly state its conclusions and invite corrections. Apply any corrections the User gives.
 6. If the User chose a summary only, stop after reporting it. CLI archival requires `.apm/metadata.json`. If it is missing, tell the User and stop. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
@@ -57,7 +57,7 @@ outcome: <complete | partial | incomplete>
 <The session’s intended outcomes and scope, why the work was needed, what it achieved, and any work left for later sessions>
 
 ## Stages and Outcomes
-<Per Stage: objective, accepted results, key validation counts and scope, accepted Partial outcomes and material limits, with links to Stage summaries>
+<Per Stage: objective, accepted results, key validation counts and scope, accepted Partial outcomes and material limits, with links to Stage Summaries>
 
 ## Key Deliverables
 <Main outputs with paths>
@@ -66,7 +66,7 @@ outcome: <complete | partial | incomplete>
 <Which planned deliverables exist, which are partial or missing, where the deliverables differ from the Spec and Plan, and any unfinished outputs, branches, worktrees and uncommitted changes>
 
 ## Notable Findings
-<Consequential findings and decisions, their implications and reasons, with sources; put remaining problems in Known Issues rather than repeating them>
+<Consequential findings and decisions, their implications and reasons, with sources; record remaining problems in Known Issues>
 
 ## Known Issues
 <Unresolved problems, accepted limitations and required checks not run, with source links; None only when supported by the sources>
@@ -77,7 +77,7 @@ outcome: <complete | partial | incomplete>
 This summary reflects the session as of <date>. The deliverables may have changed since.
 ```
 
-`outcome` is `complete` when the Tracker marks every Stage in the Plan Complete, `partial` when at least one Stage is complete, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.
+`outcome` is `complete` when the Tracker marks every Stage in the Plan `Complete`, `partial` when at least one Stage is complete, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.
 
 ### 2.2 Archive Index Format
 

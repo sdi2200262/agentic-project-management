@@ -16,8 +16,8 @@ Group related work or split it into contributions based on shared context, exper
 
 For Worker assignments:
 
-1. Check the Tracker and the Plan’s Dependencies fields for the selected Tasks.
-2. Group them by Worker. A Worker takes one dispatch at a time: send it a new dispatch only after its current Task or batch has been reviewed. Corrections to an active Task use §5.1 instead. Then choose the dispatch:
+1. Check the Tracker and the Plan’s `Dependencies` fields for the selected Tasks.
+2. Group them by Worker. A Worker takes one dispatch at a time: send it a new dispatch only after its current Task or batch has been reviewed. Corrections to an Active Task use §5.1 instead. Then choose the dispatch:
    - **Single dispatch:** one Task to one Worker.
    - **Batch dispatch:** several Tasks to the same Worker, executed in order. A batch may be a chain whose dependencies are inside the batch or already Done, or independent Tasks that are all Ready. Keep batches to 2–3 Tasks. Send a chain's Tasks one at a time when other Workers wait on its intermediate results.
    - **Parallel dispatch:** Tasks or batches to different Workers at the same time, when no unresolved dependency links them and their workspaces and shared resources are safely separated per §3.
@@ -49,14 +49,14 @@ Include prerequisite versions, configuration constraints and accepted exceptions
 
 Write each Task Prompt per §7.1, or §7.2 for a batch, from the aligned Plan's Task entry:
 
-1. Turn the Task’s steps and Guidance into actionable Instructions, preserving agreed User participation and review points. Include each needed Spec decision, constraint and authoritative User-document detail once, as direct content, preserving exact contracts. Include relevant Tracker context, lasting Index findings and corrections from earlier Tasks.
+1. Turn the Task’s steps and `Guidance` into actionable `Instructions`, preserving agreed User participation and review points. Include each needed Spec decision, constraint and authoritative User-document detail once, as direct content, preserving exact contracts. Include relevant Tracker context, lasting Index findings and corrections from earlier Tasks.
 
    Never refer the Worker to the Spec, Plan, Tracker or Index. Supply dependency logs per step 4. Workers read applicable workspace instructions directly.
 2. For code, project documents and supporting documents, name relevant paths or sections and how to use them. For supporting documents, include the relevant agreed structure and permitted updates directly in the prompt.
 3. Keep the instructions on the Task. Supply enough purpose and participation context for the Worker to explain its Task, without copying the wider Stage structure or unrelated coordination. Include other Task IDs only where they identify dependencies.
-4. If the Plan lists dependencies, write Context from Dependencies. A dependency is Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
+4. If the Plan lists dependencies, write `Context from Dependencies`. A dependency is Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
    - Name each earlier Task, its outputs and paths, and how to use them.
-   - Read the producer's latest accepted attempt log for Cross-Agent dependencies. Do the same for Same-Agent dependencies when earlier context is missing after Handoff or recovery from a lost, corrupted or compacted conversation. Check the Tracker's Agents table for gaps and follow earlier-attempt links as needed.
+   - Read the producer's latest accepted attempt log for Cross-Agent dependencies. Do the same for Same-Agent dependencies when earlier context is missing after Handoff or recovery from a lost, corrupted or compacted conversation. Check the Tracker's `Agents` table for gaps and follow earlier-attempt links as needed.
    - For each dependency that needs its log, name the log in the prompt. Give numbered steps to read it before using the outputs and to integrate the outputs, preserving interfaces and constraints.
    - Trace upstream when earlier Tasks set patterns or contracts this Task relies on. Stop where an intermediate output fully captures them.
 5. Add execution, validation or logging guidance only when it is specific to this Task. The Worker's guides already cover the general rules.
@@ -92,22 +92,22 @@ Revisit commit and integration timing with the User when needed. If adding versi
 A follow-up Task sends a Task back to the same Worker after review, with a revised Task Prompt. It keeps its Task ID and stays Active.
 
 1. Write the revised prompt per §7.3: review findings, remaining work and completion checks. Use retained Worker context and restore missing detail after Handoff or recovery.
-2. Choose the next unused follow-up number for this Task, starting at 01, and set its new `log_path` per `{GUIDE_PATH:task-logging}` §5.1. This applies per Task even after a batch. In Follow-Up Context, link the original log and previous follow-up, if any. Earlier logs stay unchanged.
+2. Choose the next unused follow-up number for this Task, starting at 01, and set its new `log_path` per `{GUIDE_PATH:task-logging}` §5.1. This applies per Task even after a batch. In `Follow-Up Context`, link the original log and previous follow-up, if any. Earlier logs stay unchanged.
 3. Deliver it per §4.
 
 ### 5.1 Active Task Corrections
 
-When a planning change affects an active Task whose attempt has not been reported, correct the existing dispatch:
+When a planning change affects an Active Task whose attempt has not been reported, correct the existing dispatch:
 
 1. Coordinate the correction through the User, checking progress and arranging a pause if needed. Align the planning documents per `{GUIDE_PATH:task-review}` §4.
-2. Revise the current Task Prompt per §2, keeping its Task ID, `log_path`, branch and workspace. In Instructions, explain what changed, what completed work remains valid and what to do next. For a batch, preserve the Task list and recorded progress, changing only affected current or unstarted Tasks. Work already marked Done needs a new Task per `{GUIDE_PATH:task-review}` §3.
+2. Revise the current Task Prompt per §2, keeping its Task ID, `log_path`, branch and workspace. In `Instructions`, explain what changed, what completed work remains valid and what to do next. For a batch, preserve the Task list and recorded progress, changing only affected current or unstarted Tasks. Work already marked Done needs a new Task per `{GUIDE_PATH:task-review}` §3.
 3. Record the correction and next action in the Tracker and deliver per §4.
 
 After a reported attempt, review it and use a follow-up Task per §5 instead.
 
 ## 6. Agents Outside APM
 
-An agent outside APM can join the Message Bus with its own bus folder. Write it a plain assignment in its Task Bus with the objective, the expected output and how to report back. Leave out Task Log paths, Handoff details and the Tracker's Agents table. Give the User the resolved path to that agent’s `task.md` to pass to it.
+An agent outside APM can join the Message Bus with its own bus folder. Write it a plain assignment in its Task Bus with the objective, the expected output and how to report back. Leave out Task Log paths, Handoff details and the Tracker's `Agents` table. Give the User the resolved path to that agent’s `task.md` to pass to it.
 
 ## 7. Formats
 
@@ -137,10 +137,10 @@ log_path: ".apm/memory/stage-<NN>/task-<NN>-<MM>.log.md"
 <Working directory, the deliverables' branch and commit instructions where applicable, the workspace-relative path to the APM session directory and any APM session document instructions per §3 step 5. For parallel work in a shared directory: writable scope, shared resources and when to coordinate or pause per §3>
 
 ## Output
-<The deliverables from the Plan's Output field>
+<The deliverables from the Plan's `Output` field>
 
 ## Validation
-<The checks from the Plan's Validation field>
+<The checks from the Plan's `Validation` field>
 ```
 
 Keep the `.apm/` prefix in `log_path`. The Worker resolves it to the active APM session directory and writes its Task Log in the indicated Stage folder.

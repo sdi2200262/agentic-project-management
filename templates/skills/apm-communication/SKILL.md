@@ -61,9 +61,9 @@ Before saving, remove redundant text and check that required information, source
 
 ## 3. Message Bus
 
-The Message Bus uses `.apm/bus/`, created by the Planner at planning completion. The User delivers messages by default; change that mechanism only under an explicit coordination agreement. Each Worker has a folder named by its lowercase, hyphenated slug (such as `frontend-agent`), also used in the Plan. This folder identifies the Worker. It holds `task.md`, `report.md` and `handoff.md` for Task Prompts, Task Reports and Handoff Prompts, respectively. The Manager’s folder, `manager/`, holds only `handoff.md`.
+The Message Bus uses `.apm/bus/`, created by the Planner at planning completion. The User delivers messages by default; change that mechanism only under an explicit coordination agreement. Each Worker has a folder named by its lowercase, hyphenated slug, also used in the Plan. This folder identifies the Worker. It holds `task.md` (the Task Bus), `report.md` (the Report Bus) and `handoff.md` (the Handoff Bus) for Task Prompts, Task Reports and Handoff Prompts, respectively. The Manager’s folder, `manager/`, holds only `handoff.md`.
 
-A bus file holds at most one temporary message. It may already be empty when you read it. Clear an incoming message after processing it and before writing your reply. Workers keep their Task Prompt during execution and clear it when reporting. They may update its Instructions with User participation and the resume point, preserving the assignment without a new delivery.
+A bus file holds at most one temporary message. It may already be empty when you read it. Clear an incoming message after processing it and before writing your reply. Workers keep their Task Prompt during execution and clear it when reporting. They may update its `Instructions` with User participation and the resume point, preserving the assignment without a new delivery.
 
 Read a bus file before writing it. Use the current assignment and findings to compose the message, then verify what you wrote before announcing it.
 

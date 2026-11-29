@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # APM {VERSION} - Worker Handoff
 
-Only the Worker whose work is continuing can prepare this handoff. If the User gives you this file or requests a handoff in another conversation, tell them to ask in that Worker’s current conversation and stop.
+Only the Worker whose work is continuing can prepare this Handoff. If the User gives you this file or requests a Handoff in another conversation, tell them to ask in that Worker’s current conversation and stop.
 
 Begin when the User requests a Worker Handoff or an APM instruction directs you here.
 
@@ -31,10 +31,10 @@ Write the Handoff Log in past tense per §5.1. If context was compacted or recov
 
 ## 3. Handoff Prompt
 
-Write the Handoff Prompt per §5.2 to `.apm/bus/<agent-slug>/handoff.md`. Its Next Action depends on where you stopped:
+Write the Handoff Prompt per §5.2 to `.apm/bus/<agent-slug>/handoff.md`. Its `Next Action` depends on where you stopped:
 
 - In the middle of a Task: the Task Prompt stays in `task.md`. Say what is done and where to resume, keeping its current `log_path` even during a follow-up.
-- In the middle of a batch: the batch Task Prompt stays in `task.md`. Say which Tasks are done and logged, how far the current one got and where to resume.
+- In the middle of a batch: the batch Task Prompt stays in `task.md`. Say which Tasks are completed and logged, how far the current one got and where to resume.
 - Between Tasks: `task.md` is empty. The next conversation waits for the User to deliver the next Task Prompt.
 
 Record what work the User holds, any assistance needed, where to resume and what allows work to resume. Carry forward agreed review points, pending decisions and accepted limits with evidence links.

@@ -33,7 +33,7 @@ Record both version control decisions using headings or brief prose suited to th
 
 Write each note as a separate list item. Frame notes as observations. Include context that applies across design subjects, such as shared assumptions, reasons, open choices or later-session scope. For a relevant alternative, explain why it still matters, when it applies and whether the choice is open or settled.
 
-Use supporting documents for retained material with a purpose outside the Spec, Plan, Tracker and Memory. Agree each document's purpose, path under `.apm/`, structure, maintainer and readers with the User. Reuse suitable documents and conventions and keep them easy to navigate as they grow. When supporting documents are needed, place a Supporting Documents section immediately after Notes. Give each document its own subsection and put its implementation work in Plan Tasks.
+Use supporting documents for retained material with a purpose outside the Spec, Plan, Tracker and Memory. Agree each document's purpose, path under `.apm/`, structure, maintainer and readers with the User. Reuse suitable documents and conventions and keep them easy to navigate as they grow. When supporting documents are needed, place a `Supporting Documents` section immediately after `Notes`. Give each document its own subsection and put its implementation work in Plan Tasks.
 
 Summarize the expected behavior, what counts as success and the choices or constraints that need the User's judgment. Briefly note which delivery agreements carry into the Plan.
 
@@ -53,9 +53,9 @@ Identify what can start together, what needs an earlier result or outside prereq
 
 Write each note as a separate list item. Frame notes as observations and recommendations. State agreed involvement, review points, timing, update frequency, shared constraints and additional Stage checks as facts when they span Tasks. Keep Task instructions in their fields and link to those fields or the Spec for details. For later sessions, record relevant sequencing and prerequisites and refer to the Spec for scope.
 
-Note which Tasks could run in parallel or be batched and what makes that possible. For a potential blocker, say when it could arise and what work it could affect. If you recommend an option, explain when it would help. The Manager decides how to dispatch ready work within the agreed Plan.
+Note which Tasks could run in parallel or be batched and what makes that possible. For a potential blocker, say when it could arise and what work it could affect. If you recommend an option, explain when it would help. The Manager decides how to dispatch Ready work within the agreed Plan.
 
-Check that the Tasks deliver and verify every approved Spec outcome and that each assigned agent can carry out and check its work. Check assignments, dependencies and sizes against the agreed approach. Verify that the relevant Tasks or Notes carry forward the agreed delivery and review arrangements.
+Check that the Tasks deliver and verify every approved Spec outcome and that each assigned agent can carry out and check its work. Check assignments, dependencies and sizes against the agreed approach. Verify that the relevant Tasks or `Notes` carry forward the agreed delivery and review arrangements.
 
 Summarize how the planned work and checks cover the approved Spec outcomes. Give the Stages, Task counts, assignments, parallel work and agreed User involvement. Explain what each Stage lets the User assess and what work waits at its boundary.
 
@@ -95,7 +95,7 @@ The Spec is `.apm/spec.md`.
 ...
 ```
 
-- Include Supporting Documents only when the session needs them.
+- Include `Supporting Documents` only when the session needs them.
 - Refer to User documents by path and section.
 
 ### 5.2 Plan Format
@@ -139,6 +139,6 @@ The Plan is `.apm/plan.md`.
 2. <Step>
 ```
 
-- List `manager` and each Worker in the Agents table. Name each Stage for its main result.
+- List `manager` and each Worker in the `Agents` table. Name each Stage for its main result.
 - List only direct dependencies and name the earlier result needed from each. Use Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
 - Refer to the Spec for requirements and design decisions. Use as many ordered, Task-specific steps as the work needs to produce and check the result. Refer to shared procedures for common details. State the question, sources and required evidence for any research step.

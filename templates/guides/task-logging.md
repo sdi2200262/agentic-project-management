@@ -22,20 +22,20 @@ Set `important_findings: true` when the outcome is Partial or Failed, or when a 
 - a deviation from the Task instructions, or a choice it left open that affects the result, with your reason
 - a hard problem you solved or an approach that did not work, when it may matter to later work
 - information the Task instructions lacked that may affect other work, such as a new dependency, risk or constraint
-- a conflict with existing code or conventions, a breaking change or a needed migration
+- a conflict with existing files or conventions, a breaking change or a needed migration
 - a User correction affecting later work; state the correction and any authorized `AGENTS.md` update
 
-Separate evidence from uncertainty about possible wider effects. Record User agreements and the limits they cover. When you are unsure, set it to true. Write the findings in the Task Log's Important Findings section in whatever form explains them best.
+Separate evidence from uncertainty about possible wider effects. Record User agreements and the limits they cover. When you are unsure, set it to true. Write the findings in the Task Log's `Important Findings` section in whatever form explains them best.
 
 ## 3. Logging
 
-Write for current and later Managers and for Workers who continue or build on the Task. Use your available context and link to evidence the reader can consult. Follow §5.1 for frontmatter and sections. Workers use the Task Prompt's `log_path`. The Manager uses the original-log path for the Task's Stage and number. Aim for one short Summary paragraph and put supporting detail in its section or linked source.
+Write for current and later Managers and for Workers who continue or build on the Task. Use your available context and link to evidence the reader can consult. Follow §5.1 for frontmatter and sections. Workers use the Task Prompt's `log_path`. The Manager uses the original-log path for the Task's Stage and number. Aim for one short `Summary` paragraph and put supporting detail in its section or linked source.
 
-- Describe results, checked evidence and consequential decisions, naming contributions by the User or other agents. Include changes in who performed the work when they explain the result, validation or remaining work; omit routine execution narration.
+- Focus on results, checked evidence and consequential decisions, naming contributions by the User or other agents. Include changes in who performed the work when they explain the result, validation or remaining work.
 - Link deliverables, supporting documents and evidence by stable paths, not temporary Tracker notes. Include code or diagnostic output only when it explains a consequential finding.
 - Record Task-specific checks and results separately from unverified claims. Preserve comparison counts and distinguish checks run live, run in isolation and not run. Do not describe partial comparisons or isolated checks as complete validation.
-- For a follow-up, leave earlier logs unchanged. Link the original log and previous follow-up, if any. Record the new work and checks, which earlier findings were resolved and which remain. Refer to earlier evidence that still applies rather than repeating it.
-- If your context was compacted or recovered during the Task, say in the Summary which parts you rebuilt from files.
+- For a follow-up, leave earlier logs unchanged. Link the original log and previous follow-up, if any. Record the new work and checks, which earlier findings were resolved and which remain. Link to earlier evidence that still applies.
+- If your context was compacted or recovered during the Task, say in `Summary` which parts you rebuilt from files.
 
 If your Task Prompt assigns you the Task Log commit, commit the log after writing it, in the repository and branch it names.
 
@@ -46,13 +46,13 @@ When your role requires a Task Report, send it after the Task or whole batch has
 1. Clear `.apm/bus/<agent-slug>/task.md`.
 2. Write the Task Report to `.apm/bus/<agent-slug>/report.md` per §5.2, or one batch Task Report per §5.3. Include deviations, unmet checks, any User agreement about their limits and decisions still needed. When work remains, explain what prevents completion and what is needed next; keep detail in the Task Logs.
 3. Tell the User the report is ready. Give them a short message based on `{CHECK_REPORTS}` to send in the Manager's chat, with your agent ID or a request to check all pending reports. Add a brief note only if the Manager needs information beyond the Task Report or should check a specific item first.
-4. Wait for the next Task Prompt or User instructions. They can ask you to check tasks in this conversation or prepare a Handoff.
+4. Wait for the next Task Prompt or User instructions. They can ask you to check Tasks in this conversation or prepare a Handoff.
 
 ## 5. Formats
 
 ### 5.1 Task Log Format
 
-The original log is `.apm/memory/stage-<NN>/task-<NN>-<MM>.log.md`; follow-ups use `task-<NN>-<MM>.followup-<FF>.log.md` in the same folder. The Manager chooses the next unused `<FF>`, numbered 01, 02 and onward for each Task, independently of conversation numbers.
+The original log is `.apm/memory/stage-<NN>/task-<NN>-<MM>.log.md`. In file paths, pad Stage numbers (`<NN>`) and Task numbers (`<MM>`) to at least two digits with leading zeros. Follow-ups use `task-<NN>-<MM>.followup-<FF>.log.md` in the same folder. The Manager chooses the next unused `<FF>`, numbered 01, 02 and onward for each Task, independently of conversation numbers.
 
 ```markdown
 ---
@@ -116,7 +116,7 @@ tasks:
   ...
 ---
 
-<How many Tasks were done, and which Task stopped the batch if one did>
+<How many Tasks were completed, and which Task stopped the batch if one did>
 
 - Task <N>.<M> - <Title>: <status>, <the outcome and consequential deviations or limits in a sentence>
 ...

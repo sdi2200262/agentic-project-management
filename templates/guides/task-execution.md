@@ -13,7 +13,7 @@ For a Worker, the Task Prompt has these sections:
 - **Output:** the deliverables.
 - **Validation:** the checks the work must pass.
 
-Objective and Output define the result; Validation defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
+`Objective` and `Output` define the result; `Validation` defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
 
 1. Check that the prompt's `agent` matches your registered identity and bus folder. If it does not, reject the prompt and tell the User which Worker it is for.
    Check that the prompt belongs to your session per `{SKILL_PATH:apm-communication}` §3.
@@ -48,13 +48,13 @@ When a check fails or the work does not behave as expected, investigate before f
 
 If a fix fails, causes problems or leaves the cause unclear, use errors, prior attempts, relevant paths and expected and actual behavior to test a specific hypothesis before another fix.
 
-Continue while attempts produce new evidence or close validation gaps within the Task. Ask the User when attempts repeat without progress, work substantially exceeds scope or instructions conflict with Objective, Output or Validation. Explain the likely cause or uncertainty, attempts, remaining work and options. Pause only affected work while awaiting the User’s reply. Then follow their guidance or choose the outcome per `{GUIDE_PATH:task-logging}` §1.
+Continue while attempts produce new evidence or close validation gaps within the Task. Ask the User when attempts repeat without progress, work substantially exceeds scope or instructions conflict with `Objective`, `Output` or `Validation`. Explain the likely cause or uncertainty, attempts, remaining work and options. Pause only affected work while awaiting the User’s reply. Then follow their guidance or choose the outcome per `{GUIDE_PATH:task-logging}` §1.
 
 ### 3.2 Batch Execution
 
 A batch Task Prompt sends several of your Tasks in one file, to run in order. Its frontmatter lists each Task with its own `log_path`, and the body holds the Tasks one after another, each starting at its `# Task` heading.
 
-Execute the Tasks in order, following §1 steps 3–5 for each, except that you send one report for the whole batch. Validate each Task and write its Task Log before starting the next. Stop the batch if a Task ends with Partial or Failed, and mark the remaining Tasks Not started. After validating and logging every Task, or when the batch stops, report per `{GUIDE_PATH:task-logging}` §4.
+Execute the Tasks in order, following §1 steps 3–5 for each, except that you send one report for the whole batch. Validate each Task and write its Task Log before starting the next. Stop the batch if a Task ends with Partial or Failed, and mark the remaining Tasks `Not started`. After validating and logging every Task, or when the batch stops, report per `{GUIDE_PATH:task-logging}` §4.
 
 ### 3.3 Working with the User
 

@@ -85,7 +85,7 @@ Commits follow agreed conventions and timing and may span Tasks. Delegated instr
 
 The Manager aligns the planning documents, `AGENTS.md` and affected assignments before affected work proceeds. When the User agrees to change ongoing involvement or another arrangement that belongs in the Plan, the Manager records the current agreement there and replaces any previous wording in place. Revisions reflect agreed User involvement through responsibility, size and review points, considering progress, retained knowledge and coordination demands.
 
-Work cancelled, superseded or deferred beyond the session retains its ID, reason and any replacement. The Manager reconciles requirements, tables, dependencies and instructions to withdraw obsolete work. It marks the Task Done only after scope agreement, distinguishing it from delivery in the Tracker and Stage summary. Existing logs remain; unperformed work gets no execution log. Pending decisions belong in the Tracker; consequential decisions and reasons remain in Memory.
+Work cancelled, superseded or deferred beyond the session retains its ID, reason and any replacement. The Manager reconciles requirements, tables, dependencies and instructions to withdraw obsolete work. It marks the Task Done only after scope agreement, distinguishing it from delivery in the Tracker and Stage Summary. Existing logs remain; unperformed work gets no execution log. Pending decisions belong in the Tracker; consequential decisions and reasons remain in Memory.
 
 Contained corrections to a Task, dependency or Spec point may proceed without approval. Workspace convention changes follow User authorization. Changes to several Tasks, design direction, scope, Stages or overall structure need the User. Several small changes together can also need approval. When new design decisions are needed or repeated follow-ups cannot resolve the issue, the Manager presents options for continuing or stopping to replan; the User decides.
 
@@ -115,7 +115,7 @@ The Planner creates `.apm/bus/<worker>/` with `task.md`, `report.md` and `handof
 
 | Message | Sender → receiver | User delivery |
 |---|---|---|
-| Task Prompt | Manager → Worker | The User starts a Worker conversation with its agent ID or asks an existing Worker to check its tasks. |
+| Task Prompt | Manager → Worker | The User starts a Worker conversation with its agent ID or asks an existing Worker to check its Tasks. |
 | Task Report | Worker → Manager | The User asks the Manager to check the named agents’ reports or all pending reports. |
 | Handoff Prompt | Outgoing → incoming conversation | The User starts a new conversation for the same role and supplies the Worker ID when applicable. |
 
@@ -123,29 +123,29 @@ Workers are identified by their bus-folder slugs. Skills resolve supplied IDs to
 
 ## 5. State and Memory
 
-The Tracker and Memory, including the Index, Stage summaries and logs, are the coordination documents. The planning documents and Tracker reflect the latest agreements and verified state. Agents update affected content in place and align related Task instructions before affected work starts or resumes, and before a wait or Handoff. Memory preserves the session's results, decisions, evidence and context for later work.
+The Tracker and Memory, including the Index, Stage Summaries and logs, are the coordination documents. The planning documents and Tracker reflect the latest agreements and verified state. Agents update affected content in place and align related Task instructions before affected work starts or resumes, and before a wait or Handoff. Memory preserves the session's results, decisions, evidence and context for later work.
 
 A note about a consequential document update briefly records what the document said before, what it says now, why it changed and what the change means for the work. The note links to the updated section.
 
 Each document has one authoritative purpose. The Tracker holds current coordination.
 
-- Tasks lists states, next actions and work locations. It links each Task to the latest reported Worker attempt or concluding Manager log.
-- Agents lists the Manager and separate Workers, their conversation numbers and unresolved continuation or recovery gaps.
-- Notes explains current blockers, pending decisions, cross-Task arrangements and resume conditions. It also holds tentative observations about User preferences and coordination proposals while they affect current work. Each note gives its conditions, present consequences and sources. Earlier events stay only while they explain current coordination, with dates, Task IDs or sources to distinguish them as needed.
+- `Tasks` lists states, next actions and work locations. It links each Task to the latest reported Worker attempt or concluding Manager log.
+- `Agents` lists the Manager and separate Workers, their conversation numbers and unresolved continuation or recovery gaps.
+- `Notes` explains current blockers, pending decisions, cross-Task arrangements and resume conditions. It also holds tentative observations about User preferences and coordination proposals while they affect current work. Each note gives its conditions, present consequences and sources. Earlier events stay only while they explain current coordination, with dates, Task IDs or sources to distinguish them as needed.
 
-The Manager consolidates related Tracker updates when assignments, states, blockers, decisions, locations or next actions change. It revises affected Task rows and Notes together, replaces superseded accounts and removes resolved notes and context gaps during ordinary updates. Consequential history stays in its owning log or Stage summary before its only account is removed, with a brief reference retained where coordination still needs it. Consequential decisions are preserved before context is lost.
+The Manager consolidates related Tracker updates when assignments, states, blockers, decisions, locations or next actions change. It revises affected Task rows and `Notes` together, replaces superseded accounts and removes resolved notes and context gaps during ordinary updates. Consequential history stays in its owning log or Stage Summary before its only account is removed, with a brief reference retained where coordination still needs it. Consequential decisions are preserved before context is lost.
 
-Index Notes hold brief findings, limits, established User preferences and agreed changes that later work needs. They give scope and implications with source links and preserve the conditions and evidence of observations. The Manager revises the notes when their implications for later work change. Current agreements stay in their owning documents. Live status stays in the Tracker. At Stage completion, the Manager uses the Tracker and Task Logs to record Stage decisions in the summary and lasting implications in Index Notes. The Index's Stage outcome table summarizes results and material limits.
+Index `Notes` holds brief findings, limits, established User preferences and agreed changes that later work needs. It gives scope and implications with source links and preserves the conditions and evidence of observations. The Manager revises the notes when their implications for later work change. Current agreements stay in their owning documents. Live status stays in the Tracker. At Stage completion, the Manager uses the Tracker and Task Logs to record Stage decisions in the Stage Summary and lasting implications in Index `Notes`. The Index's Stage outcome table summarizes results and material limits.
 
-A session summary gives a short, dated account of the whole session and points future Planners to relevant files when they consult the archive. For a small session, the archived records may be easy to follow on their own.
+A Session Summary gives a short, dated account of the whole session and points future Planners to relevant files when they consult the archive. For a small session, the archived records may be easy to follow on their own.
 
 The responsible agent logs Success, Partial or Failed; the Manager decides whether the Task becomes Done. Tasks stay Active during investigation, follow-up or pending decisions. Done is final: later fixes need new Tasks referring to the original work.
 
-A Stage completes when its Tasks are Done and its required integration and verification are complete. The Manager keeps its summary current until the next Stage starts or the session closes, revising affected results and checks in place and preserving earlier decisions. The Manager records changes made in a later Stage in that Stage's summary and links to the earlier work. Accepted Partial outcomes and unrun checks remain qualified in summaries.
+A Stage completes when its Tasks are Done and its required integration and verification are complete. The Manager keeps its Stage Summary current until the next Stage starts or the session closes, revising affected results and checks in place and preserving earlier decisions. The Manager records changes made in a later Stage in that Stage's Stage Summary and links to the earlier work. Accepted Partial outcomes and unrun checks remain qualified in summaries.
 
-Agents flag Important Findings that affect acceptance or may matter to later work, separating evidence from uncertainty. Partial and Failed outcomes always have Important Findings. The Manager resolves their effects on planning and records the decision. Summaries preserve consequential findings, decisions, evidence and limitations with source links.
+Agents flag important findings that affect acceptance or may matter to later work, separating evidence from uncertainty. Partial and Failed outcomes always have important findings. The Manager resolves their effects on planning and records the decision. Summaries preserve consequential findings, decisions, evidence and limitations with source links.
 
-Manager and Worker conversation numbers change at Handoff, not recovery. Context notes identify missing prior work or reconstruction gaps and are cleared when restored. They guide context restoration without changing dependency labels.
+Manager and Worker conversation numbers change at Handoff, not recovery. `Context` notes identify missing prior work or reconstruction gaps and are cleared when restored. They guide context restoration without changing dependency labels.
 
 ## 6. Planning
 
@@ -211,11 +211,11 @@ Prompts supply the workspace, the APM session directory path, the deliverables' 
 
 **Runtime:** `apm-2-initiate-manager`, `apm-3-initiate-worker`, `task-execution.md` and `task-logging.md`.
 
-The Manager reads the implementation guides and starts its Tasks from the Spec, Plan and dependency evidence. The Manager focuses on coordination and review, using subagent workers for substantial implementation in its Tasks. Direct implementation of that work requires an approach explicitly agreed with the User and recorded in the Plan. The Planner reflects this in Manager assignments. Contained investigation, small corrections and final checks may be direct. Workers execute directly and selectively delegate useful parts. All roles may delegate within scope where benefit outweighs context and coordination cost, including planning research and preparation, debugging and independent checks. Shared delegation guidance defines briefing, grouping, isolation and verification; execution procedures add their particular requirements.
+The Manager reads the implementation guides and starts its Tasks from the Spec, Plan and dependency evidence. The Manager focuses on coordination and review, using subagents for substantial implementation in its Tasks. Direct implementation of that work requires an approach explicitly agreed with the User and recorded in the Plan. The Planner reflects this in Manager assignments. Contained investigation, small corrections and final checks may be direct. Workers execute directly and selectively delegate useful parts. All roles may delegate within scope where benefit outweighs context and coordination cost, including planning research and preparation, debugging and independent checks. Shared delegation guidance defines briefing, grouping, isolation and verification; execution procedures add their particular requirements.
 
 Manager Tasks remain Active through implementation, corrections, review and pending decisions. The Manager verifies contributions and the combined result and writes one concluding Task Log with `agent: manager` and its conversation number. It does not issue itself follow-up Tasks, use Worker attempts or send itself bus reports. Completion requires validated requirements or explicit agreement to remaining limits. Planning changes and integration follow Task Review.
 
-The Worker confirms its identity, handles any Handoff and starts its waiting prompt. Role instructions own Task and Report receipt; delivery commands route there. An established Worker retains its identity when checking Tasks.
+The Worker confirms its identity, handles any Handoff and starts its waiting prompt. Role instructions own Task Prompt and Task Report receipt; delivery commands route there. An established Worker retains its identity when checking Tasks.
 
 The Manager reads the requested reports, or all pending reports when none are specified, and returns to coordination if none are waiting. It matches Worker reports to the expected dispatch and attempt before applying outcomes.
 
@@ -235,7 +235,7 @@ Agents explain what validation has established and ask for the remaining checks 
 
 When the agreement requires explicit User acceptance, the responsible agent shows the result with any requested changes and waits for the User to accept it before continuing.
 
-In a Worker batch, each Task is validated and logged before the next; Partial or Failed stops the batch, with remaining Tasks reported as Not started.
+In a Worker batch, each Task is validated and logged before the next; Partial or Failed stops the batch, with remaining Tasks reported as `Not started`.
 
 Workers apply User corrections immediately and resolve their retention in `AGENTS.md` at completion under existing authorization or a User decision. Other findings may justify guidance updates. Version-controlled changes use the assigned branch or working copy and any commit instructions in the Task Prompt. `Important Findings` retains changes and paths.
 
@@ -245,9 +245,9 @@ The Worker completes agreed User review and resulting changes, follows any commi
 
 **Runtime:** `task-review.md` and `apm-5-check-reports`.
 
-The Manager checks results and validation against requirements, including each batch Task. It inspects outputs or runs focused checks where evidence is incomplete or uncertain, and revisits requirements questioned by findings. It investigates Important Findings, unmet criteria and contradictory Success claims before acceptance. Direct corrections follow the role policy in §7.2, with work and validation recorded separately from Worker outcomes. It compares follow-ups with earlier attempts and reassesses stalled or expanded work; further dispatch requires concrete work and a supported approach. Wrong requirements and exceptions follow §3.5. Acceptance requires validated work or User-approved remaining limits, preserving evidence and qualifications.
+The Manager checks results and validation against requirements, including each batch Task. It inspects outputs or runs focused checks where evidence is incomplete or uncertain, and revisits requirements questioned by findings. It investigates important findings, unmet criteria and contradictory Success claims before acceptance. Direct corrections follow the role policy in §7.2, with work and validation recorded separately from Worker outcomes. It compares follow-ups with earlier attempts and reassesses stalled or expanded work; further dispatch requires concrete work and a supported approach. Wrong requirements and exceptions follow §3.5. Acceptance requires validated work or User-approved remaining limits, preserving evidence and qualifications.
 
-For continued work, the Manager uses relevant earlier logs and outputs to establish what was addressed and what still applies to the current result. It checks whether reported User feedback also applies to related deliverables still in progress or awaiting review. It preserves consequential findings, remaining limits and their implications with supporting evidence in the Task Log or Stage summary.
+For continued work, the Manager uses relevant earlier logs and outputs to establish what was addressed and what still applies to the current result. It checks whether reported User feedback also applies to related deliverables still in progress or awaiting review. It preserves consequential findings, remaining limits and their implications with supporting evidence in the Task Log or Stage Summary.
 
 Independent review is the default for substantial implementation or consequential uncertainty. The Manager chooses coverage by importance, complexity, existing evidence and remaining uncertainty, preserving required reviews. One reviewer normally covers a group of related Tasks or integrated results. Distinct consequential questions or expertise may warrant more. Small, well-understood changes with adequate evidence usually need no independent reviewer.
 
@@ -257,7 +257,7 @@ For corrections and Worker follow-ups, the Manager chooses direct verification o
 
 Broader design or scope questions need viable options and approval per §3.5. Review leads to acceptance, follow-up or planning change. Pending Tasks stay Active. The Manager consolidates Tracker updates per §5, preserving decisions and recovery state, and resolves investigation and alignment before dependent work; unrelated Ready work continues. Integration and cleanup remain independent of acceptance (§3.4).
 
-Stage verification includes required User and Plan checks and uses Task validation and review evidence that still applies. Further review focuses on gaps that could affect acceptance. The Manager records checks performed or skipped and why, separates reference inputs from generated results, preserves evidence through cleanup and resolves findings. Fixes to Done work need new Tasks. After writing the Stage summary and updating the Index, the Manager reports the Stage result and consequential carryover and pauses before the next Stage per §2.2.
+Stage verification includes required User and Plan checks and uses Task validation and review evidence that still applies. Further review focuses on gaps that could affect acceptance. The Manager records checks performed or skipped and why, separates reference inputs from generated results, preserves evidence through cleanup and resolves findings. Fixes to Done work need new Tasks. After writing the Stage Summary and updating the Index, the Manager reports the Stage result and consequential carryover and pauses before the next Stage per §2.2.
 
 ## 8. Continuity and Closure
 
@@ -265,11 +265,11 @@ Stage verification includes required User and Plan checks and uses Task validati
 
 **Runtime:** `apm-6-handoff-manager` and `apm-7-handoff-worker`.
 
-The current Manager or the registered Worker prepares its own Handoff in its outgoing conversation. At the User's request, it checks files and any version control state, pauses running subagents and collects progress, outputs and pending checks. It writes a Handoff Log and Prompt that preserve User-held work, required assistance, reviews, accepted limits and resume conditions. The Prompt identifies the session directory, next conversation, checked state, pending decisions, validation gaps, sources and next action. The records identify any compaction or recovery and name reconstruction sources and the specific uncertainty or unverified claims that remain. Workers use workspace evidence for claims about integration.
+The current Manager or the registered Worker prepares its own Handoff in its outgoing conversation. At the User's request, it checks files and any version control state, pauses running subagents and collects progress, outputs and pending checks. It writes a Handoff Log and Handoff Prompt that preserve User-held work, required assistance, reviews, accepted limits and resume conditions. The Handoff Prompt identifies the session directory, next conversation, checked state, pending decisions, validation gaps, sources and next action. The records identify any compaction or recovery and name reconstruction sources and the specific uncertainty or unverified claims that remain. Workers use workspace evidence for claims about integration.
 
 The outgoing agent gives a brief recap and a startup message that names the same session directory, including `./.apm/` when selected. File links are optional. By default the outgoing agent waits and the User starts the new chat directly. An alternative mechanism requires an explicit coordination agreement.
 
-The incoming agent asks the User before continuing if the Prompt names a different session or if a requested Handoff has a missing or empty Prompt. The Manager reads coordination records and needed Task Logs; the Worker reads its Handoff Log, latest relevant own logs from the current Stage and dependency logs needed to resume, following earlier-attempt links as needed. Both check records against current state, preserve User-held work, ask about gaps and clear the Handoff Bus. The Worker resumes with the current prompt’s log path or awaits delivery.
+The incoming agent asks the User before continuing if the Handoff Prompt names a different session or if a requested Handoff has a missing or empty Handoff Prompt. The Manager reads coordination records and needed Task Logs; the Worker reads its Handoff Log, latest relevant own logs from the current Stage and dependency logs needed to resume, following earlier-attempt links as needed. Both check records against current state, preserve User-held work, ask about gaps and clear the Handoff Bus. The Worker resumes with the current prompt’s log path or awaits delivery.
 
 ### 8.2 Recovery
 
@@ -281,9 +281,9 @@ Managers and Workers recover their context after compaction or at the User's req
 
 **Runtime:** `apm-2-initiate-manager` and `apm-8-summarize-session`.
 
-A new conversation may summarize without adopting a role; the Manager may summarize at completion or early stopping. Normal completion reports results. Early closure pauses Tasks and subagents, asks the User to pause other active work, and records checked unfinished state without changing Task states. Summary and archive preparation uses current stop confirmation or collects missing state from the User. The optional summary checks outcomes, findings, decisions, limits and attribution against sources and deliverables. Completion counts describe workflow progress, not universal validation success.
+A new conversation may summarize without adopting a role; the Manager may summarize at completion or early stopping. Normal completion reports results. Early closure pauses Active Tasks and subagents, asks the User to pause other active work, and records checked unfinished state without changing Task states. Summary and archive preparation uses current stop confirmation or collects missing state from the User. The optional Session Summary checks outcomes, findings, decisions, limits and attribution against sources and deliverables. Completion counts describe workflow progress, not universal validation success.
 
-At session close, the Manager updates Index Notes with any remaining information that may help in a later session and links to the evidence. The Manager then clears obsolete coordination notes and context from the Tracker, keeping the checked final state and what is needed to resume unfinished work.
+At session close, the Manager updates Index `Notes` with any remaining information that may help in a later session and links to the evidence. The Manager then clears obsolete coordination notes and context from the Tracker, keeping the checked final state and what is needed to resume unfinished work.
 
 The Manager offers a saved Session Summary. If the session has installation metadata, it also offers CLI archival in the same message, with or without a summary. It explains how each would help the User or a later session. The agent that writes a summary links it, briefly presents its conclusions and applies any User corrections.
 

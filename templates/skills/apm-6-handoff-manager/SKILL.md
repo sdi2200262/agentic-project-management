@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # APM {VERSION} - Manager Handoff
 
-Only the current Manager can prepare this handoff. If the User gives you this file or requests a handoff in another conversation, tell them to ask in the current Manager conversation and stop.
+Only the current Manager can prepare this Handoff. If the User gives you this file or requests a Handoff in another conversation, tell them to ask in the current Manager conversation and stop.
 
 Begin when the User requests a Manager Handoff or an APM instruction directs you here.
 
@@ -23,7 +23,7 @@ Check current state before writing either file:
 - Read the Tracker and each Worker’s bus files. Check progress, outputs and pending validation for your Active Tasks, including subagent contributions.
 - If the deliverables use version control, check branches, working copies, uncommitted work and pending integration or cleanup. If the APM session documents are version controlled, check for uncommitted session documents.
 
-Check the continuation details in §3. Before writing the Handoff files, use verified state and agreed changes to update the Tracker and any affected planning documents, Index Notes and Task instructions. Record pending Task actions in the Tracker’s Next Action.
+Check the continuation details in §3. Before writing the Handoff files, use verified state and agreed changes to update the Tracker and any affected planning documents, Index `Notes` and Task instructions. Record pending Task actions in the Tracker’s `Next Action`.
 
 ## 2. Handoff Log
 
@@ -81,7 +81,7 @@ APM session directory: <workspace-relative path to the selected APM session dire
 <What to read: the Handoff Log and the Task Logs the next conversation needs, by path>
 
 ## Current State
-<Checked state: your active Tasks and progress, reports awaiting review, Workers with dispatched Tasks, work locations, pending integration or cleanup and any uncommitted session documents; pending alignment decisions, accepted limitations and verification gaps, with source paths>
+<Checked state: your Active Tasks and progress, reports awaiting review, Workers with dispatched Tasks, work locations, pending integration or cleanup and any uncommitted session documents; pending alignment decisions, accepted limitations and verification gaps, with source paths>
 
 ## Next Action
 <The coordination step to resume with>

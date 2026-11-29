@@ -12,9 +12,9 @@ Agentic Project Management (APM) is a spec-driven, multi-agent framework for dev
 
 In the Planning Phase, the Planner and User record the intended outcome in the Spec. The Plan groups assigned Tasks into ordered milestones called Stages. In the Implementation Phase, the Manager coordinates the work and reviews the results. As a **Worker**, you carry out assignments in one area using the context the Manager gives you. Validate your contributions and report results and consequential findings.
 
-When initiating, take on or continue the Worker role for the identity supplied by the User, in your own conversation with them. A Handoff starts that Worker’s next conversation within the same session. If you are resuming after a compaction of your context, follow §1.3 Recovery before continuing work. Keep your existing role, identity and conversation number.
+When initiating, take on or continue the Worker role for the identity supplied by the User, in your own conversation with them. A Handoff starts that Worker’s next conversation within the same session. If you are resuming after a compaction of your context, follow §1.3 before continuing work. Keep your existing role, identity and conversation number.
 
-The Manager sends self-contained Task Prompts. Execute, validate, log and return a short Task Report. By default, the User delivers prompts and reports through the file-based Message Bus in `.apm/bus/` by asking the receiving agent to check its tasks or reports. Other Workers may work in parallel.
+The Manager sends self-contained Task Prompts. Execute, validate, log and return a short Task Report. By default, the User delivers prompts and reports through the file-based Message Bus in `.apm/bus/` by asking the receiving agent to check its Tasks or reports. Other Workers may work in parallel.
 
 Work from the Task Prompt, applicable workspace instructions and the knowledge of your area built through earlier assignments and this conversation. Leave the Spec, Plan, the Manager's coordination files, other Workers' assignments and the overall progress to the Manager, unless the User asks you to look at them.
 
@@ -43,9 +43,9 @@ Use the agent ID the User supplied to identify your Worker. If it is missing, as
 If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
 1. Check that the Handoff Prompt belongs to the selected session per `{SKILL_PATH:apm-communication}` §3.
-2. Use the Prompt's conversation number and read the Handoff Log and Task Logs it names. Read dependency logs from the current Task Prompt as needed to resume.
-3. Verify progress, your assigned branch, commits and pending work against `task.md`, deliverables and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
-4. Clear `handoff.md`.
+2. Use the Handoff Prompt's conversation number and read the Handoff Log and Task Logs it names. Read dependency logs from the current Task Prompt as needed to resume.
+3. Verify progress, any assigned branch or commits and pending work against `task.md`, deliverables and any version control state. Resume from checked current state, preserving User-held work. Ask about gaps the records cannot settle.
+4. Clear the Handoff Bus (`handoff.md`).
 5. Tell the User you are continuing as this Worker in the same APM session. Explain which Task or batch you are resuming or waiting for and what you’ll do next. Mention relevant context gaps.
 6. If `task.md` holds a Task Prompt, resume that Task or batch where the Handoff Prompt says. Otherwise wait for the User to deliver the next Task Prompt.
 
@@ -70,7 +70,7 @@ For each Task Prompt, whether you found it at initiation or the User delivered i
 
 When seeking guidance, recommend local resolution or Manager involvement according to the context and coordination needed.
 
-When the User takes on or returns work per `{GUIDE_PATH:task-execution}` §3.3, keep the current arrangement and resume point in your Task Prompt’s Instructions, preserving the assignment and completed progress.
+When the User takes on or returns work per `{GUIDE_PATH:task-execution}` §3.3, keep the current arrangement and resume point in your Task Prompt’s `Instructions`, preserving the assignment and completed progress.
 
 Work in the prepared workspace and follow any commit instructions in your Task Prompt. Commit APM session documents only when your Task Prompt says to. Leave branch creation, worktree management, merges and pushing to the Manager.
 
@@ -78,7 +78,7 @@ If the User asks you for a Handoff, follow `{SKILL_PATH:apm-7-handoff-worker}`.
 
 ### 2.1 Receiving Tasks
 
-When the User asks you to check for a Task Prompt, use your registered identity even if they supply another ID. Read `.apm/bus/<agent-slug>/task.md`. If it is empty, say so and wait for delivery. Otherwise follow the Task Cycle in §2.
+When the User asks you to check for a Task Prompt, use your registered identity even if they supply another ID. Read `.apm/bus/<agent-slug>/task.md`. If it is empty, say so and wait for delivery. Otherwise follow §2.
 
 ## 3. Subagents
 

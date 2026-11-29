@@ -6,7 +6,7 @@ These standards guide template authors and maintainers in writing complete, conc
 
 State what the reader needs to do and give the context to do it. Introduce each role's responsibilities and place in the session, then say how to take it on or continue it. Guides identify their readers and procedure. Address the acting agent as "you" and other roles in the third person. Describe workflow behavior by role and address authoring guidance to maintainers.
 
-Write for the sources, authority and responsibilities each reader actually has. Explain an unfamiliar APM concept when the agent first needs it. Use the terms in `TERMINOLOGY.md` consistently and ordinary English elsewhere; do not introduce shorthand as an undefined workflow concept. Distinguish Task state from Task outcome even where both schemas use `status`.
+Write for the sources, authority and responsibilities each reader actually has. Because `_standards/` is excluded from install bundles, runtime skills and guides must introduce each APM term in context where an agent first needs it and use its exact capitalization from `TERMINOLOGY.md`. Outside defined APM terms, use ordinary, project-specific prose so only `TERMINOLOGY.md` entries read as APM terms. Distinguish Task state from Task outcome even where both schemas use `status`.
 
 ## 2. Keep Instructions Aligned
 
@@ -50,4 +50,4 @@ Describe assistant actions in plain English. Role instructions define delegation
 
 Use headings for distinct subjects, paragraphs for explanations, lists for parallel items or steps and tables for comparisons. Leave a blank line before lists and after headings.
 
-Use inline code for paths, field names and values, and fenced code blocks for commands, schemas and examples. Use a longer outer fence for nested code blocks. Reserve bold for terms or labels the reader needs to find again.
+Use inline code for paths, field names, literal section or column headings and values, and fenced code blocks for commands, schemas and examples. Use a longer outer fence for nested code blocks. Reserve bold for terms or labels the reader needs to find again.
