@@ -10,7 +10,7 @@ Installation extracts files without running bundle scripts. The CLI checks archi
 
 Review the repository and its bundle contents before installing. Use a known release tag with `--tag`, and check the source and version in `.apm/metadata.json`.
 
-`apm custom`, `apm add` and `apm update` ask for a security acknowledgement unless you saved the repository with `skipDisclaimer` enabled. That setting suppresses the prompt on later installs and updates; it does not verify the repository. Review saved sources with `apm custom --list`.
+`apm custom`, `apm add`, `apm update` and `apm restore` ask for a security acknowledgement unless you saved the repository with `skipDisclaimer` enabled. That setting suppresses the prompt on later use; it does not verify the repository. Review saved sources with `apm custom --list`.
 
 See the [Security Guide](https://agentic-project-management.dev/docs/security) for more detail.
 
