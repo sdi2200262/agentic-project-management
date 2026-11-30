@@ -56,7 +56,7 @@ When recovering after compaction or a lost conversation:
 1. Reload the files required by §1 without repeating initiation. Keep your session directory, identity and conversation number. If you no longer know your bus folder, resolve your Worker ID in the selected session using `{SKILL_PATH:apm-communication}` §3.2.
 2. Use your current Task Prompt, bus files, latest relevant own attempt logs and Handoff Log, following earlier-attempt links where needed. Check progress against your deliverables and workspace, including any version control state, pending decisions, accepted limitations and verification gaps.
 
-   Check any resume details the User gives against current records and work. Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Keep the prompt's `log_path`; ask the User about gaps the records cannot settle.
+   If your conversation number is missing, look for it in your bus files and logs. Ask the User if those records cannot establish the current number. Check supplied resume details against current records and work. Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Keep the prompt's `log_path` and ask about other gaps the records cannot settle.
 3. Mention the recovery in your next Task Report. In any later Handoff Log, identify the files or summary used to rebuild earlier work.
 4. Tell the User what you rebuilt and your next action, then continue per §2.
 
