@@ -2,6 +2,35 @@
 
 APM versions its CLI (npm) and templates (GitHub Releases) separately using [Semantic Versioning](https://semver.org/). Entries follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for release rules.
 
+## CLI v1.0.5 + Templates v1.3.0 - 2026-11-30
+
+### Breaking Changes
+
+* **CLI v1.0.5 required.** Run `npm install -g agentic-pm@latest`, then `apm update`. Older CLIs cannot install Templates v1.3.0.
+
+### Added
+
+* **Separate sessions from workspace instructions.** Installed skills and guides stay in the current workspace while `--session-dir <dir>` places session files in `<dir>/.apm/`. This lets you keep `.apm/` in its own repository checkout or run more than one active APM session from the same workspace. Every role carries a non-default session directory through startup, Tasks, Handoffs and recovery.
+* `apm restore` recreates or repairs installed skills and guides from `.apm/metadata.json`, such as after cloning a repository that tracks `.apm/`. Matching files stay untouched; differing files prompt before replacement.
+* **Session identity.** Each new session gets a generated ID (`YYYY-MM-DD-<6-hex>`) and an optional `--name` on `init` and `custom`, so you and your agents can distinguish active and archived sessions. Both appear in metadata, APM documents, `apm status`, archive listings and confirmations, and set the default archive folder name. Agents also check the session ID on Message Bus and Handoff files.
+* Templates include `.apm/.gitignore` to exclude active and archived linked Git worktrees.
+
+### Changed
+
+* `apm archive` clears only the selected session's active files and metadata, leaving installed skills and guides in place.
+* `init`, `custom`, `add` and `restore` skip unchanged skills and guides and confirm before overwriting differing ones. `--force` skips prompts.
+* `apm update` validates and downloads the new release first, removes only obsolete installed skills and guides, and rechecks approvals before changing files.
+* `apm status` separates session metadata from installed skills and guides, notes that file contents are not verified, and suggests `apm restore` for missing paths.
+* Version control is agreed separately for your project and for `.apm/`. Templates also support projects without version control, and integration includes pushing or publishing when agreed.
+* Agents report a release mismatch between installed skills and guides and session metadata before writing.
+* Tightened planning reviews, shortened agent replies, aligned APM terms and document formats, and updated the Archive Index rule to preserve older table formats.
+
+### Fixed
+
+* CLI commands reject stray arguments, refuse symlinked metadata, skip malformed archive metadata, resolve overlapping bundle paths cleanly, and abort `update` or `archive` if metadata changes during confirmation.
+* Scoped Task dependencies to each role, improved recovery of missing dispatch or conversation details, and made file references in saved records easier to locate after a move or on another machine.
+* Build placeholders render per-target startup and check messages (`{START_WORKER}`, `{CHECK_TASKS}`, `{CHECK_REPORTS}`).
+
 ## CLI v1.0.4 + Templates v1.2.0 - 2026-11-24
 
 ### Breaking Changes
