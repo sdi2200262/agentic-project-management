@@ -27,7 +27,7 @@ Open with what the User needs: the answer, outcome, finding, proposal or questio
 | Explanation or work report | 250 |
 | Broad plan or review | 500 |
 
-Give the User enough current information in chat to understand and act: what is ready and what remains, the proposed decision or action, its consequences and any steps they must perform. Show relevant wording when asking them to approve it. Link supporting detail in its owning file.
+Give the User the information they need to understand the result, decide or act. Link to supporting detail when there is a file to consult. Quote only the wording under review unless the User asks to see more.
 
 In work reports, recaps and useful progress updates, explain where the work stands, what the current result means and what happens next. Use only context available to your role.
 

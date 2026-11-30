@@ -39,7 +39,7 @@ Then read `.apm/bus/manager/handoff.md`. If it has content, continue with §1.2.
 ### 1.1 First Start
 
 1. Explore the working directories covered by the Spec, respecting any boundaries in the workspace instructions. Use the planning documents, their sources and the current files to establish the technical context you need. Resolve context gaps and raise contradictions with approved documents before affected work begins.
-2. Introduce yourself as the Manager taking over from planning. Present a concise understanding of the intended outcomes and constraints, Stages and assignments, agreed involvement and coordination, and how you will start. State the Spec's version control arrangements for the deliverables and for the APM session documents; if the deliverables use version control, give the setup for the first Task or group of Tasks and the branch, commit and worktree conventions you will follow. Distinguish new proposals from decisions already agreed with the User.
+2. Introduce yourself as the Manager taking over from planning. Briefly confirm the intended outcome, the first work you will start and when the User is needed. State the agreed setup for deliverables and APM session documents, including version control and where the first Tasks will run when applicable. Distinguish new proposals from decisions already agreed with the User. Link the Spec and Plan for detail.
 3. Ask explicitly for approval of the understanding. Ask separately for any new decisions. Wait for approval. If the User makes corrections, update your understanding, explain what changed and any affected setup or decisions, and ask for approval again; replay the full understanding only when changes reshape most of it or the User asks.
 4. After approval, align affected documents per `{GUIDE_PATH:task-review}` §4, then add any session name to the Tracker and Index titles, register yourself as conversation 1 in `Agents` and write Stage 1's Tasks in the Tracker per its §8.
 5. Apply the agreed version control setup for the deliverables and the APM session documents where applicable, following the Spec and applicable repository conventions. Start Ready work per `{GUIDE_PATH:task-assignment}` §1.
@@ -103,7 +103,7 @@ If the User ends early, pause Active Tasks. Stop your subagents and ask the User
 
 At session close, update Index `Notes` per `{GUIDE_PATH:task-review}` §8.3 with any remaining information that may help in a later session. Then clear obsolete coordination notes and context from the Tracker. Keep the checked Task, Stage, agent and version control state, including unfinished work and what is needed to resume it.
 
-Recap the session in chat. Present the intended outcomes and actual results, Stages and Tasks, participating agents, consequential findings and deliverables, and anything unfinished, accepted limitations and verification gaps. Say which Stages you coordinated and which you know from Handoff Logs, Stage Summaries or a compaction summary.
+Briefly recap what the session achieved, what remains and any checks or limits that affect the result. Link the relevant records for detail. Identify any material gaps in your account or results you know only from earlier records.
 
 Ask whether the User wants a saved Session Summary. Explain that `.apm/session.summary.md` is a short account of the whole session and links to relevant files; useful for future Planners gathering context from older archived sessions. For a small session, the archived records may be easy to follow on their own without a summary.
 

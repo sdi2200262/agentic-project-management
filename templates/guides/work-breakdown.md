@@ -18,7 +18,7 @@ Use this cycle for the Spec, then the Plan.
 
 1. Read the target file and write the draft using its format in §5. Reuse material that fits after checking it against current sources and decisions. Distinguish agreements, recommendations and open choices.
 2. Check the saved file's section order and required fields against its format. Use §2 or §3 to check the content against the approved understanding and any document already approved for this session.
-3. Link the file. Briefly cover how it is organized, what matters most per §2 or §3, and the reasons for consequential choices or open points. Say what comes next, ask for explicit approval and wait.
+3. Link the draft and highlight what the User needs to check before approving it per §2 or §3. Say what comes next, ask for explicit approval and wait.
 4. If the User requests changes, even while approving, apply corrections to all affected documents, including earlier ones. Re-check each updated file per step 2, link it, explain what changed and any affected sections or decisions, say what comes next, ask for explicit approval and wait.
 
 After Plan approval, resolve any `AGENTS.md` changes per §4.
@@ -35,7 +35,7 @@ Write each note as a separate list item. Frame notes as observations. Include co
 
 Use supporting documents for retained material with a purpose outside the Spec, Plan, Tracker and Memory. Agree each document's purpose, path under `.apm/`, structure, maintainer and readers with the User. Reuse suitable documents and conventions and keep them easy to navigate as they grow. When supporting documents are needed, place a `Supporting Documents` section immediately after `Notes`. Give each document its own subsection and put its implementation work in Plan Tasks.
 
-Summarize the expected behavior, what counts as success and the choices or constraints that need the User's judgment. Briefly note which delivery agreements carry into the Plan.
+At review, highlight what the User needs to check about the outcome, how success is judged and any consequential choices. Mention delivery agreements only where they affect the Spec decision.
 
 ## 3. Plan
 
@@ -57,7 +57,7 @@ Note which Tasks could run in parallel or be batched and what makes that possibl
 
 Check that the Tasks deliver and verify every approved Spec outcome and that each assigned agent can carry out and check its work. Check assignments, dependencies and sizes against the agreed approach. Verify that the relevant Tasks or `Notes` carry forward the agreed delivery and review arrangements.
 
-Summarize how the planned work and checks cover the approved Spec outcomes. Give the Stages, Task counts, assignments, parallel work and agreed User involvement. Explain what each Stage lets the User assess and what work waits at its boundary.
+At review, explain how the work and checks cover the Spec. Highlight the sequencing, responsibilities and review points that affect the User or what can start. Leave Task-level detail in the Plan.
 
 ## 4. AGENTS.md
 
