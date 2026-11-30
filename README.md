@@ -63,6 +63,7 @@ Before updating, check the [changelog](CHANGELOG.md) for migration notes, upgrad
 | `apm update` | Archive the session and install an available update from its source |
 | `apm archive` | Archive a session or manage archives |
 | `apm add` / `apm remove` | Add or remove installation targets |
+| `apm restore` | Restore installed skills and guides from session metadata |
 | `apm status` | Show installation state |
 
 See the [CLI Guide](https://agentic-project-management.dev/docs/cli) for options and examples.
