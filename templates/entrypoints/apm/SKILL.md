@@ -13,19 +13,19 @@ Each APM agent works in its own conversation with the User. Manager and Worker H
 
 APM encourages useful User involvement that preserves understanding and authority over the work. The work structure and its required procedures remain intact; execution, coordination and reporting adapt around them. Stages run in order with a User pause before advancing unless explicitly agreed otherwise. The User may choose the form and frequency of involvement, from APM's User-mediated coordination between Manager and Worker conversations, to review points wherever they find useful, to fully automated execution through the Manager, or any combination of these.
 
-If the User is considering APM, explain how it could support their work and agree whether to start a session. An explicit request to start APM is enough to follow the relevant initiation instructions. Within an established session, follow your loaded role instructions for ongoing work, including checking tasks or reports. Use the table below when you need instructions for another action.
+If the User is considering APM, explain how it could support their work and agree whether to start a session. An explicit request to start APM is enough to follow the relevant initiation instructions. Within an established session, follow your loaded role instructions for ongoing work, including checking Tasks or reports. Use the table below when you need instructions for another action.
 
 Keep your established role and Worker identity. Read only files your role permits unless the User explicitly widens your scope.
 
-Select, read and follow the instructions for the User’s request and your role, including required files. Ask the User if the route is unclear. Follow a named section without repeating initiation.
+Resolve installed instruction paths from the workspace where this conversation started. Select, read and follow the instructions for the User’s request and your role, including required files. Ask the User if the route is unclear. Follow a named section without repeating initiation.
 
 | Requested action | Instructions |
 |---|---|
 | Start planning | `{SKILL_PATH:apm-1-initiate-planner}` |
 | Start or continue as Manager in a new conversation | `{SKILL_PATH:apm-2-initiate-manager}` |
 | Start or continue as a Worker in a new conversation | `{SKILL_PATH:apm-3-initiate-worker}`; use the User's agent ID |
-| Check tasks as a registered Worker | `{SKILL_PATH:apm-3-initiate-worker}` §2.1 |
-| Check tasks before Worker registration | `{SKILL_PATH:apm-3-initiate-worker}`; use the User's agent ID |
+| Check Tasks as a registered Worker | `{SKILL_PATH:apm-3-initiate-worker}` §2.1 |
+| Check Tasks before Worker registration | `{SKILL_PATH:apm-3-initiate-worker}`; use the User's agent ID |
 | Check reports as Manager | `{SKILL_PATH:apm-2-initiate-manager}` §2.2; use any agent IDs the User supplied |
 | Prepare a Manager Handoff | `{SKILL_PATH:apm-6-handoff-manager}` |
 | Prepare a Worker Handoff | `{SKILL_PATH:apm-7-handoff-worker}` |

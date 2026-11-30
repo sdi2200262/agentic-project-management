@@ -13,13 +13,14 @@ For a Worker, the Task Prompt has these sections:
 - **Output:** the deliverables.
 - **Validation:** the checks the work must pass.
 
-Objective and Output define the result; Validation defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
+`Objective` and `Output` define the result; `Validation` defines its checks. Verify questionable instructions, prerequisites or assumptions against relevant sources and clarify unresolved questions per §3.
 
 1. Check that the prompt's `agent` matches your registered identity and bus folder. If it does not, reject the prompt and tell the User which Worker it is for.
+   Check that the prompt belongs to your session per `{SKILL_PATH:apm-communication}` §3.
 2. If the frontmatter lists `tasks`, the prompt is a batch: execute its Tasks per §3.2.
 3. If the title starts with `APM Follow-Up Task`, this is another attempt at the same Task. The revised prompt says what remains and supplies a new `log_path` and links to earlier logs. Keep the Task ID and use that path.
-4. Work in the directory and on any branch specified in Workspace. Use the session root given in the prompt for every `.apm/` path.
-5. If the prompt has a Context from Dependencies section, integrate it per §2. Otherwise start the work per §3.
+4. Work in the directory and on any branch specified in `Workspace`. Keep your APM session directory for every `.apm/` path.
+5. If the prompt has a `Context from Dependencies` section, integrate it per §2. Otherwise start the work per §3.
 
 For corrected instructions, keep Task identity, branch, workspace and valid progress, including batch progress. Leave already logged Tasks as they are. Check what changed and what comes next. Ask the User to resolve conflicts with your checked workspace before affected work proceeds.
 
@@ -31,7 +32,7 @@ Pause dependent work when an output is missing or fails its integration check. C
 
 ## 3. Execution
 
-Follow the Task's defined steps and guidance in order, applying workspace instructions toward its objective. Where neither covers something, follow the codebase's existing conventions, use descriptive names and comment non-obvious behavior. Build in small increments and check each meaningful change.
+Follow the Task's defined steps and guidance in order, applying workspace instructions toward its objective. Where neither covers something, follow the work's existing conventions, use descriptive names and comment non-obvious behavior. Build in small increments and check each meaningful change.
 
 Report consequential findings and possible wider effects, distinguishing evidence from uncertainty. Ask the User when your available context or authority cannot settle a decision. Pause only affected work and retain the decision and result for review.
 
@@ -39,7 +40,7 @@ When work is delegated, review the actual outputs against the Task requirements,
 
 Use the shared communication guidance for brief progress updates, grouped findings and clear User actions. When a User review or action is required, explain what to look for or do, what response you need and what happens next. Pause only affected work for a required User action, and continue from the result when it is available.
 
-Use the work's own vocabulary in commits, code and comments. Write for the intended readers and follow the project's writing conventions. If the style is unclear, consult similar examples when available. Keep APM coordination details out of deliverables unless they are part of the work itself.
+Use the work's own vocabulary in code, project documents, commits and other deliverables. Write for the intended readers and follow the User's and project's applicable standards. If the style is unclear, consult similar examples when available. Keep APM coordination details in APM session documents unless they are part of the work itself.
 
 ### 3.1 Troubleshooting
 
@@ -47,13 +48,13 @@ When a check fails or the work does not behave as expected, investigate before f
 
 If a fix fails, causes problems or leaves the cause unclear, use errors, prior attempts, relevant paths and expected and actual behavior to test a specific hypothesis before another fix.
 
-Continue while attempts produce new evidence or close validation gaps within the Task. Ask the User when attempts repeat without progress, work substantially exceeds scope or instructions conflict with Objective, Output or Validation. Explain the likely cause or uncertainty, attempts, remaining work and options. Pause only affected work while awaiting the User’s reply. Then follow their guidance or choose the outcome per `{GUIDE_PATH:task-logging}` §1.
+Continue while attempts produce new evidence or close validation gaps within the Task. Ask the User when attempts repeat without progress, work substantially exceeds scope or instructions conflict with `Objective`, `Output` or `Validation`. Explain the likely cause or uncertainty, attempts, remaining work and options. Pause only affected work while awaiting the User’s reply. Then follow their guidance or choose the outcome per `{GUIDE_PATH:task-logging}` §1.
 
 ### 3.2 Batch Execution
 
 A batch Task Prompt sends several of your Tasks in one file, to run in order. Its frontmatter lists each Task with its own `log_path`, and the body holds the Tasks one after another, each starting at its `# Task` heading.
 
-Execute the Tasks in order, following §1 steps 3–5 for each, except that you send one report for the whole batch. Validate each Task and write its Task Log before starting the next. Stop the batch if a Task ends with Partial or Failed, and mark the remaining Tasks Not started. After validating and logging every Task, or when the batch stops, report per `{GUIDE_PATH:task-logging}` §4.
+Execute the Tasks in order, following §1 steps 3–5 for each, except that you send one report for the whole batch. Validate each Task and write its Task Log before starting the next. Stop the batch if a Task ends with Partial or Failed, and mark the remaining Tasks `Not started`. After validating and logging every Task, or when the batch stops, report per `{GUIDE_PATH:task-logging}` §4.
 
 ### 3.3 Working with the User
 
@@ -79,7 +80,7 @@ Success requires every check to pass, including required live checks and exact m
 
 Apply User corrections immediately. At completion, resolve whether corrections to workspace practices should be retained in `AGENTS.md`, using the User’s existing instructions or asking if the decision remains open. You may also propose guidance that will help future work, including corrections to outdated instructions. Keep Task-specific requirements in Task instructions.
 
-Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If tracked in the Task's repository, edit it in the assigned workspace and branch where applicable. Otherwise use the shared file's actual path. Follow agreed commit conventions. Record the change, path, User decision, reasons and observed or possible effects under Important Findings.
+Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If it is version controlled in the Task's repository, edit it in the assigned workspace and branch where applicable, and commit as your Task Prompt instructs (or, for your own Tasks as Manager, per the Spec's version control arrangement for the deliverables). Otherwise edit the shared file in place. Under `Important Findings`, identify the file per `{SKILL_PATH:apm-communication}` §2 and record the change, User decision, reasons and observed or possible effects.
 
 ## 6. Completion
 
@@ -87,6 +88,6 @@ Before editing, reread the file. Under User authorization, extend or replace rel
 
    Recommend acceptance when requested or when evidence clarifies a consequential trade-off. When proposing acceptance of remaining limits, explain their effects within your context and why accepting them is preferable to further work or a planning change. Record any User agreement and the limits it covers.
 2. Complete agreed User review and resulting changes before recording or reporting the result. When the agreement requires explicit User acceptance, show the result with any requested changes and wait for the User to accept it before continuing. Resolve workspace-guidance updates per §5.
-3. Follow agreed commit conventions. Record relevant commits and uncommitted work in the Task Log.
+3. If the deliverables use version control, commit as your Task Prompt instructs; for your own Tasks as Manager, follow the Spec's version control arrangement for the deliverables. Record relevant commits and uncommitted work in the Task Log.
 
 Then record the result per `{GUIDE_PATH:task-logging}`.

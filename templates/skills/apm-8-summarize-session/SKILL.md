@@ -6,31 +6,31 @@ disable-model-invocation: true
 
 # APM {VERSION} - Session Summary
 
-Follow these instructions only when the User requests a session summary or an APM instruction directs you here. Otherwise, stop.
+Follow these instructions only when the User requests a Session Summary or an APM instruction directs you here. Otherwise, stop.
 
 When requested, write a short, dated account of the whole session and link the files a future Planner may need when consulting the archive. Follow the User’s archive choice.
 
 Use these instructions in a new chat without adopting an APM role, or as the Manager at completion or early stopping. If you are the Planner or a Worker, tell the User and stop.
 
-Read `{SKILL_PATH:apm-communication}` if it is not already loaded.
+Apply the session selection and metadata checks in `{SKILL_PATH:apm-communication}` before reading session documents.
 
 ## 1. Summary and Archive
 
 1. Read `.apm/spec.md`, `.apm/plan.md`, `.apm/tracker.md` and `.apm/memory/index.md`.
-2. Check the recorded state of active Tasks, including subagent and User-performed work. Use the Manager’s or User’s confirmation that active work has stopped when it is still current. Otherwise ask the User to pause affected work and collect its current state before continuing.
-3. Check the planning documents, Tracker and Stage summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
+2. Check the recorded state of Active Tasks, including subagent and User-performed work. Use the Manager’s or User’s confirmation that active work has stopped when it is still current. Otherwise ask the User to pause affected work and collect its current state before continuing.
+3. Check the planning documents, Tracker and Stage Summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
 4. Write `.apm/session.summary.md` per §2.1. Count unique Task IDs from the session records and ignore copies in worktrees. Summarize conclusions where they belong and link the evidence. Say which work you remember and which you reconstructed from files or a compaction summary. In a new chat, all of it comes from the files.
 5. Link the saved summary, briefly state its conclusions and invite corrections. Apply any corrections the User gives.
-6. If the User chose a summary only, stop after reporting it. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
+6. If the User chose a summary only, stop after reporting it. CLI archival requires `.apm/metadata.json`. If it is missing, tell the User and stop. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
    - The CLI copies active session records from `.apm/` to the same relative paths under `.apm/archives/<name>/`.
    - Any linked Git worktrees under `.apm/worktrees/` move to the archive’s `worktrees/` directory at the same relative paths. They keep their uncommitted changes and links to their source repositories.
-   - The CLI verifies the moves before clearing active APM files and installed instructions. `apm init` reinstalls the instructions.
+   - The CLI verifies the moves before clearing the active session material. Installed workspace instructions remain available.
    - Other working copies outside `.apm/` and ordinary project-directory changes stay in place. Task and branch states remain unchanged.
 
    Proceed only with the User's explicit agreement.
-7. Ask for an archive name, or use the default dated name. Run `apm archive --force`, or `apm archive --force --name <name>`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
-8. Read `.apm/archives/index.md`, creating it per §2.2 if it is missing or malformed, and add the new archive at the top of its table.
-9. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and then starts a new Planner conversation; the next Planner can use the archives.
+7. Ask for an archive name, or use the default: the session name, then the session ID, then a dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. If the CLI reports that the archive name exists, ask the User for another and rerun with `--name`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
+8. Read `.apm/archives/index.md` and add the new archive at the top of the table that matches §2.2. If the index is missing, create it. If it exists without a matching table, leave its contents intact and append a table in the current format.
+9. If the APM session documents are version controlled, commit the archive records and the removal of the active files per the Spec's arrangement for the APM session documents. Keep linked worktrees out of that repository’s index. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and opens a new Planner conversation. Reuse the same `--session-dir` if continuing in that location.
 
 ### 1.1 Subagents
 
@@ -42,48 +42,51 @@ You may delegate useful source review or independent checks of deliverables and 
 
 ```markdown
 ---
+session_id: <session ID>
+session_name: <session name>
 date: <YYYY-MM-DDTHH:MM:SSZ>
 stages_completed: <N>
+tasks_completed: <N Done>
 total_tasks: <N planned>
 outcome: <complete | partial | incomplete>
 ---
 
-# APM Session Summary
+# APM Session Summary — <session name>
 
 ## Scope
 <The session’s intended outcomes and scope, why the work was needed, what it achieved, and any work left for later sessions>
 
 ## Stages and Outcomes
-<Per Stage: objective, accepted results, key validation counts and scope, accepted Partial outcomes and material limits, with links to Stage summaries>
+<Per Stage: objective, accepted results, key validation counts and scope, accepted Partial outcomes and material limits, with links to Stage Summaries>
 
 ## Key Deliverables
 <Main outputs with paths>
 
 ## Codebase State
-<Which planned deliverables exist, which are partial or missing, where the code differs from the Spec and Plan, and unfinished outputs, branches, worktrees and uncommitted changes>
+<Which planned deliverables exist, which are partial or missing, where the deliverables differ from the Spec and Plan, and any unfinished outputs, branches, worktrees and uncommitted changes>
 
 ## Notable Findings
-<Consequential findings and decisions, their implications and reasons, with sources; put remaining problems in Known Issues rather than repeating them>
+<Consequential findings and decisions, their implications and reasons, with sources; record remaining problems in Known Issues>
 
 ## Known Issues
 <Unresolved problems, accepted limitations and required checks not run, with source links; None only when supported by the sources>
 
 ## Sources
-<Who wrote this summary, and which parts come from its own memory of the work and which from which files; give the actual source paths>
+<Name the author and say which parts come from the author's memory and which files support the rest. Identify the files per {SKILL_PATH:apm-communication} §2.>
 
-This summary reflects the session as of <date>. The code may have changed since.
+This summary reflects the session as of <date>. The deliverables may have changed since.
 ```
 
-`outcome` is `complete` when the Tracker marks every Stage in the Plan Complete, `partial` when at least one Stage is complete, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.
+`outcome` is `complete` when the Tracker marks every Stage in the Plan `Complete`, `partial` when at least one Stage is complete, and `incomplete` when none is. These values describe workflow progress; the body preserves accepted Partial outcomes and validation limits.
 
 ### 2.2 Archive Index Format
 
 ```markdown
 # APM Archive Index
 
-| Archive | Date | Scope | Stages | Tasks |
-|---------|------|-------|--------|-------|
-| [session-2026-03-04-001](session-2026-03-04-001/session.summary.md) | 2026-03-04 | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
+| Archive | Session ID | Date | Scope | Stages | Tasks |
+|---------|------------|------|-------|--------|-------|
+| [<archive name>](<relative link path>) | <session ID> | <YYYY-MM-DD> | <What the session addressed, in brief> | <Stages completed> | <Total Tasks> |
 ```
 
-List newest archives first. Link each name to its summary, or to its folder if no summary exists.
+List newest archives first in the current table. Link each archive name to its Session Summary (`<archive>/session.summary.md`), or to its folder (`<archive>/`) if no summary exists. URL-encode the archive folder name in the link path when needed. Use `—` for a missing session ID.

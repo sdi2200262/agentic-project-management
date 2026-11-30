@@ -10,6 +10,20 @@ import { fetchJSON, fetchAsset } from './github.js';
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION, RELEASE_MANIFEST } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { validateReleaseManifest } from '../schemas/release.js';
+import logger from '../ui/logger.js';
+
+// Earlier official role instructions always open the workspace's own .apm/ directory.
+export function assertSplitSupport({ workspaceRoot, sessionParent }, { source, releaseVersion }) {
+  if (workspaceRoot === sessionParent) return;
+  if (source !== 'official') {
+    logger.warn('Custom instructions must support a separate APM session directory. Check the template source before starting agents.');
+    return;
+  }
+  const version = parseVersion(releaseVersion);
+  if (!version || version.major < 1 || (version.major === 1 && version.minor < 3)) {
+    throw new Error('Separate APM session directories require official templates v1.3.0 or later.');
+  }
+}
 
 /**
  * Parses semantic version from tag string.
@@ -215,6 +229,7 @@ export function findBundleAsset(release, bundleName) {
 export function getRequiredBundles(release, manifest, ids) {
   return ids.map(id => {
     const assistant = manifest.assistants.find(a => a.id === id);
+    if (!assistant) throw new Error(`Installation target "${id}" is missing from ${release.tag_name}.`);
     const asset = findBundleAsset(release, assistant.bundle);
     if (!asset) throw CLIError.bundleNotFound(assistant.bundle, release.tag_name);
     return { assistant, asset };

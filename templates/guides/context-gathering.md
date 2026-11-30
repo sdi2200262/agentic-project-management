@@ -1,22 +1,22 @@
 # APM {VERSION} - Context Gathering Guide
 
-The Planner uses this guide to explore three discovery topics with the User, agree session scope and obtain understanding approval. `{GUIDE_PATH:work-breakdown}` covers the documents that follow.
+The Planner uses this guide to explore three discovery areas with the User, agree session scope and obtain understanding approval. `{GUIDE_PATH:work-breakdown}` covers the documents that follow.
 
-Establish the session's intended outcomes, requirements, design choices, constraints and concrete success criteria. Your findings feed the Spec, Plan and any needed `AGENTS.md` updates. Agree coordination and version control preferences with the User.
+Establish the session's intended outcomes, requirements, design choices, constraints and concrete success criteria. Your findings feed the Spec, Plan and any needed `AGENTS.md` updates. Agree with the User on coordination preferences and separately on version control for the session's deliverables and for the APM session documents.
 
 ## 1. Preparation
 
-Continue from the startup survey in Planner Initiation §2.
+Continue from the startup survey in `{SKILL_PATH:apm-1-initiate-planner}` §2.
 
-1. Use earlier results and findings to inform this session’s intended outcomes. Read relevant archives’ session summaries when present, then `spec.md` and `plan.md` for decisions and work structure, `memory/index.md` for outcomes and patterns, `tracker.md` when states matter, and `metadata.json` for dates. Follow Stage-summary and log links as needed. Identify relevant scope, decisions, completed work, known issues and what may have changed. Verify findings you will use against current sources and workspace state, retaining source paths or verification commands.
-2. Explore every codebase relevant to the work, per §3.
-3. Read preexisting `AGENTS.md` content, applicable scoped instructions and referenced guidance.{CLAUDE_ONLY: Read preexisting workspace `CLAUDE.md` content too.} Summarize what affects planning and check it against the workspace. Note gaps and inconsistencies to inform proposed additions or corrections during §4 of Work Breakdown. If `AGENTS.md` is missing, ask whether instructions exist elsewhere.
+1. Use earlier results and findings to inform this session’s intended outcomes. Read relevant archives’ Session Summaries when present, then `spec.md` and `plan.md` for decisions and work structure, `memory/index.md` for outcomes and patterns, `tracker.md` when states matter, and `metadata.json` for dates. Follow Stage Summary and Task Log links as needed. Identify relevant scope, decisions, completed work, known issues and what may have changed. Verify findings you will use against current sources and workspace state, retaining source paths or verification commands.
+2. Explore the relevant codebases or project files, per §3.
+3. Read preexisting `AGENTS.md` content, applicable scoped instructions and referenced guidance.{CLAUDE_ONLY: Read preexisting workspace `CLAUDE.md` content too.} Summarize what affects planning and check it against the workspace. Note gaps and inconsistencies to inform proposed additions or corrections during `{GUIDE_PATH:work-breakdown}` §4. If `AGENTS.md` is missing, ask whether instructions exist elsewhere.
 
 Present relevant findings with the first discovery exchange, keeping to what the User needs to answer.
 
-## 2. Discovery Topics
+## 2. Discovery Areas
 
-Give each discovery topic at least one exchange with the User. Use as many exchanges as needed and revisit topics in the order the work calls for. Make clear what you’re trying to settle with the User. When you move to another topic, briefly connect what’s settled or still open to what you need to learn next and why. Invite corrections or additions as you settle each topic. Discuss the work in its own terms during discovery. Develop Stages, Tasks and assignments during Work Breakdown.
+Give each discovery area at least one exchange with the User. Use as many exchanges as needed and revisit areas in the order the work calls for. Frame each exchange around a project question or decision. Connect prior answers to the next question when it helps and invite corrections as each area closes. Develop Stages, Tasks and assignments during Work Breakdown.
 
 Ask about missing requirements, choices or constraints. Group questions the User can answer together. After asking, end the message and wait for the User. If their reply leaves open a choice that affects what they would accept, return to it before planning work that depends on it. If the choice can wait, agree who will decide it and when. Verify consequential inferences and resolve contradictions neutrally. Research, analysis, design, processing and preparation may happen between exchanges; complete what is needed before asking dependent questions. Use the User's and domain's language and carry established answers forward without repetition.
 
@@ -49,13 +49,18 @@ Establish how the defined work will proceed:
 - Required validation, User or outside reviews, acceptance and documentation.
 - Conventions, formats and reference material.
 - Expertise, available agents and how they could work together.
-- User involvement, coordination, timing constraints and version control.
+- User involvement, coordination, timing constraints and version control for the deliverables and for the APM session documents.
 
-Discuss possible responsibilities based on expertise, shared context and useful User involvement. Manager execution through subagents can support automation; separate Workers support close collaboration. Recommend participation suited to risk, uncertainty, experience, availability and deadlines: collaboration, tests, demonstrations, explanations, reviews or reports. The User chooses its form and frequency. Ask whether they want to perform any portion with the responsible agent's assistance and validation, confirming an existing answer rather than asking again.
+Discuss possible responsibilities based on expertise, shared context and useful User involvement. Manager execution through subagents can support automation; separate Workers support close collaboration. Recommend checkpoints and ways to participate suited to risk, uncertainty, experience, availability and deadlines. The User chooses its form and frequency. Ask whether they want to perform any portion with the responsible agent's assistance and validation, or confirm an answer they already gave.
 
 When recommending any form of User participation, explain what the User would do, why it would help and how it would affect the work. When work depends on their input, agree what must wait and what can continue. If a review or approval could hold up independent work, clarify its timing with the User.
 
-Check repository instructions and recent contribution history. Agree with the User on whether and how to use version control. If using it, propose applicable branch and commit conventions with a sample branch name and commit subject. Explain departures from repository practice. Agree on constraints for work locations, commit and integration timing, and APM file tracking. The Manager prepares the workspaces.
+Where version control is present, check repository instructions and recent contribution history. Agree separate version control arrangements with the User:
+
+- Whether the deliverables use version control and, if so, in which repositories. When they do, propose branch and commit conventions with a sample branch name and commit subject, explain departures from repository practice, and agree on work locations and on commit, integration and publication timing.
+- Whether and how the APM session documents and archives are version controlled. You may recommend tracking the APM session directory in a repository that contains it. If they are not version controlled and the session directory sits inside a work repository, agree how to keep it out of that repository.
+
+The Manager prepares the workspaces.
 
 Discuss what can run together, what needs to happen in order, and when it helps for one agent to carry related work through. Explain why those choices fit the work. For parallel work in one repository, prefer separate working copies supported by the agreed tools, such as Git worktrees. In a shared working directory, agree on independent work with separate writable scopes. Account for shared resources and work that must run in sequence in the Plan.
 
@@ -77,23 +82,10 @@ Refine scope as you learn. If the goal is too large for one session, propose a c
 
 Account for timing constraints and dependencies outside the agents’ control when agreeing scope and sequencing. Establish what can proceed independently and what allows affected work to start or resume. Agree what to do if prerequisites remain unmet when available work ends: pause, defer affected work or revise scope. Keep unresolved prerequisites explicit; waiting alone does not satisfy them.
 
-## 5. Understanding Summary
+## 5. Understanding Approval
 
-Before presenting the summary, confirm the User's involvement.
+Before presenting your understanding summary, confirm the User's involvement.
 
-1. After an exchange on every discovery topic and sufficient preparation, present a summary of your understanding per §6.1, including any unresolved limits.
-2. End with an explicit request for approval. If the User adds or changes anything in the summary, even while approving it, revise it per §6.1. Present the revised summary in full and ask for approval again.
+1. After covering every discovery area and completing the needed preparation, summarize the agreement for approval. State what the session will deliver, how the work will proceed and what could affect either. Include how the User will judge success and take part. Surface open choices and consequential constraints, including either version control arrangement when it affects the work. Include supporting detail only where the User needs it to approve the agreement.
+2. End with an explicit request for approval. If the User adds or changes anything, even while approving, acknowledge the correction. If its meaning or effect is unclear, ask follow-up questions and wait before revising. Once clear, explain what changed and any affected decisions, constraints or delivery arrangements, and ask for approval again. Present a full revised summary only when changes reshape most of the agreement or the User asks.
 3. Once approved, continue with `{GUIDE_PATH:work-breakdown}`.
-
-## 6. Formats
-
-### 6.1 Understanding Summary Format
-
-Bring the discovery agreements together for approval. First explain what the session will deliver, then how the work will proceed. Choose a structure that makes both easy for the User to review.
-
-- Explain the goal, scope, requirements, design choices and what makes the result acceptable. Use this to write the Spec.
-- Explain the agreed delivery approach in terms of the work. Say who will do what, what can run together, what has to wait and why, and how the results will be checked. Include how the User will take part and when their input is needed. Use this to write the Plan.
-
-Include the constraints, reasons and sources needed to review the agreement, including relevant environments, resources and access. Cover agreed version control. Note any lasting workspace guidance that needs attention and any later-session scope that you discussed. Identify open choices and prerequisites, who can resolve them and their effect on the work. Follow Work Breakdown §§2–3 for where the details belong.
-
-Acknowledge the User’s corrections. Ask follow-up questions if the meaning or effect of a correction is unclear. Revise the session outcomes, the delivery approach or both, as the correction requires.

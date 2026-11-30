@@ -14,7 +14,7 @@ Use this skill when editing a fork or template of the APM repository. Read the r
 | `templates/skills/` | Command skills (`apm-N-…`), shared skills and support files |
 | `templates/entrypoints/apm/SKILL.md` | Entry for the single-skill research preview |
 | `templates/guides/` | Procedures, followed by their artifact formats |
-| `templates/apm/` | Initial Spec, Plan, Tracker and Memory Index |
+| `templates/apm/` | Initial APM session documents and Git ignore rules |
 | `templates/_standards/` | Workflow, terminology, structure and writing standards |
 | `build/` | Template processing, target configuration, ZIPs and manifest generation |
 | `src/` | CLI |
@@ -28,7 +28,7 @@ For behavior changes, update `templates/_standards/WORKFLOW.md` first, then the 
 
 Command skills have `name`, `description` and `disable-model-invocation: true` frontmatter. Shared skills and the single-skill entry have `name` and `description`; guides have no frontmatter. When adding a file, update the reading instructions and references that lead to it.
 
-Describe assistant actions in plain English. All targets share the workflow sources and initial `.apm/` artifacts. Lasting workspace guidance lives in `AGENTS.md`. When it exists, the Planner adds its import to an existing workspace `CLAUDE.md` or `.claude/CLAUDE.md` for Claude Code.
+Describe assistant actions in plain English. All targets share the workflow sources and initial APM session documents. Build placeholders name installed instructions relative to the workspace. Resolve `.apm/` references at runtime using the selected APM session directory. Lasting workspace guidance lives in `AGENTS.md`. When it exists, the Planner adds its import to an existing workspace `CLAUDE.md` or `.claude/CLAUDE.md` for Claude Code.
 
 `build/build-config.json` gives each target an `assistant` (`agents` or `claude`) and a `format` (`multi-skill` or `single-skill`). `assistant` controls Claude-specific text; `format` and the configured directories control layout.
 
@@ -46,7 +46,7 @@ Use the placeholders defined in `build/processors/placeholders.js`:
 | `{SKILL_DIR:name}` | Directory containing that mapped file, for support references |
 | `{GUIDE_PATH:name}` | `<configured guides directory>/<name>.md` |
 | `{OTHER_SKILLS_DIR}` | Where to check which APM skills are installed for the other assistant |
-| `{START_MANAGER}` | How the User starts the Manager in this layout |
+| `{START_MANAGER}`, `{START_WORKER}`, `{CHECK_TASKS}`, `{CHECK_REPORTS}` | User messages for the installation target |
 | `{CLAUDE_ONLY:text}` | Text kept for both Claude formats |
 
 ### Release Manifest

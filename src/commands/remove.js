@@ -8,9 +8,9 @@
 
 import { CLI_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { readMetadata, writeMetadata, getInstalledFiles, getAssistantNames } from '../core/metadata.js';
+import { getInstalledFiles, readMetadata, writeMetadata, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { formatAssistant, formatAssistantList } from '../core/assistants.js';
-import { removeInstalledFiles } from '../services/cleanup.js';
+import { removeInstalledFiles, validateInstalledFileRemoval, workspaceChangeDetails, sessionDetails, instructionFileChanges } from '../services/cleanup.js';
 import { selectPrompt, confirmDestructiveAction } from '../ui/prompts.js';
 import logger from '../ui/logger.js';
 
@@ -27,13 +27,15 @@ export async function removeCommand(options = {}) {
   logger.clearAndBanner();
 
   // Must be initialized
-  const metadata = await readMetadata();
+  const roots = await sessionPaths(options);
+  const { workspaceRoot, sessionParent, sessionDir } = roots;
+  const metadata = await readMetadata(sessionParent);
   if (!metadata) {
-    throw CLIError.notInitialized();
+    throw CLIError.notInitialized(sessionCommand('init', roots));
   }
 
   if (!metadata.assistants.length) {
-    logger.info('No installation targets installed.');
+    logger.info('This session has no recorded installation targets.');
     return;
   }
 
@@ -53,12 +55,12 @@ export async function removeCommand(options = {}) {
       assistantIds.push(arg);
     }
     if (!assistantIds.length) {
-      logger.error(`None of the specified installation targets are installed. Installed: ${formatAssistantList(metadata.assistants, names)}`);
+      logger.error(`None of the specified targets are recorded for this session. Recorded targets: ${formatAssistantList(metadata.assistants, names)}`);
       return;
     }
   } else {
     const choices = metadata.assistants.map(id => ({ name: label(id), value: id }));
-    const header = `Found ${logger.plural(metadata.assistants.length, 'installation target')} installed from ${metadata.releaseVersion}`;
+    const header = `Recorded targets for ${metadata.releaseVersion}`;
     const selected = await selectPrompt({
       message: 'Select an installation target to remove:',
       choices,
@@ -68,26 +70,28 @@ export async function removeCommand(options = {}) {
     assistantIds = [selected];
   }
 
-  // Confirm destructive action
+  const files = await validateInstalledFileRemoval(workspaceRoot, getInstalledFiles(metadata), assistantIds);
+  const actions = files.size
+    ? workspaceChangeDetails(workspaceRoot, sessionDir, metadata)
+    : [`APM session directory: ${sessionDir}`, ...sessionDetails(metadata)];
+  actions.push(`Remove targets from session metadata: ${formatAssistantList(assistantIds, names)}`);
+  if (files.size) actions.push(instructionFileChanges('Delete instruction files', files));
   if (!force) {
-    const actions = [`Remove APM-installed files for: ${formatAssistantList(assistantIds, names)}`];
     if (skipped?.length) {
-      actions.push(`Skip: ${skipped.join(', ')} (not installed)`);
+      actions.push(`Skip targets absent from this session: ${skipped.join(', ')}`);
     }
     if (assistantIds.length === metadata.assistants.length) {
-      actions.push('This removes all installation targets — .apm/ session artifacts will remain');
+      actions.push('Keep the APM session documents');
     }
-    const proceed = await confirmDestructiveAction(actions, 'Remove?', { hint: 'Pass -f to remove without confirmation.' });
+    const proceed = await confirmDestructiveAction(actions, 'Remove these targets?', { hint: 'Pass -f to remove without confirmation.' });
     if (!proceed) {
       logger.info('Aborted.');
       return;
     }
+  } else if (files.size) {
+    logger.warn(actions.join('\n'));
   }
-
-  // Clean tracked files for removed assistants
-  const installedFiles = getInstalledFiles(metadata);
-
-  await removeInstalledFiles(process.cwd(), installedFiles, assistantIds);
+  await removeInstalledFiles(workspaceRoot, files);
 
   // Update metadata
   const remaining = metadata.assistants.filter(id => !assistantIds.includes(id));
@@ -102,18 +106,16 @@ export async function removeCommand(options = {}) {
     for (const id of assistantIds) delete metadata.assistantNames[id];
   }
   metadata.cliVersion = CLI_VERSION;
-  await writeMetadata(metadata);
+  await writeMetadata(metadata, sessionParent);
 
-  // Clear content for final output
-  logger.clearAndBanner();
   for (const id of skipped) {
-    logger.error(`Installation target '${id}' is not installed, skipped.`);
+    logger.error(`Skipped '${id}'. This session does not record that target.`);
   }
   if (remaining.length === 0) {
-    logger.success('All installation targets removed.');
-    logger.info('Run "apm archive" to archive, or "apm add" to add installation targets.');
+    logger.success('Removed all installation targets from the selected session.');
+    logger.info(`Run ${sessionCommand('archive', roots)} to archive the session, or ${sessionCommand('add', roots)} to add targets.`);
   } else {
-    logger.success(`Removed ${formatAssistantList(assistantIds, names)}. ${logger.plural(remaining.length, 'installation target')} remaining.`);
+    logger.success(`Removed ${formatAssistantList(assistantIds, names)} from the selected session. ${logger.plural(remaining.length, 'installation target')} remaining.`);
   }
 }
 

@@ -10,6 +10,7 @@ import { select, input, confirm, Separator } from '@inquirer/prompts';
 import chalk from 'chalk';
 import { CLIError } from '../core/errors.js';
 import { formatAssistant } from '../core/assistants.js';
+import { isSessionName } from '../core/metadata.js';
 import logger from './logger.js';
 
 /**
@@ -179,6 +180,51 @@ export async function inputRepository({ hint = 'Pass -r <owner/repo> to choose t
 }
 
 /**
+ * Prompts for an optional session name. Callers run it only in an interactive terminal.
+ *
+ * @returns {Promise<string|null>} Session name, or null when skipped.
+ */
+export async function inputSessionName() {
+  requireInteractive('Session name (Enter to skip):', 'Pass -n <name> to name the session.');
+  logger.clearAndBanner();
+  console.log('  ' + chalk.dim('Name this session to identify it in status, archives, and agent messages'));
+  console.log('');
+  console.log('  ' + chalk.dim('Enter to skip • Ctrl+C to cancel'));
+  console.log('');
+  const result = await input({
+    message: 'Session name (Enter to skip):',
+    validate: value => !value || isSessionName(value)
+      || 'Use a single directory name: not blank, not "." or "..", and without slashes, backslashes, or null bytes'
+  });
+  logger.clearAndBanner();
+  return result || null;
+}
+
+/**
+ * Prompts for the archive folder name, pre-filled with the default.
+ *
+ * @param {string} defaultName - Name kept when the user presses Enter.
+ * @param {Function} validate - Async check returning true or an error message.
+ * @returns {Promise<string>} Archive folder name.
+ */
+export async function inputArchiveName(defaultName, validate) {
+  requireInteractive('Archive name:', 'Pass -n <name> to choose the archive name.');
+  logger.clearAndBanner();
+  console.log('  ' + chalk.dim('Choose the folder name for this archive in .apm/archives/'));
+  console.log('');
+  console.log('  ' + chalk.dim('Enter to keep the name • Ctrl+C to cancel'));
+  console.log('');
+  const result = await input({
+    message: 'Archive name:',
+    default: defaultName,
+    prefill: 'editable',
+    validate
+  });
+  logger.clearAndBanner();
+  return result;
+}
+
+/**
  * Prompts user to confirm an action.
  *
  * @param {string} message - Confirmation message.
@@ -288,6 +334,8 @@ export default {
   selectRelease,
   selectCustomRepo,
   inputRepository,
+  inputSessionName,
+  inputArchiveName,
   confirmAction,
   confirmSecurityDisclaimer,
   confirmDestructiveAction,
