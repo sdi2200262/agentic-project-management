@@ -80,7 +80,7 @@ Success requires every check to pass, including required live checks and exact m
 
 Apply User corrections immediately. At completion, resolve whether corrections to workspace practices should be retained in `AGENTS.md`, using the User’s existing instructions or asking if the decision remains open. You may also propose guidance that will help future work, including corrections to outdated instructions. Keep Task-specific requirements in Task instructions.
 
-Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If it is version controlled in the Task's repository, edit it in the assigned workspace and branch where applicable, and commit as your Task Prompt instructs (or, for your own Tasks as Manager, per the Spec's version control arrangement for the deliverables). Otherwise use the shared file's actual path. Record the change, path, User decision, reasons and observed or possible effects under `Important Findings`.
+Before editing, reread the file. Under User authorization, extend or replace relevant guidance concisely, state its scope and preserve unrelated content. If it is version controlled in the Task's repository, edit it in the assigned workspace and branch where applicable, and commit as your Task Prompt instructs (or, for your own Tasks as Manager, per the Spec's version control arrangement for the deliverables). Otherwise edit the shared file in place. Under `Important Findings`, identify the file per `{SKILL_PATH:apm-communication}` §2 and record the change, User decision, reasons and observed or possible effects.
 
 ## 6. Completion
 

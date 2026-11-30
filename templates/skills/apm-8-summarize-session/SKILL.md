@@ -72,7 +72,7 @@ outcome: <complete | partial | incomplete>
 <Unresolved problems, accepted limitations and required checks not run, with source links; None only when supported by the sources>
 
 ## Sources
-<Who wrote this summary, and which parts come from its own memory of the work and which from which files; give the actual source paths>
+<Name the author and say which parts come from the author's memory and which files support the rest. Identify the files per {SKILL_PATH:apm-communication} §2.>
 
 This summary reflects the session as of <date>. The deliverables may have changed since.
 ```

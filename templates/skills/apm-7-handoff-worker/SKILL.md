@@ -27,11 +27,11 @@ Use the checked state in both files, including unresolved contract questions and
 
 ## 2. Handoff Log
 
-Write the Handoff Log in past tense per §5.1. If context was compacted or recovered, identify what you rebuilt from summaries or files. Name the sources and any uncertainty or unverified claims that remain.
+Write the Handoff Log in past tense per §5.1. If context was compacted or recovered, identify what you rebuilt from summaries or files. Identify the working directories and source files per `{SKILL_PATH:apm-communication}` §2. Name any uncertainty or unverified claims that remain.
 
 ## 3. Handoff Prompt
 
-Write the Handoff Prompt per §5.2 to `.apm/bus/<agent-slug>/handoff.md`. Its `Next Action` depends on where you stopped:
+Write the Handoff Prompt per §5.2 to `.apm/bus/<agent-slug>/handoff.md`. Give paths on the current machine when they help the next conversation resume. Its `Next Action` depends on where you stopped:
 
 - In the middle of a Task: the Task Prompt stays in `task.md`. Say what is done and where to resume, keeping its current `log_path` even during a follow-up.
 - In the middle of a batch: the batch Task Prompt stays in `task.md`. Say which Tasks are completed and logged, how far the current one got and where to resume.

@@ -32,7 +32,7 @@ Separate evidence from uncertainty about possible wider effects. Record User agr
 Write for current and later Managers and for Workers who continue or build on the Task. Use your available context and link to evidence the reader can consult. Follow §5.1 for frontmatter and sections. Workers use the Task Prompt's `log_path`. The Manager uses the original-log path for the Task's Stage and number. Aim for one short `Summary` paragraph and put supporting detail in its section or linked source.
 
 - Focus on results, checked evidence and consequential decisions, naming contributions by the User or other agents. Include changes in who performed the work when they explain the result, validation or remaining work.
-- Link deliverables, supporting documents and evidence by stable paths, not temporary Tracker notes. Include code or diagnostic output only when it explains a consequential finding.
+- Identify deliverables, supporting documents and evidence per `{SKILL_PATH:apm-communication}` §2. Include code or diagnostic output only when it explains a consequential finding.
 - Record Task-specific checks and results separately from unverified claims. Preserve comparison counts and distinguish checks run live, run in isolation and not run. Do not describe partial comparisons or isolated checks as complete validation.
 - For a follow-up, leave earlier logs unchanged. Link the original log and previous follow-up, if any. Record the new work and checks, which earlier findings were resolved and which remain. Link to earlier evidence that still applies.
 - If your context was compacted or recovered during the Task, say in `Summary` which parts you rebuilt from files.
@@ -44,7 +44,7 @@ If your Task Prompt assigns you the Task Log commit, commit the log after writin
 When your role requires a Task Report, send it after the Task or whole batch has ended:
 
 1. Clear `.apm/bus/<agent-slug>/task.md`.
-2. Write the Task Report to `.apm/bus/<agent-slug>/report.md` per §5.2, or one batch Task Report per §5.3. Include deviations, unmet checks, any User agreement about their limits and decisions still needed. When work remains, explain what prevents completion and what is needed next; keep detail in the Task Logs.
+2. Write the Task Report to `.apm/bus/<agent-slug>/report.md` per §5.2, or one batch Task Report per §5.3. Include deviations, unmet checks, any User agreement about their limits and decisions still needed. When work remains, explain what prevents completion and what is needed next. Give a path on the current machine when it helps the Manager act. Keep supporting detail in the Task Logs.
 3. Tell the User the report is ready. Give them a short message based on `{CHECK_REPORTS}` to send in the Manager's chat, with your agent ID or a request to check all pending reports. Add a brief note only if the Manager needs information beyond the Task Report or should check a specific item first.
 4. Wait for the next Task Prompt or User instructions. They can ask you to check Tasks in this conversation or prepare a Handoff.
 

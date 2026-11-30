@@ -64,7 +64,7 @@ Reread the Spec at the first dispatch of a Stage and after any change to it.
 
 ## 3. Workspace Preparation
 
-Prepare workspaces for your Tasks and Worker assignments. Workers use the assigned workspace and commit instructions.
+Prepare workspaces for your Tasks and Worker assignments. Before starting or assigning a Task, check that its working directory matches the agreed setup and that the files it needs are available. Workers use the assigned workspace and commit instructions.
 
 1. Apply §1.1's isolation rules to parallel Tasks, native contributions and Worker dispatches.
 2. If the deliverables use version control, follow the Spec's arrangement for work locations, branches, commits and integration. Consult applicable workspace instructions and recent repository history for conventions the Spec leaves open. Put APM-managed linked Git worktrees in `.apm/worktrees/`. Keep other working copies outside `.apm/` and record how their work will be preserved.
@@ -72,7 +72,7 @@ Prepare workspaces for your Tasks and Worker assignments. Workers use the assign
    If the APM session documents are version controlled, add `/<session-path>/worktrees/` and `/<session-path>/archives/*/worktrees/` to the root `.gitignore` of the repository that tracks them. Replace `<session-path>` with the path to the APM session directory from that repository root. The installed `.apm/.gitignore` holds the same rules for the session directory; keep both. If that repository’s index already contains these directories, agree with the User how to remove them. If the documents are not version controlled and the session directory sits inside a work repository, keep it out of that repository as the Spec agrees.
 3. Make sure required dependency outputs are usable in the assigned workspace. Provide any needed uncommitted or untracked files when the working copy lacks them.
 4. Record the `Next Action`, any branch and any separate working copy in the Tracker. Tasks may share a branch or workspace when the arrangement allows.
-5. In each Worker prompt, give the working directory and the workspace-relative path to the APM session directory. Include the deliverables' branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the session directory sits inside a work repository, say that `.apm/` paths stay out of deliverable commits. For parallel work in a shared directory, describe the isolation constraints in `Workspace` per §7.1.
+5. In each Worker prompt, name the working directory and give its path on the current machine when helpful. Give the path to the APM session directory from the workspace. Include the deliverables' branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the session directory sits inside a work repository, say that `.apm/` paths stay out of deliverable commits. For parallel work in a shared directory, describe the isolation constraints in `Workspace` per §7.1.
 
 Revisit commit and integration timing with the User when needed. If adding version control for the deliverables or the APM session documents later, agree on the setup with the User, then apply it. Record session choices in the Spec and lasting conventions in `AGENTS.md`.
 
@@ -106,7 +106,7 @@ After a reported attempt, review it and use a follow-up Task per §5 instead.
 
 ## 6. Agents Outside APM
 
-An agent outside APM can join the Message Bus with its own bus folder. Write it a plain assignment in its Task Bus with the objective, the expected output and how to report back. Leave out Task Log paths, Handoff details and the Tracker's `Agents` table. Give the User the resolved path to that agent’s `task.md` to pass to it.
+An agent outside APM can join the Message Bus with its own bus folder. Write it a plain assignment in its Task Bus with the objective, the expected output and how to report back. Leave out Task Log paths, Handoff details and the Tracker's `Agents` table. Give the User the path on the current machine to that agent’s `task.md` to pass to it.
 
 ## 7. Formats
 

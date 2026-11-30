@@ -52,7 +52,7 @@ Implementation ends when all Stages complete or the User stops early; closure fo
 
 ### 3.1 Spec
 
-`.apm/spec.md` defines intended outcomes, scope, required behavior, design, constraints and acceptance criteria. Its opening states the session goal and success criteria; subject sections keep settled requirements, decisions, reasons and authoritative sources together. The Planner chooses a form the User can review and the Manager can consult during implementation. The Planner lists each note separately and frames it as an observation. `Notes` covers shared assumptions, reasons, open choices or later-session scope that apply across design subjects. It explains why a relevant alternative still matters, when it applies and whether the choice is open or settled. It references a procedure only when it explains a design decision or constraint. The Manager maintains the Spec and supplies relevant content to Workers.
+`.apm/spec.md` defines intended outcomes, scope, required behavior, design, constraints and acceptance criteria. Its opening states the session goal and success criteria; subject sections keep settled requirements, decisions, reasons and authoritative sources together. The Planner includes agreed details that distinguish the intended source from other copies. The Planner chooses a form the User can review and the Manager can consult during implementation. The Planner lists each note separately and frames it as an observation. `Notes` covers shared assumptions, reasons, open choices or later-session scope that apply across design subjects. It explains why a relevant alternative still matters, when it applies and whether the choice is open or settled. It references a procedure only when it explains a design decision or constraint. The Manager maintains the Spec and supplies relevant content to Workers.
 
 ### 3.2 Plan
 
@@ -70,7 +70,7 @@ Where version control is present, the Planner checks repository history and repo
 
 Durable conventions belong in `AGENTS.md`, the session agreement in the Spec, coordination implications in the Plan, and live locations and actions in the Tracker.
 
-The Manager states both arrangements in its first understanding (§2.2) and applies them after approval. The Manager prepares workspaces. If the deliverables use version control, it also handles integration, pushing and cleanup. If the APM session documents are version controlled, the Manager follows the agreed arrangement. Task Prompts give Workers the deliverables' branch and commit instructions where applicable. They add APM session document instructions only when the Task needs them, such as committing the Worker's own Task Log or keeping `.apm/` paths out of deliverable commits.
+The Manager states both arrangements in its first understanding (§2.2) and applies them after approval. It prepares workspaces and checks the working directory and required files before starting or assigning a Task. If the deliverables use version control, it also handles integration, pushing and cleanup. If the APM session documents are version controlled, the Manager follows the agreed arrangement. Task Prompts give Workers the deliverables' branch and commit instructions where applicable. They add APM session document instructions only when the Task needs them, such as committing the Worker's own Task Log or keeping `.apm/` paths out of deliverable commits.
 
 - Parallel Tasks in one repository, including Manager Tasks, use separate working copies when the agreed tools support them, such as Git worktrees. Isolation checks cover interference through shared repository state and external resources.
 - Tasks running in parallel in a shared working directory must be independent and have disjoint writable paths. Shared reads use stable inputs. Worker prompts and native briefs name the shared directory, writable boundaries, shared resources and when to coordinate or pause.
@@ -124,6 +124,8 @@ Workers are identified by their bus-folder slugs. Skills resolve supplied IDs to
 ## 5. State and Memory
 
 The Tracker and Memory, including the Index, Stage Summaries and logs, are the coordination documents. The planning documents and Tracker reflect the latest agreements and verified state. Agents update affected content in place and align related Task instructions before affected work starts or resumes, and before a wait or Handoff. Memory preserves the session's results, decisions, evidence and context for later work.
+
+Messages may use paths on the current machine when they help the recipient act. Records link to other records from the same session using paths from the document. Other references name the session, repository or folder and give the path from there, or identify a standalone file by name and purpose. If a needed file's location is unclear, the agent asks the User where to find it. Prescribed path formats still apply.
 
 A note about a consequential document update briefly records what the document said before, what it says now, why it changed and what the change means for the work. The note links to the updated section.
 

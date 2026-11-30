@@ -27,11 +27,11 @@ Check the continuation details in §3. Before writing the Handoff files, use ver
 
 ## 2. Handoff Log
 
-Write the Handoff Log in past tense per §5.1. If context was compacted or recovered, identify what you rebuilt from summaries or files. Name the sources and any uncertainty or unverified claims that remain.
+Write the Handoff Log in past tense per §5.1. If context was compacted or recovered, identify what you rebuilt from summaries or files. Identify the working directories and source files per `{SKILL_PATH:apm-communication}` §2. Name any uncertainty or unverified claims that remain.
 
 ## 3. Handoff Prompt
 
-Write `.apm/bus/manager/handoff.md` per §5.2. Name the latest relevant attempt logs for current Tasks and earlier work needed by pending reviews or dependencies; earlier attempts remain accessible through links. Include resume points and sources for pending alignment or verification gaps.
+Write `.apm/bus/manager/handoff.md` per §5.2. Give paths on the current machine when they help the next conversation resume. Name the latest relevant attempt logs for current Tasks and earlier work needed by pending reviews or dependencies. Earlier attempts remain accessible through links. Include resume points and sources for pending alignment or verification gaps.
 
 Record what work the User holds, any assistance needed, where to resume and what allows work to resume. Carry forward agreed review points, pending decisions and accepted limits with evidence links.
 
