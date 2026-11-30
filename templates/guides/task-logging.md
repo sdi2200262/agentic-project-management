@@ -1,6 +1,6 @@
 # APM {VERSION} - Task Logging Guide
 
-Use this guide to record outcomes and evidence in Task Logs for later conversations. Workers log each attempt and send a Task Report for Manager review.
+Record each attempt's results and findings in its Task Log and point to the supporting evidence. The Worker sends a Task Report to notify the Manager and point to the log for review.
 
 As Manager, write one concluding log for each of your Tasks after review, validation and any remaining decisions. Keep the Task Active until requirements are met or the User accepts the limits. Record any agreement and its scope in the log, then mark the Task Done and link the log in the Tracker. Later fixes need a new Task.
 

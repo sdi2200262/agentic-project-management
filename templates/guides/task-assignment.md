@@ -8,7 +8,7 @@ A Worker works from its Task Prompts, applicable workspace instructions and its 
 
 Select Ready Tasks from dependencies, available agents, Plan preferences and current User instructions. Follow agreed involvement and review points; explain and recommend adjustments when findings warrant them.
 
-Before starting a Task, check that its listed dependencies match the results it needs. Follow `{GUIDE_PATH:task-review}` §4 to resolve dependency mismatches in the Plan and Tracker and conflicts among the Spec, Plan and `AGENTS.md`. Check external prerequisites, then prepare the workspace per §3.
+Before starting a Task, check that its listed dependencies match what it needs. For each completed dependency, confirm which results and findings the Task can rely on using the accepted Task Log, its evidence and any recorded limits. Follow `{GUIDE_PATH:task-review}` §4 to resolve dependency mismatches in the Plan and Tracker and conflicts among the Spec, Plan and `AGENTS.md`. Check external prerequisites, then prepare the workspace per §3.
 
 Mark selected `manager` Tasks Active and continue per `{SKILL_PATH:apm-2-initiate-manager}` §2.1. Choose sequential or parallel work based on dependencies, workspace isolation and agreed User involvement.
 
@@ -55,9 +55,8 @@ Write each Task Prompt per §7.1, or §7.2 for a batch, from the aligned Plan's 
 2. For code, project documents and supporting documents, name relevant paths or sections and how to use them. For supporting documents, include the relevant agreed structure and permitted updates directly in the prompt.
 3. Keep the instructions on the Task. Supply enough purpose and participation context for the Worker to explain its Task, without copying the wider Stage structure or unrelated coordination. Include other Task IDs only where they identify dependencies.
 4. If the Plan lists dependencies, write `Context from Dependencies`. A dependency is Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
-   - Name each earlier Task, its outputs and paths, and how to use them.
-   - Read the producer's latest accepted attempt log for Cross-Agent dependencies. Do the same for Same-Agent dependencies when earlier context is missing after Handoff or recovery from a lost, corrupted or compacted conversation. Check the Tracker's `Agents` table for gaps and follow earlier-attempt links as needed.
-   - For each dependency that needs its log, name the log in the prompt. Give numbered steps to read it before using the outputs and to integrate the outputs, preserving interfaces and constraints.
+   - Name each earlier Task and the results or findings the Worker needs. Give accepted results and relevant limits for completed dependencies. For an earlier Task in the same batch, name the result expected before dependent work starts. Give relevant output paths and explain how to use them.
+   - Name the accepted Task Log in the prompt for completed Cross-Agent dependencies. Include it for completed Same-Agent dependencies when earlier context is missing. Check the Tracker's `Agents` table for gaps and follow earlier-attempt links as needed. Give numbered steps to read the named logs and use or integrate outputs while preserving interfaces and constraints.
    - Trace upstream when earlier Tasks set patterns or contracts this Task relies on. Stop where an intermediate output fully captures them.
 5. Add execution, validation or logging guidance only when it is specific to this Task. The Worker's guides already cover the general rules.
 

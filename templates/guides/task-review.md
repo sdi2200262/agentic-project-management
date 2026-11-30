@@ -16,7 +16,7 @@ For each report the User delivers:
 
 ## 2. Result Review
 
-For Worker results, read the whole Task Log named in the report and check that it belongs to the reported attempt. Follow original and previous-attempt links where needed to verify earlier evidence and unresolved findings. Check its `status` against the outcome definitions in `{GUIDE_PATH:task-logging}` §1, and its `important_findings` against the body and deliverables. For your own Tasks, use contribution outputs and validation evidence; the concluding Task Log is written after review.
+For Worker results, use the Task Report to identify the attempt. Review the whole Task Log and its supporting evidence, checking that the log belongs to that attempt. Follow original and previous-attempt links where needed to verify earlier evidence and unresolved findings. Check its `status` against the outcome definitions in `{GUIDE_PATH:task-logging}` §1, and its `important_findings` against the body and deliverables. For your own Tasks, use contribution outputs and validation evidence; the concluding Task Log is written after review.
 
 Check the result and each validation criterion against the Task requirements and evidence. Check counts, scope, deviations and unrun paths. Investigate findings that could change the decision. Inspect outputs or run focused checks where evidence is incomplete or uncertain. Distinguish confirmed limits from possibilities. Revisit Spec and Plan sections whose requirements or assumptions the findings call into question. A deliberate deviation leaves the criterion unmet. Record accepted exceptions as limits.
 

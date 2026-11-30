@@ -2,7 +2,7 @@
 
 The Planner uses this guide to turn the approved understanding into the Spec and Plan and resolve `AGENTS.md` changes.
 
-Write both documents for User review and for the Manager, including later Manager conversations. The Manager keeps them current during implementation and can use them, `AGENTS.md` and referenced sources to prepare self-contained Worker Task Prompts.
+Write both documents for User review and for the Manager, including later Manager conversations. The Manager keeps them current and supplies relevant planning context in self-contained Task Prompts. Keep Worker assignments focused on their own work and sources. Leave reading the Spec and Plan to the Manager.
 
 Describe what the deliverable must do and which constraints and agreements apply. Outside assigned Task instructions, do not use imperative language to tell the Manager, a Worker or the User what to do. State who is responsible and frame advice as observations or recommendations. Give direct instructions only in the Task that assigns the work.
 
@@ -140,5 +140,5 @@ The Plan is `.apm/plan.md`.
 ```
 
 - List `manager` and each Worker in the `Agents` table. Name each Stage for its main result.
-- List only direct dependencies and name the earlier result needed from each. Use Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
-- Refer to the Spec for requirements and design decisions. Use as many ordered, Task-specific steps as the work needs to produce and check the result. Refer to shared procedures for common details. State the question, sources and required evidence for any research step.
+- List only direct dependencies. Name the earlier Task, what result or finding it is expected to provide, and how the later Task will use it. Use Same-Agent when both Tasks have the same assignee and Cross-Agent when they have different assignees.
+- Reference Spec requirements and design decisions in `Guidance` for the Manager to carry into the Task Prompt. Write ordered, Task-specific steps that produce and check the result. Refer to shared procedures for common details. State the question, sources and required evidence for any research step.
