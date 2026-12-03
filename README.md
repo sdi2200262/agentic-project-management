@@ -23,7 +23,7 @@ You decide with the Planner how you take part in implementation and how the work
 
 ## Getting started
 
-APM works with Claude Code and any agents that use `AGENTS.md` and `.agents/skills/`, such as Codex, OpenCode and Cursor. Install the `agentic-pm` CLI with Node.js 18.17 or newer in the 18.x series, or Node.js 20.5 or later:
+APM works with Claude Code and any agents that use `AGENTS.md` and `.agents/skills/`, such as Codex, OpenCode and Antigravity. Install the `agentic-pm` CLI with Node.js 18.17 or newer in the 18.x series, or Node.js 20.5 or later:
 
 ```bash
 npm install -g agentic-pm
