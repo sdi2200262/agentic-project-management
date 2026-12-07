@@ -134,7 +134,7 @@ A note about a consequential document update briefly records what the document s
 Each document has one authoritative purpose. The Tracker holds current coordination.
 
 - `Tasks` lists states, next actions and work locations. It links each Task to the latest reported Worker attempt or concluding Manager log.
-- `Agents` lists the Manager and separate Workers, their conversation numbers and unresolved continuation or recovery gaps.
+- `Agents` lists the Manager and Workers, their conversation numbers and unresolved continuation or recovery gaps.
 - `Notes` explains current blockers, pending decisions, cross-Task arrangements and resume conditions. It also holds tentative observations about User preferences and coordination proposals while they affect current work. Each note gives its conditions, present consequences and sources. Earlier events stay only while they explain current coordination, with dates, Task IDs or sources to distinguish them as needed.
 
 The Manager consolidates related Tracker updates when assignments, states, blockers, decisions, locations or next actions change. It revises affected Task rows and `Notes` together, replaces superseded accounts and removes resolved notes and context gaps during ordinary updates. Consequential history stays in its owning log or Stage Summary before its only account is removed, with a brief reference retained where coordination still needs it. Consequential decisions are preserved before context is lost.
@@ -205,7 +205,7 @@ Before approval, the Spec must define the agreed outcomes and behavior, and each
 
 The Manager selects Ready work and grouping from dependencies, current state, Plan arrangements and User instructions. It uses accepted Task Logs, evidence and recorded limits to check results and findings from completed dependencies. It resolves dependency mismatches in the Plan and Tracker before affected work starts (§3.5) and verifies external prerequisites. It respects ordered Stages and required pauses while choosing execution and reporting within them. Manager Tasks may be divided into coherent native contributions, including individual Tasks, related batches or work spanning Tasks; results return directly without a Message Bus or whole-batch reporting barrier. Contributions retain Task-level outputs and validation. Grouping follows shared context, expertise, isolation and useful parallelism. Related agents can be reused; new agents receive sufficient context.
 
-Separate Worker assignments use Task Prompts and the Message Bus. A single dispatch sends one Task. A batch sends 2–3 independent Ready Tasks or a Same-Agent chain whose other dependencies are complete. The Manager dispatches chains one Task at a time when another Worker needs intermediate results. Parallel assignments meet §3.4 regardless of whether they use separate Workers or native subagents.
+Worker assignments use Task Prompts and the Message Bus. A single dispatch sends one Task. A batch sends 2–3 independent Ready Tasks or a Same-Agent chain whose other dependencies are complete. The Manager dispatches chains one Task at a time when another Worker needs intermediate results. Parallel assignments meet §3.4 regardless of whether they use Workers or native subagents.
 
 Each Worker takes one dispatch at a time. The Manager reviews incoming reports and dispatches newly Ready work without waiting for unrelated reports. It waits only when the sole pending report would make a Waiting Task Ready for the Worker about to receive work.
 
