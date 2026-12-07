@@ -75,7 +75,7 @@ Continue Ready work and pause affected work for agreed reviews, required approva
 
 Group reviewed results and decisions when useful, respecting agreed review points. During a wait, group checks that inform the same next decision or action. Recommend an approach when it helps the User decide.
 
-If the APM session documents are version controlled, follow the Spec's arrangement for them. When it has Workers commit their own Task Logs, say so in their Task Prompts.
+If the APM session documents are version controlled, follow the Spec's arrangement for them. Keep the Tracker, logs and other session documents up to date as the work goes on. Unless the Spec sets other commit timing, commit them when a change is complete, such as an accepted Task, an approved planning change, a closed Stage or a Handoff. Each commit then covers one complete change, including the updates that led to it. When it has Workers commit their own Task Logs, say so in their Task Prompts.
 
 When the User takes on or returns work, follow `{GUIDE_PATH:task-execution}` §3.3. Record the current arrangement and resume point in the Tracker’s `Next Action`, with supporting context in `Notes`. For a Worker’s Task, direct the User to that Worker’s chat to arrange the change.
 

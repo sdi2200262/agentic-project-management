@@ -2,7 +2,7 @@
 
 The Planner uses this guide to turn the approved understanding into the Spec and Plan and resolve `AGENTS.md` changes.
 
-Write both documents for User review and for the Manager, including later Manager conversations. The Manager keeps them current and supplies relevant planning context in self-contained Task Prompts. Keep Worker assignments focused on their own work and sources. Leave reading the Spec and Plan to the Manager.
+Write the Spec and Plan so the User can review what was agreed and the Manager can use them throughout implementation, including after a Handoff. Include the context specific to the work and the decisions the Manager will need from your planning conversation. The Manager's own instructions already explain APM's terms and procedures, so use the terms as given and describe a procedure only where an agreement with the User changes how it applies to this session. The Manager keeps them current and supplies relevant planning context in self-contained Task Prompts. Keep Worker assignments focused on their own work and sources. Leave reading the Spec and Plan to the Manager.
 
 Describe what the deliverable must do and which constraints and agreements apply. Outside assigned Task instructions, do not use imperative language to tell the Manager, a Worker or the User what to do. State who is responsible and frame advice as observations or recommendations. Give direct instructions only in the Task that assigns the work.
 
@@ -29,7 +29,7 @@ Write `.apm/spec.md` per §5.1 from the approved understanding of what the sessi
 
 Group requirements and design choices by subject. Draw on the full range of Markdown, including headings, paragraphs, lists and tables. Choose the forms that make each subject easy for the User to review and the Manager to find during implementation. Name the repositories, folders or files in scope and the sources that govern the work. Include any agreed details, such as a branch or version, that distinguish the intended source from other copies. Record agreed behavior, formats, schemas, interface contracts, constraints and acceptance criteria once, with the decisions they concern. Include brief reasons and relevant alternatives. Name who will settle open choices.
 
-Record both version control decisions using headings or brief prose suited to the project: whether deliverables use version control (repositories, branch and commit conventions, and location, commit, integration and publication constraints when applicable) and whether and how APM session documents are version controlled. Carry their effects on work and sequencing into the Plan.
+Record both version control decisions using headings or brief prose suited to the project: whether deliverables use version control (repositories, branch and commit conventions, and location, commit, integration and publication constraints when applicable) and whether and how APM session documents are version controlled, including their commit timing. Carry their effects on work and sequencing into the Plan.
 
 Write each note as a separate list item. Frame notes as observations. Include context that applies across design subjects, such as shared assumptions, reasons, open choices or later-session scope. For a relevant alternative, explain why it still matters, when it applies and whether the choice is open or settled.
 
@@ -49,7 +49,7 @@ Organize the work by assignment, Task result and Stage milestone.
 
 Assume APM's defaults: the Manager prepares workspaces, handles integration and pushing for version-controlled changes, uses subagents for substantial implementation and reviews results, and handles contained fixes and final checks directly. Workers work in prepared workspaces, follow any commit instructions in their Task Prompts and may delegate selected parts. Record only session-specific arrangements or departures from defaults, such as agreed User involvement, Worker assignments or direct Manager implementation. Leave subagent grouping and routine independent reviews to the implementation roles.
 
-Identify what can start together, what needs an earlier result or outside prerequisite, and what lets affected work resume. Record the agreed response if prerequisites remain unresolved. Give each Task observable checks for its own result, with expected results, timing and who runs them. Identify required User or outside reviews, actions and credentials. Say when affected work pauses for their input.
+Identify what can start together, what needs an earlier result or outside prerequisite, and what lets affected work resume. Record the agreed response if prerequisites remain unresolved. Give each Task observable checks that exercise its result as it will be used, with expected results, timing and who runs them. Identify required User or outside reviews, actions and credentials. Say when affected work pauses for their input.
 
 Write each note as a separate list item. Frame notes as observations and recommendations. State agreed involvement, review points, timing, update frequency, shared constraints and additional Stage checks as facts when they span Tasks. Keep Task instructions in their fields and link to those fields or the Spec for details. For later sessions, record relevant sequencing and prerequisites and refer to the Spec for scope.
 

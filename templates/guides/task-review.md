@@ -129,7 +129,7 @@ Link each Task ID to the latest reported Worker attempt or completed Manager log
 
 `Next Action` names what happens next and who must act when that is unclear: execute, await a report, review, resolve a decision, follow up, integrate or clean up. Leave it empty when nothing remains. Put explanations of broader blockers or decisions in `Notes`.
 
-Update the Tracker with changes to assignments, responsibilities, Task states and outcomes, blockers, decisions, work locations and next actions that affect coordination. Keep any progress needed to resume work. Combine related changes in one edit at the end of a coordination cycle. Update it sooner when dependent work or a wait comes first, and before a Handoff so the incoming Manager can resume. For a wait, record what will let work continue and how the next check or action will start. A Task unblocked and dispatched in the same turn goes straight from Waiting to Active. A Task whose responsible agent is still busy, or that waits for a better dispatch, stays Ready.
+Update the Tracker with changes to assignments, responsibilities, Task states and outcomes, blockers, decisions, work locations and next actions that affect coordination. Keep any progress needed to resume work. Combine related changes in one edit at the end of a coordination cycle. Update it sooner when dependent work or a wait comes first, and before a Handoff so the incoming Manager can resume. For a wait, record what will let work continue and how the next check or action will start. A Task unblocked and dispatched in the same turn goes straight from Waiting to Active. A Task whose assigned agent is still busy, or that waits for a better dispatch, stays Ready.
 
 ### 8.2 Tracker Format
 

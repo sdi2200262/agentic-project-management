@@ -82,7 +82,7 @@ important_findings: true | false
 <Only when important_findings is true, per §2>
 ```
 
-`agent` identifies the author: the responsible Worker slug or `manager`. `conversation` is your conversation number: 1 from initiation, or the number the Handoff Prompt gave you after a Handoff.
+`agent` identifies the author: the assigned Worker slug or `manager`. `conversation` is your conversation number: 1 from initiation, or the number the Handoff Prompt gave you after a Handoff.
 
 ### 5.2 Task Report Format
 

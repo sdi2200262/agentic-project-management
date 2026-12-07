@@ -2,6 +2,17 @@
 
 APM versions its CLI (npm) and templates (GitHub Releases) separately using [Semantic Versioning](https://semver.org/). Entries follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for release rules.
 
+## Templates v1.3.1 - 2026-12-07
+
+Requires CLI v1.0.5 or later.
+
+### Fixed
+
+* Agents explain work-specific terms the first time they use them. They explain APM terms only to you, not to other agents.
+* Planning explains when subagents or Workers fit, that options can be mixed, and that you can take on any part of the work.
+* When session documents are version controlled, the Planner agrees their commit timing with you. It recommends one commit per complete change, not one per interim update.
+* Clearer wording on Task Prompts, validation and requests for your actions.
+
 ## CLI v1.0.5 + Templates v1.3.0 - 2026-11-30
 
 ### Breaking Changes
