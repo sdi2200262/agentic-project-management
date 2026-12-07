@@ -45,6 +45,8 @@ Verify findings and actual outputs before relying on them, checking combined beh
 
 ## 2. Task Context
 
+Write each Task Prompt so the Worker can carry out and check the Task from the prompt, applicable workspace instructions, the named sources and its own conversation. Put the requirements, decisions and findings it needs from the Spec, Plan, Tracker or Index directly in the prompt.
+
 Include prerequisite versions, configuration constraints and accepted exceptions where they affect the Task.
 
 Write each Task Prompt per §7.1, or §7.2 for a batch, from the aligned Plan's Task entry:

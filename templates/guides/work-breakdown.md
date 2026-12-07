@@ -2,7 +2,7 @@
 
 The Planner uses this guide to turn the approved understanding into the Spec and Plan and resolve `AGENTS.md` changes.
 
-Write both documents for User review and for the Manager, including later Manager conversations. The Manager keeps them current and supplies relevant planning context in self-contained Task Prompts. Keep Worker assignments focused on their own work and sources. Leave reading the Spec and Plan to the Manager.
+Write the Spec and Plan so the User can review what was agreed and the Manager can use them throughout implementation, including after a Handoff. Include the context specific to the work and the decisions the Manager will need from your planning conversation. The Manager's own instructions already explain APM's terms and procedures, so use the terms as given and describe a procedure only where an agreement with the User changes how it applies to this session. The Manager keeps them current and supplies relevant planning context in self-contained Task Prompts. Keep Worker assignments focused on their own work and sources. Leave reading the Spec and Plan to the Manager.
 
 Describe what the deliverable must do and which constraints and agreements apply. Outside assigned Task instructions, do not use imperative language to tell the Manager, a Worker or the User what to do. State who is responsible and frame advice as observations or recommendations. Give direct instructions only in the Task that assigns the work.
 
