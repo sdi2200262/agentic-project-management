@@ -56,7 +56,7 @@ Implementation ends when all Stages complete or the User stops early; closure fo
 
 ### 3.2 Plan
 
-`.apm/plan.md` defines how to deliver and verify the work through ordered Stages and actionable Tasks. It references the Spec for requirements and design. Its `Agents` and `Stages` tables and Task fields follow Work Breakdown. `Guidance` adds Task-specific approach, context and participation; steps give actions; `Validation` gives checks and expected results. `Dependencies` identifies earlier outputs and whether responsible agents are the same or different, including the Manager. The Planner writes `Notes` as observations and recommendations, with one list item per note. `Notes` states cross-Task agreements about involvement, coordination, shared constraints and Stage checks as facts. It also records relevant later-session sequencing, identifies which Tasks could run in parallel or be batched and why, and describes when a blocker could affect the work and when a recommended option would help. It refers to a procedure only when it explains a session agreement. The Manager decides dispatch within the agreed Plan. Task instructions, dependencies and validation stay in their fields; later-session scope stays in the Spec.
+`.apm/plan.md` defines how to deliver and verify the work through ordered Stages and actionable Tasks. It references the Spec for requirements and design. Its `Agents` and `Stages` tables and Task fields follow Work Breakdown. `Guidance` adds Task-specific approach, context and participation; steps give actions; `Validation` gives checks and expected results. `Dependencies` identifies earlier outputs and whether the assigned agents are the same or different, including the Manager. The Planner writes `Notes` as observations and recommendations, with one list item per note. `Notes` states cross-Task agreements about involvement, coordination, shared constraints and Stage checks as facts. It also records relevant later-session sequencing, identifies which Tasks could run in parallel or be batched and why, and describes when a blocker could affect the work and when a recommended option would help. It refers to a procedure only when it explains a session agreement. The Manager decides dispatch within the agreed Plan. Task instructions, dependencies and validation stay in their fields; later-session scope stays in the Spec.
 
 ### 3.3 AGENTS.md
 
@@ -101,7 +101,7 @@ Optional session documents have a distinct purpose outside Spec requirements, Pl
 
 All roles keep the User oriented in the work and what happens next. Role instructions explain what to include in updates, reports, instructions and summaries:
 
-- The Planner relates discovery, decisions and documents to the session goal. It uses the first person only for its own planning work. This limit applies to proposals about how implementation could proceed. For implementation, it names the proposed or agreed responsible agent or User, or says the assignment is open.
+- The Planner relates discovery, decisions and documents to the session goal. It uses the first person only for its own planning work. This limit applies to proposals about how implementation could proceed. For implementation, it names who is proposed or agreed to do the work, or says the assignment is open.
 - The Manager relates Stages and Tasks to outcomes, reviews and upcoming involvement.
 - Workers describe their assigned Tasks or batches and known effects.
 
@@ -143,7 +143,7 @@ Index `Notes` holds brief findings, limits, established User preferences and agr
 
 A Session Summary gives a short, dated account of the whole session and points future Planners to relevant files when they consult the archive. For a small session, the archived records may be easy to follow on their own.
 
-The responsible agent logs Success, Partial or Failed; the Manager decides whether the Task becomes Done. Tasks stay Active during investigation, follow-up or pending decisions. Done is final: later fixes need new Tasks referring to the original work.
+The assigned agent logs Success, Partial or Failed; the Manager decides whether the Task becomes Done. Tasks stay Active during investigation, follow-up or pending decisions. Done is final: later fixes need new Tasks referring to the original work.
 
 A Stage completes when its Tasks are Done and its required integration and verification are complete. The Manager keeps its Stage Summary current until the next Stage starts or the session closes, revising affected results and checks in place and preserving earlier decisions. The Manager records changes made in a later Stage in that Stage's Stage Summary and links to the earlier work. Accepted Partial outcomes and unrun checks remain qualified in summaries.
 
@@ -187,7 +187,7 @@ Before drafting, the Planner identifies which parts of the approved understandin
 
 Document approvals follow §2.1. The Planner checks each saved document against its required format and the approved understanding. For approval, it links the file and highlights what the User needs to check. At Spec review, it mentions delivery agreements where they affect the decision. It checks that the relevant Tasks or `Notes` carry those agreements forward. At Plan review, it explains how the work and checks cover the approved Spec outcomes. For revisions, the Planner re-checks and links each affected file, explains what changed and what it affects, and asks for approval again.
 
-The Planner reuses earlier material where it fits and is verified against current sources. Task responsibility, size and review points reflect agreed involvement, and User-performed work keeps its responsible agent.
+The Planner reuses earlier material where it fits and is verified against current sources. Task responsibility, size and review points reflect agreed involvement. When the User does some or all of a Task, its assigned agent stays responsible for it.
 
 Both documents state requirements, constraints and agreements as facts and frame advice as observations or recommendations. Only assigned Task instructions direct an agent or the User to act. The Manager's own instructions already explain APM's terms and procedures. The Planner writes down only session-specific decisions, constraints and changes, including agreements with the User that change how an APM procedure applies, linking relevant procedures or documents when needed. Both documents use language the User can review. They record the technical choices and constraints the User specifies, and describe approaches at the depth the User wants to review. Where the User leaves choices open, the documents state required results, constraints and checks. They preserve consequential decisions and findings with brief reasons and sources where useful. The Manager uses the documents, their sources and the current workspace to establish the technical context needed for implementation. The implementing agents decide details left open within the agreed boundaries.
 
@@ -231,15 +231,15 @@ Missing dependencies, unresolved instruction conflicts, repeated attempts withou
 
 Workers report relevant findings and possible wider effects from their available context. When that context leaves an issue unclear, they ask the User and recommend local resolution or Manager involvement if broader context or coordination is likely needed, pausing only affected work.
 
-When a User review or action is required, the responsible agent explains what to look for or do, what response it needs and what happens next.
+When a User review or action is required, the assigned agent explains what to look for or do, what response it needs and what happens next.
 
-The User may take on or return any portion. The responsible agent briefs and supports them, stops overlapping work, checks returned work and retains validation and logging responsibility. Limited help does not transfer the rest of the work. The arrangement and resume point stay in the Tracker or Worker prompt, with consequential contributions in the log. Assignment, state and attempt are preserved.
+The User may take on or return any portion. The assigned agent briefs and supports them, stops overlapping work, checks returned work and retains validation and logging responsibility. Limited help does not transfer the rest of the work. The arrangement and resume point stay in the Tracker or Worker prompt, with consequential contributions in the log. Assignment, state and attempt are preserved.
 
 Success requires the objective and every validation criterion to pass, including required documentation and affected behavior. Agents resolve known issues and validation gaps within scope and permission before final logs or reports; implementation subagent briefs carry the same validation and guidance requirements. A deliberate deviation or unrun check is not a pass. Agents use evidence tied to the actual deliverable and environment, checking that reused outputs and results still apply. They rerun checks when changes, incomplete evidence or uncertainty warrant it, confirm recurring failures match their established causes and distinguish local, CI and integrated results.
 
 Agents explain what validation has established and ask for the remaining checks that need the User's judgement or an outside action. User-facing test procedures are checked as written and isolate disposable test state from User data. If required validation or resources are unavailable, unaffected work and available checks continue. If the limits remain at completion, the outcome is Partial.
 
-When the agreement requires explicit User acceptance, the responsible agent shows the result with any requested changes and waits for the User to accept it before continuing.
+When the agreement requires explicit User acceptance, the assigned agent shows the result with any requested changes and waits for the User to accept it before continuing.
 
 In a Worker batch, each Task is validated and logged before the next; Partial or Failed stops the batch, with remaining Tasks reported as `Not started`.
 

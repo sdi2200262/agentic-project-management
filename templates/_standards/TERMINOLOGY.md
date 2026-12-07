@@ -96,7 +96,7 @@ The Tracker, Memory (including the Index, Stage Summaries and logs) and the opti
 
 | Term | Definition | Location |
 |---|---|---|
-| **Task Log** | The responsible agent's record of the work: outcome, validation, deliverables and findings. The Manager writes one log when concluding its Task; Worker follow-ups have separate numbered logs linked to earlier attempts. | `.apm/memory/stage-<NN>/`; filenames in Task Logging §5.1 |
+| **Task Log** | The assigned agent's record of the work: outcome, validation, deliverables and findings. The Manager writes one log when concluding its Task; Worker follow-ups have separate numbered logs linked to earlier attempts. | `.apm/memory/stage-<NN>/`; filenames in Task Logging §5.1 |
 | **Stage Summary** | The Manager's record of a Stage's outcomes, consequential decisions, validation results, accepted limits and linked Task Logs. | `.apm/memory/stage-<NN>/stage-<NN>.summary.md` |
 | **Handoff Log** | The record a Manager or Worker conversation writes at its Handoff: what it did and the working knowledge that the Task Logs do not hold. | `.apm/memory/handoffs/<agent-slug>/handoff-<NN>.log.md` |
 | **Index** | Brief findings, limits, established User preferences and agreed changes useful to later work, with sources and a table of Stage outcomes linking to their Stage Summaries. | `.apm/memory/index.md` |
