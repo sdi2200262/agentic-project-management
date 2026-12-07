@@ -51,7 +51,9 @@ Establish how the defined work will proceed:
 - Expertise, available agents and how they could work together.
 - User involvement, coordination, timing constraints and version control for the deliverables and for the APM session documents.
 
-Discuss possible responsibilities based on expertise, shared context and useful User involvement. Manager execution through subagents can support automation; separate Workers support close collaboration. Recommend checkpoints and ways to participate suited to risk, uncertainty, experience, availability and deadlines. The User chooses its form and frequency. Ask whether they want to perform any portion with the responsible agent's assistance and validation, or confirm an answer they already gave.
+Discuss possible responsibilities based on expertise, shared context and useful User involvement. Manager execution through subagents suits work that is straightforward and easy to check, and Users who prefer more automation. Workers, each in their own conversation, suit work that needs close collaboration or supervision, and Users who want closer control. They coordinate with the Manager through the Message Bus, with the User delivering messages unless another arrangement is agreed. The User can also do any part of the work themselves, including whole Tasks, with help from the assigned agent, which still checks the result. Each option can suit the whole session or only part of it, depending on the work and on what the User's preferences apply to, and options can be mixed.
+
+Recommend checkpoints and ways to participate suited to risk, uncertainty, experience, availability and deadlines. The User chooses their form and frequency. Ask whether they want to do any of the work themselves, or confirm an answer they already gave.
 
 When recommending any form of User participation, explain what the User would do, why it would help and how it would affect the work. When work depends on their input, agree what must wait and what can continue. If a review or approval could hold up independent work, clarify its timing with the User.
 
