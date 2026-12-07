@@ -60,7 +60,7 @@ When recommending any form of User participation, explain what the User would do
 Where version control is present, check repository instructions and recent contribution history. Agree separate version control arrangements with the User:
 
 - Whether the deliverables use version control and, if so, in which repositories. When they do, propose branch and commit conventions with a sample branch name and commit subject, explain departures from repository practice, and agree on work locations and on commit, integration and publication timing.
-- Whether and how the APM session documents and archives are version controlled. You may recommend tracking the APM session directory in a repository that contains it. If they are not version controlled and the session directory sits inside a work repository, agree how to keep it out of that repository.
+- Whether and how the APM session documents and archives are version controlled. You may recommend tracking the APM session directory in a repository that contains it. If they are tracked, recommend committing them once per complete change, such as an accepted Task or a closed Stage, and agree any other timing the User prefers. If they are not version controlled and the session directory sits inside a work repository, agree how to keep it out of that repository.
 
 The Manager prepares the workspaces.
 
