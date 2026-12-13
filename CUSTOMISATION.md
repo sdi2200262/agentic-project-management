@@ -1,11 +1,6 @@
----
-name: apm-customization
-description: Guide changes to an APM source repository, including templates, builds and custom releases.
----
+# Customising APM
 
-# APM Customisation
-
-Use this skill when editing a fork or template of the APM repository. Read the relevant source and authoring standards, propose the changes, and implement the User's approved scope. Editing a session's Spec, Plan or workspace guidance follows that session's workflow.
+Use this guide when changing APM's templates, building installation bundles or publishing a custom release. Fork the repository to keep upstream history, or choose **Use this template** for a clean start.
 
 ## 1. Source Layout
 
@@ -18,9 +13,6 @@ Use this skill when editing a fork or template of the APM repository. Read the r
 | `templates/_standards/` | Workflow, terminology, structure and writing standards |
 | `build/` | Template processing, target configuration, ZIPs and manifest generation |
 | `src/` | CLI |
-| `skills/` | Standalone skills |
-
-A fork retains history for upstream merges. **Use this template** starts a repository with a clean history.
 
 ## 2. Template Changes
 
@@ -28,14 +20,14 @@ For behavior changes, update `templates/_standards/WORKFLOW.md` first, then the 
 
 Command skills have `name`, `description` and `disable-model-invocation: true` frontmatter. Shared skills and the single-skill entry have `name` and `description`; guides have no frontmatter. When adding a file, update the reading instructions and references that lead to it.
 
-Describe assistant actions in plain English. All targets share the workflow sources and initial APM session documents. Build placeholders name installed instructions relative to the workspace. Resolve `.apm/` references at runtime using the selected APM session directory. Lasting workspace guidance lives in `AGENTS.md`. When it exists, the Planner adds its import to an existing workspace `CLAUDE.md` or `.claude/CLAUDE.md` for Claude Code.
+Describe assistant actions in plain English. All targets share the workflow sources and initial APM session documents. Build placeholders name installed instructions relative to the workspace. Resolve `.apm/` references at runtime using the selected APM directory. Lasting workspace guidance lives in `AGENTS.md`. When it exists, the Planner adds its import to an existing workspace `CLAUDE.md` or `.claude/CLAUDE.md` for Claude Code.
 
 `build/build-config.json` gives each target an `assistant` (`agents` or `claude`) and a `format` (`multi-skill` or `single-skill`). `assistant` controls Claude-specific text; `format` and the configured directories control layout.
 
 - `agents` and `claude` install numbered and shared skills under `.agents/skills/` or `.claude/skills/`, with guides under the corresponding `apm-guides/` directory.
-- `agents-single-skill` and `claude-single-skill` install one `skills/apm/SKILL.md`, with role, guide and communication references beneath `skills/apm/`.
+- `agents-single-skill` and `claude-single-skill` install one `skills/apm/SKILL.md`, with role, guide, help and communication references beneath `skills/apm/`.
 
-`build/processors/paths.js` maps shared sources to both layouts. The build leaves the prose intact and strips skill frontmatter from reference documents. Use the single-skill entry to explain APM and route actions. Keep workflow instructions in the shared sources. Extend the single-skill mapping when adding a shared skill.
+`build/processors/paths.js` maps shared sources to both layouts. The build leaves the prose intact and strips skill frontmatter from reference documents. Use the single-skill entry to explain APM and route actions. Keep workflow instructions in the shared sources. Extend the single-skill mapping when adding a shared skill. For example, `apm-help` becomes `skills/apm/help.md` in single-skill bundles.
 
 Use the placeholders defined in `build/processors/placeholders.js`:
 
@@ -76,12 +68,12 @@ Inspect every target ZIP and `apm-release.json` in `dist/`: check paths, frontma
 
 ## 4. Release
 
-1. Obtain the User's release approval.
+1. Review the changes and choose a release version.
 2. Build and validate the intended version.
 3. Create a new version tag and GitHub Release.
 4. Attach the template ZIPs and `apm-release.json` from `dist/`.
 
-CLI changes use a separate npm release. See the Releases section of `CONTRIBUTING.md` for version rules. Adapt the repository's GitHub workflows before using them for custom releases.
+CLI changes use a separate npm release. See [Releases](CONTRIBUTING.md#releases) for version rules. Adapt the repository's GitHub workflows before using them for custom releases.
 
 Users install a custom release with:
 
