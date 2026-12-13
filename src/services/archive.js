@@ -13,7 +13,7 @@ import { ARCHIVES_DIR } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { readMetadata } from '../core/metadata.js';
 import { isInteractive, inputArchiveName } from '../ui/prompts.js';
-import { inspectWorktrees, moveWorktree, verifyMovedWorktree, restoreWorktree, removeWorktrees } from './worktrees.js';
+import { inspectWorktrees, checkWorktreeMove, moveWorktree, verifyMovedWorktree, restoreWorktree, removeWorktrees } from './worktrees.js';
 
 /**
  * Generates the next archive directory name for today.
@@ -53,34 +53,34 @@ export async function generateArchiveName(archivesDir) {
 export async function listArchivesWithInfo(cwd) {
   const archivesDir = path.join(cwd, ARCHIVES_DIR);
 
-  if (!await fs.pathExists(archivesDir)) {
-    return [];
-  }
+  if (!await inspectDirectory(archivesDir)) return [];
 
   const entries = await fs.readdir(archivesDir, { withFileTypes: true });
   const archives = [];
 
   for (const entry of entries) {
-    if (entry.isDirectory()) {
-      const metadataPath = path.join(archivesDir, entry.name, 'metadata.json');
-      if (await fs.pathExists(metadataPath)) {
-        try {
-          const metadata = await fs.readJson(metadataPath);
-          if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) continue;
-          if (metadata.archivedAt !== undefined && typeof metadata.archivedAt !== 'string') continue;
-          if (metadata.assistants !== undefined && !Array.isArray(metadata.assistants)) continue;
-          archives.push({ name: entry.name, metadata });
-        } catch {
-          // Skip archives with unreadable metadata
+    if (!entry.isDirectory()) continue;
+    const metadataPath = path.join(archivesDir, entry.name, 'metadata.json');
+    let metadata = {};
+    if (await fs.pathExists(metadataPath) && (await fs.lstat(metadataPath)).isFile()) {
+      try {
+        const parsed = await fs.readJson(metadataPath);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+          && (parsed.archivedAt === undefined || typeof parsed.archivedAt === 'string')
+          && (parsed.assistants === undefined || Array.isArray(parsed.assistants))) {
+          metadata = parsed;
         }
+      } catch {
+        // Show the archive folder with unknown metadata fields
       }
     }
+    archives.push({ name: entry.name, metadata });
   }
 
   return archives.sort((a, b) => {
     const dateA = a.metadata.archivedAt || '';
     const dateB = b.metadata.archivedAt || '';
-    return dateA.localeCompare(dateB);
+    return dateA.localeCompare(dateB) || a.name.localeCompare(b.name);
   });
 }
 
@@ -96,10 +96,14 @@ export async function countArchives(cwd) {
 }
 
 /** Validate a single archive directory name for creation and deletion. */
-export function archivePathFor(cwd, name) {
+export function assertArchiveName(name) {
   if (typeof name !== 'string' || !name || name === '.' || name === '..' || /[\\/\0]/.test(name)) {
     throw new Error('Archive name must be a single directory name.');
   }
+}
+
+export function archivePathFor(cwd, name) {
+  assertArchiveName(name);
   return path.join(cwd, ARCHIVES_DIR, name);
 }
 
@@ -133,25 +137,20 @@ export async function chooseArchiveName(cwd, metadata, { name, force = false } =
   return { name, archivePath: archivePathFor(cwd, name) };
 }
 
-async function reserveArchive(cwd, requestedName) {
-  const archivesDir = path.join(cwd, ARCHIVES_DIR);
-  await fs.ensureDir(archivesDir);
-  if ((await fs.lstat(archivesDir)).isSymbolicLink()) throw new Error(`Archive directory is a symbolic link: ${archivesDir}`);
-  while (true) {
-    const name = requestedName || await generateArchiveName(archivesDir);
-    const archivePath = archivePathFor(cwd, name);
-    try {
-      await fs.mkdir(archivePath);
-      return archivePath;
-    } catch (error) {
-      if (error.code !== 'EEXIST') throw error;
-      if (requestedName) throw new Error(`Archive "${name}" already exists. Run the command again or choose another name.`);
-    }
+async function reserveArchive(archivePath) {
+  const parent = path.dirname(archivePath);
+  await fs.ensureDir(parent);
+  await inspectDirectory(parent);
+  try {
+    await fs.mkdir(archivePath);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    throw new Error(`Archive already exists at ${archivePath}. Choose another name.`);
   }
 }
 
-/** Snapshot session records, relocate linked worktrees, then clear active records. */
-export async function createArchive(cwd, options = {}) {
+// Preview and execution use the same checks. Only execution reserves a destination.
+export async function planArchive(cwd, options = {}) {
   const apmDir = path.join(cwd, '.apm');
   const metadata = await readMetadata(cwd);
   if (!metadata) throw new Error(`Session metadata is missing in ${apmDir}.`);
@@ -160,11 +159,25 @@ export async function createArchive(cwd, options = {}) {
   }
   const entries = (await fs.readdir(apmDir)).filter(entry => entry !== 'archives');
   if (entries.some(entry => entry.toLowerCase() === '.git')) {
-    throw new Error('The APM session directory contains Git metadata. Keep .apm/ inside the tracking repository before archiving.');
+    throw new Error('The APM directory contains Git metadata. Keep .apm/ inside the tracking repository before archiving.');
   }
   const worktreesDir = path.join(apmDir, 'worktrees');
   const worktrees = await inspectWorktrees(worktreesDir, { repositoryHint: cwd });
-  const archivePath = await reserveArchive(cwd, options.name);
+  await inspectDirectory(path.join(cwd, ARCHIVES_DIR));
+  const { name, archivePath } = await chooseArchiveName(cwd, metadata, { name: options.name, force: options.force ?? true });
+  const moves = [];
+  for (const worktree of worktrees) {
+    await checkWorktreeMove(worktree);
+    const destination = path.join(archivePath, 'worktrees', path.relative(worktreesDir, worktree.from));
+    moves.push({ worktree, destination });
+  }
+  return { name, archivePath, apmDir, entries, moves, metadata };
+}
+
+/** Recheck before writing, even if the caller already showed a preview. */
+export async function createArchive(cwd, options = {}) {
+  const { archivePath, apmDir, metadata, entries, moves } = await planArchive(cwd, options);
+  await reserveArchive(archivePath);
   const moved = [];
   try {
     for (const entry of entries) {
@@ -172,8 +185,7 @@ export async function createArchive(cwd, options = {}) {
         await fs.copy(path.join(apmDir, entry), path.join(archivePath, entry), { overwrite: false, errorOnExist: true });
       }
     }
-    for (const worktree of worktrees) {
-      const destination = path.join(archivePath, 'worktrees', path.relative(worktreesDir, worktree.from));
+    for (const { worktree, destination } of moves) {
       moved.push({ worktree, destination });
       await moveWorktree(worktree, destination);
       await verifyMovedWorktree(worktree, destination);
@@ -202,7 +214,7 @@ export async function createArchive(cwd, options = {}) {
       await fs.remove(archivePath);
       throw new Error(`Archive stopped; active session files were kept. ${error.message}`);
     }
-    throw new Error(`Archive stopped; active session records were kept and the partial archive remains at ${archivePath}. Inspect and repair these worktree locations: ${failures.join('; ')}. Original error: ${error.message}`);
+    throw new Error(`Archive stopped; the APM session documents were kept and the partial archive remains at ${archivePath}. Inspect and repair these worktree locations: ${failures.join('; ')}. Original error: ${error.message}`);
   }
 
   // Preservation has succeeded. Keep the archive if clearing active files fails.

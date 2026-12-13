@@ -35,7 +35,7 @@ async function registrations(repository) {
 async function state(location) {
   return {
     head: await git(['-C', location, 'rev-parse', 'HEAD']),
-    status: await git(['-C', location, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching']),
+    status: await git(['--no-optional-locks', '-C', location, 'status', '--porcelain=v1', '-z', '--untracked-files=all', '--ignored=matching']),
     staged: await git(['-C', location, 'diff', '--cached', '--binary']),
     unstaged: await git(['-C', location, 'diff', '--binary'])
   };
@@ -84,9 +84,13 @@ export async function inspectWorktrees(root, { allowOtherFiles = false, reposito
   return found;
 }
 
-export async function moveWorktree(worktree, destination) {
+export async function checkWorktreeMove(worktree) {
   const files = await git(['-C', worktree.from, 'ls-files', '--stage']);
   if (/^160000 /m.test(files)) throw new Error(`Worktree contains submodules and cannot be moved by Git: ${worktree.from}`);
+}
+
+export async function moveWorktree(worktree, destination) {
+  await checkWorktreeMove(worktree);
   await fs.ensureDir(path.dirname(destination));
   await git(['--git-dir', worktree.repository, 'worktree', 'move', worktree.from, destination]);
 }

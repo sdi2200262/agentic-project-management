@@ -9,7 +9,7 @@
 import fs from 'fs-extra';
 import path from 'path';
 import { randomBytes } from 'node:crypto';
-import { METADATA_FILE } from './constants.js';
+import { CONFIG_DIR, METADATA_FILE } from './constants.js';
 import { CLIError } from './errors.js';
 
 const SESSION_ID_PATTERN = /^\d{4}-\d{2}-\d{2}-[0-9a-f]{6}$/;
@@ -39,14 +39,40 @@ export function sessionLabel(metadata) {
   return sessionId || sessionName || null;
 }
 
-/** Resolve --session-dir from the invocation directory without following symlinks. */
-export async function sessionPaths({ sessionDir = '.' } = {}) {
+// The home directory or its settings directory may itself be a symlink.
+async function realPathIfPresent(directory) {
+  try {
+    return await fs.realpath(directory);
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    return path.resolve(directory);
+  }
+}
+
+/** Resolve --session-dir from the invocation directory without following symlinks in the selected path. */
+export async function sessionPaths({ dir, sessionDir } = {}) {
   const workspaceRoot = process.cwd();
-  const sessionParent = path.resolve(workspaceRoot, sessionDir);
+  if (workspaceRoot.split(path.sep).some(part => part.toLowerCase() === '.apm')) {
+    throw new Error('Run APM from the workspace, not inside .apm/.');
+  }
+  const sessionParent = path.resolve(workspaceRoot, dir ?? sessionDir ?? '.');
+  if (dir !== undefined && sessionDir !== undefined && sessionParent !== path.resolve(workspaceRoot, sessionDir)) {
+    throw CLIError.invalidUsage('--session-dir and --dir must select the same directory.');
+  }
+  const home = await realPathIfPresent(path.dirname(CONFIG_DIR));
+  const settings = await realPathIfPresent(CONFIG_DIR);
+  const fromSettings = path.relative(settings, workspaceRoot);
+  if (!fromSettings || (!path.isAbsolute(fromSettings) && fromSettings.split(path.sep)[0] !== '..')) {
+    throw new Error('Run APM from a project workspace, not inside ~/.apm/.');
+  }
+  if (!path.relative(home, workspaceRoot) || !path.relative(home, sessionParent)
+    || !path.relative(settings, path.join(sessionParent, '.apm'))) {
+    throw new Error('The global APM directory is reserved for settings. Run APM in a project workspace.');
+  }
   const relative = path.relative(workspaceRoot, sessionParent);
   const parts = relative.split(path.sep);
   if (path.isAbsolute(relative) || parts[0] === '..' || parts.some(part => ['.git', '.apm'].includes(part.toLowerCase()))) {
-    throw new Error('--session-dir must name a directory in the workspace that contains .apm/.');
+    throw new Error('Pass the parent of .apm/ with --session-dir. Use the workspace or a directory inside it, outside .apm/ and .git/.');
   }
   let current = workspaceRoot;
   for (const part of [...parts, '.apm']) {
@@ -99,7 +125,8 @@ export async function readMetadata(cwd = process.cwd()) {
     if (!(await fs.lstat(metadataPath)).isFile()) {
       throw new Error('Expected a regular metadata file');
     }
-    const metadata = await fs.readJson(metadataPath);
+    const contents = await fs.readFile(metadataPath, 'utf8');
+    const metadata = JSON.parse(contents.replace(/^\uFEFF/, ''));
     if (!Array.isArray(metadata?.assistants) || !metadata.assistants.every(id => typeof id === 'string')
       || !['source', 'repository', 'releaseVersion'].every(key => typeof metadata[key] === 'string' && metadata[key])) {
       throw new Error('Missing or invalid installation fields');
@@ -109,6 +136,15 @@ export async function readMetadata(cwd = process.cwd()) {
     if (files !== undefined && (!files || typeof files !== 'object' || Array.isArray(files)
       || !Object.values(files).every(list => Array.isArray(list) && list.every(file => typeof file === 'string')))) {
       throw new Error('Invalid installedFiles list');
+    }
+    const hashes = metadata.instructionHashes;
+    if (hashes !== undefined) {
+      const paths = new Set(metadata.assistants.flatMap(id => files?.[id] || []));
+      if (!hashes || typeof hashes !== 'object' || Array.isArray(hashes)
+        || Object.entries(hashes).some(([file, hash]) => !paths.has(file)
+          || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash))) {
+        throw new Error('Invalid instructionHashes in session metadata');
+      }
     }
     // Sessions created before CLI 1.0.5 have no identity fields.
     if (metadata.sessionId !== undefined && !(typeof metadata.sessionId === 'string' && SESSION_ID_PATTERN.test(metadata.sessionId))) {
@@ -168,11 +204,12 @@ export function getAssistantNames(metadata) {
  * @param {string[]} options.assistants - Array of assistant IDs.
  * @param {string} options.cliVersion - CLI version that performed the installation.
  * @param {Object} [options.installedFiles={}] - Map of assistantId to file paths.
+ * @param {Object} [options.instructionHashes] - SHA-256 by workspace-relative instruction path.
  * @param {Object} [options.assistantNames={}] - Map of assistantId to display name.
  * @param {string} [options.sessionName] - Optional session name, written only when set.
  * @returns {Object} Metadata object with a fresh sessionId.
  */
-export function createMetadata({ source, repository, releaseVersion, assistants, cliVersion, installedFiles = {}, assistantNames = {}, sessionName }) {
+export function createMetadata({ source, repository, releaseVersion, assistants, cliVersion, installedFiles = {}, instructionHashes, assistantNames = {}, sessionName }) {
   return {
     sessionId: generateSessionId(),
     ...(sessionName ? { sessionName: assertSessionName(sessionName) } : {}),
@@ -183,6 +220,7 @@ export function createMetadata({ source, repository, releaseVersion, assistants,
     assistants,
     assistantNames,
     installedFiles,
+    instructionHashes,
     installedAt: new Date().toISOString()
   };
 }

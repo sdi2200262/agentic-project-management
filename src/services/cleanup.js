@@ -50,14 +50,14 @@ function foldedPath(file) {
   return file.normalize('NFD').toUpperCase();
 }
 
-/** Keep workspace instruction paths out of Git internals and nested session directories. */
+/** Keep workspace instruction paths out of Git internals and nested APM directories. */
 export function checkAssistantPath(relativePath) {
   const segments = relativePath.split(path.sep).map(foldedPath);
   if (segments.includes('.GIT')) {
     throw new Error(`Reserved installation path: ${relativePath}`);
   }
   if (segments.slice(1).includes('.APM')) {
-    throw new Error(`Assistant file overlaps a nested APM session directory: ${relativePath}`);
+    throw new Error(`Assistant file overlaps a nested APM directory: ${relativePath}`);
   }
 }
 
@@ -74,7 +74,7 @@ export async function validateInstalledFileRemoval(cwd, installedFiles, assistan
         throw new Error(`Invalid installed file path: ${file}`);
       }
       checkAssistantPath(relative);
-      // Older metadata could record a case alias of the session directory under a target.
+      // Older metadata could record a case alias of the APM directory under a target.
       if (await isSessionPath(cwd, relative.split(path.sep).join('/'))) continue;
       if (!assistantIds || assistantIds.includes(id)) {
         selected.add(relative);
@@ -153,9 +153,9 @@ export function sessionDetails(metadata) {
 export function workspaceChangeDetails(workspaceRoot, sessionDir, metadata) {
   return [
     `Workspace: ${workspaceRoot}`,
-    `APM session directory: ${sessionDir}`,
+    `APM directory: ${sessionDir}`,
     ...sessionDetails(metadata),
-    'Other sessions started in this workspace may use these files.'
+    'Other sessions in this workspace may use these files.'
   ];
 }
 
