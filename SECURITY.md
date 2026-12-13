@@ -4,7 +4,7 @@
 
 The CLI extracts release ZIPs into your project. Bundles can overwrite any project file at a path they contain, including source code and configuration. Installed instructions can direct an AI assistant to run commands, access data or change files when used.
 
-Installation extracts files without running bundle scripts. The CLI checks archive-entry paths against the project root, skips entries under `.apm/archives/` and refuses extraction through existing symbolic links within the project. It does not scan file contents or verify release signatures.
+Installation extracts files without running bundle scripts. The CLI checks archive paths against the workspace, skips `.apm/archives/`, and refuses to extract through symbolic links, run inside `.apm/`, or write to `~/.apm/`. It does not scan file contents or verify publisher signatures. Session metadata records SHA-256 hashes of installed instruction files so `apm status` and `apm restore` can detect changes.
 
 ## Custom repositories
 

@@ -1,6 +1,6 @@
 # Contributing to APM
 
-Contributions can improve the workflow, templates, CLI, build system, documentation or standalone skills.
+Contributions can improve the workflow, templates, CLI, build system or documentation.
 
 ## Report an issue
 
@@ -30,10 +30,9 @@ git checkout -b feature/description
 | Template authoring standards | `templates/_standards/` |
 | Build system and target layouts | `build/` |
 | CLI | `src/` |
-| Standalone skills | `skills/` |
 | Website documentation | [apm-website](https://github.com/sdi2200262/apm-website), under `docs/` |
 
-For workflow changes, update `WORKFLOW.md` first, then the affected runtime files. Follow `TERMINOLOGY.md`, `STRUCTURE.md` and `WRITING.md`. The [customisation skill](skills/apm-customization/SKILL.md) explains the source layout and build placeholders.
+For workflow changes, update `WORKFLOW.md` first, then the affected runtime files. Follow `TERMINOLOGY.md`, `STRUCTURE.md` and `WRITING.md`. [CUSTOMISATION.md](CUSTOMISATION.md) explains the source layout and build placeholders.
 
 Use plain-English assistant actions in templates. The same sources build every target.
 
@@ -45,7 +44,7 @@ For template or build changes, replace `<version>` with the template version you
 VERSION='<version>' npm run build:release
 ```
 
-Inspect all four ZIPs and the manifest in `dist/` using the [build checks](skills/apm-customization/SKILL.md#3-build-and-check). Exercise changed workflows with an assistant. For CLI changes, run the affected commands and check their files and output; use `npm pack` to check the package.
+Inspect all four ZIPs and the manifest in `dist/` using the [build checks](CUSTOMISATION.md#3-build-and-check). Exercise changed workflows with an assistant. For CLI changes, run the affected commands and check their files and output; use `npm pack` to check the package.
 
 Submit a pull request describing the change, related issues and validation performed. Use concise `type: description` commit titles, with an optional scope. Record changes in [CHANGELOG.md](CHANGELOG.md) under `Unreleased`, naming the CLI version, template version or both.
 
