@@ -21,14 +21,18 @@ Apply the session selection and metadata checks in `{SKILL_PATH:apm-communicatio
 3. Check the planning documents, Tracker and Stage Summaries against the latest relevant Task Logs, Handoff Logs, deliverables and any version control state. Include unfinished worktrees where present. Follow earlier-attempt links as needed. Record material differences, validation gaps and any uncertainty from reconstructed context, with sources.
 4. Write `.apm/session.summary.md` per §2.1. Count unique Task IDs from the session records and ignore copies in worktrees. Summarize conclusions where they belong and link the evidence. Say which work you remember and which you reconstructed from files or a compaction summary. In a new chat, all of it comes from the files.
 5. Link the saved summary, briefly state its conclusions and invite corrections. Apply any corrections the User gives.
-6. If the User chose a summary only, stop after reporting it. CLI archival requires `.apm/metadata.json`. If it is missing, tell the User and stop. If they have not agreed to archival with its effects explained, explain what it would do in this session and ask whether to proceed:
+6. If the User chose a summary only, stop after reporting it. If `.apm/metadata.json` is missing, tell the User that CLI archival requires it and stop.
+
+   Run `apm archive --dry-run` from the workspace for the selected APM directory. Add `--name <name>` if the User chose an archive name. Use the name shown in the archive path for the final command.
+
+   Check the archive path, contents and worktree moves. Unless the User already approved these effects, explain them and ask whether to proceed.
+
    - The CLI copies active session records from `.apm/` to the same relative paths under `.apm/archives/<name>/`.
    - Any linked Git worktrees under `.apm/worktrees/` move to the archive’s `worktrees/` directory at the same relative paths. They keep their uncommitted changes and links to their source repositories.
    - The CLI verifies the moves before clearing the active session material. Installed workspace instructions remain available.
    - Other working copies outside `.apm/` and ordinary project-directory changes stay in place. Task and branch states remain unchanged.
 
-   Proceed only with the User's explicit agreement.
-7. Ask for an archive name, or use the default: the session name, then the session ID, then a dated name. From the workspace, run `apm archive --force` for the selected session, with the optional `--name <name>`. If the CLI reports that the archive name exists, ask the User for another and rerun with `--name`. Continue only after the CLI confirms preservation and archival succeeded. If it reports a failure, show the obstacle and current paths, and follow its recovery guidance.
+7. With the User's approval, run `apm archive --force --name <name>` using the previewed folder name and APM directory. If either command reports that the name is taken, ask for another name and repeat the preview. For any other failure, stop, report the obstacle and current paths, and follow the CLI's recovery guidance. Continue only after the CLI confirms success.
 8. Read `.apm/archives/index.md` and add the new archive at the top of the table that matches §2.2. If the index is missing, create it. If it exists without a matching table, leave its contents intact and append a table in the current format.
 9. If the APM session documents are version controlled, commit the archive records and the removal of the active files per the Spec's arrangement for the APM session documents. Keep linked worktrees out of that repository’s index. Tell the User the archive's path and any relocated worktrees the CLI reported. To start a new session, the User runs `apm init` (or `apm custom`) and opens a new Planner conversation. Reuse the same `--session-dir` if continuing in that location.
 

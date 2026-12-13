@@ -1,6 +1,6 @@
 ---
 name: apm
-description: Plan and coordinate work through an Agentic Project Management (APM) session. Use when the User explicitly requests APM or wants to perform an action within an existing APM session. For substantial work that may benefit from structured planning and coordination, read this skill to assess whether to suggest APM.
+description: Plan and coordinate work through an Agentic Project Management (APM) session. Use when the User asks about APM, explicitly requests APM or wants to perform an action within an existing APM session. For substantial work that may benefit from structured planning and coordination, read this skill to assess whether to suggest APM.
 ---
 
 # APM {VERSION} - Entry
@@ -21,6 +21,7 @@ Resolve installed instruction paths from the workspace where this conversation s
 
 | Requested action | Instructions |
 |---|---|
+| Ask about APM, setup, troubleshooting or migration | `{SKILL_PATH:apm-help}`. Answer without starting a session or changing roles. |
 | Start planning | `{SKILL_PATH:apm-1-initiate-planner}` |
 | Start or continue as Manager in a new conversation | `{SKILL_PATH:apm-2-initiate-manager}` |
 | Start or continue as a Worker in a new conversation | `{SKILL_PATH:apm-3-initiate-worker}`; use the User's agent ID |

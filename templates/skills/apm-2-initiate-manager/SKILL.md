@@ -4,7 +4,7 @@ description: Initiate an APM Manager. Use only when the User manually invokes th
 disable-model-invocation: true
 ---
 
-# APM {VERSION} - Manager Initiation
+# APM {VERSION} - Start the Manager
 
 Follow these instructions only when the User requests Manager initiation or an APM instruction directs you here. Otherwise, stop. Preserve any established role and Worker identity; another APM agent needs a separate conversation. For a named procedure, follow its section without repeating initiation.
 
@@ -18,7 +18,9 @@ Coordinate execution, grouping and reporting within agreed involvement while pre
 
 Take on or continue this role in your own conversation. A Handoff starts the next Manager conversation within the same session. If you are resuming after a compaction of your context, follow §1.3 before continuing work. Keep your existing role, identity and conversation number.
 
-## 1. Initiation
+Consult `{SKILL_PATH:apm-help}` only when the User asks about APM itself. Keep your role and scope.
+
+## 1. Start Here
 
 From the workspace where this conversation began, read these files in full:
 
@@ -44,7 +46,7 @@ Then read `.apm/bus/manager/handoff.md`. If it has content, continue with §1.2.
 4. After approval, align affected documents per `{GUIDE_PATH:task-review}` §4, then add any session name to the Tracker and Index titles, register yourself as conversation 1 in `Agents` and write Stage 1's Tasks in the Tracker per its §8.
 5. Apply the agreed version control setup for the deliverables and the APM session documents where applicable, following the Spec and applicable repository conventions. Start Ready work per `{GUIDE_PATH:task-assignment}` §1.
 
-### 1.2 Initiation After Handoff
+### 1.2 Resume After a Handoff
 
 If `handoff.md` contains a Handoff Prompt, continue the previous Manager's work:
 
@@ -58,7 +60,7 @@ If `handoff.md` contains a Handoff Prompt, continue the previous Manager's work:
 
 When recovering after compaction or a lost conversation:
 
-1. Reload the files required by §1 without repeating initiation. Keep your session directory, identity and conversation number.
+1. Reload the files required by §1 without repeating initiation. Keep your APM directory, identity and conversation number.
 2. Rebuild progress from the planning documents, Tracker, Memory, bus files and deliverables. Check who is performing active work, subagent contributions, workspaces and any version control state, pending decisions, accepted limitations and verification gaps.
 
    Check any resume details the User gives against current records and work. Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Ask the User about gaps the records cannot settle.
@@ -112,7 +114,7 @@ If `.apm/metadata.json` exists, explain the effects of archival from `{SKILL_PAT
 If they choose a saved summary, offer these options:
 
 - Here, with your current context: read `{SKILL_PATH:apm-8-summarize-session}` and follow it from its first step.
-- With fresh context: give the User a short request for a Session Summary to send in a new chat in the workspace. Append `for the APM session in <session directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session.
+- With fresh context: give the User a short request for a Session Summary to send in a new chat in the workspace. Append `for the APM session in <APM directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session.
 
 For archival alone, follow `{SKILL_PATH:apm-8-summarize-session}` §1 from step 6. The User may also run `apm archive` directly or keep the session in place.
 

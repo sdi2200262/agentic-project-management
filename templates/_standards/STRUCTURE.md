@@ -12,7 +12,7 @@ Open each file with its purpose, intended reader and result. Distinguish role in
 | Utility or recovery skill | Purpose, applicability, arguments, procedure or route to the owning role procedure, and completion. |
 | Handoff skill | Role, transfer procedure, Handoff Log and Prompt formats. |
 | Guide | Procedure context, ordered steps and branches, then Formats for any file artifacts it owns. End where the next guide begins and point to it. |
-| Shared skill or guide | Named readers, purpose and genuinely shared instructions. Communication serves all roles; execution and logging serve Manager and Workers. |
+| Shared skill or guide | Named readers, purpose and genuinely shared instructions. Communication and APM help serve all roles; execution and logging serve Manager and Workers. |
 | Single-skill entry | Briefly explains APM so an agent can assess its suitability, then directs requested actions to the owning role or procedure. Keep workflow procedures in the shared sources. |
 
 Keep artifact contracts in a final Formats section of their owning file, one subsection per artifact.
@@ -40,9 +40,9 @@ Use kebab-case names; each skill's `name` matches its directory. Descriptions id
 Build targets select an assistant (`agents` or `claude`) and format (`multi-skill` or `single-skill`). The assistant determines assistant-specific text; configured directories determine installation paths.
 
 - Multi-skill targets install numbered and shared skills under `skills/`, with guides under `apm-guides/`, rooted at `.claude/` or `.agents/`.
-- Single-skill targets are a research preview. They install one `skills/apm/SKILL.md` entry. Initiation sources become `roles/{planner,manager,worker}.md`. The six guides and Handoff, recovery and summary instructions go under `guides/`; communication and bus support go under `communication/`. Reference documents have no skill frontmatter. Check Tasks/Reports wrappers are omitted; the entry routes to the owning receipt procedure.
+- Single-skill targets are a research preview. They install one `skills/apm/SKILL.md` entry. Initiation sources become `roles/{planner,manager,worker}.md`. The six guides and Handoff, recovery and summary instructions go under `guides/`; communication and bus support go under `communication/`. The entry routes APM questions to `help.md` at the root of the skill. Reference documents have no skill frontmatter. Check Tasks/Reports wrappers are omitted; the entry routes to the owning receipt procedure.
 
-All targets use the same workflow sources, workspace-root `AGENTS.md` and initial APM session documents. The build maps instruction paths relative to the workspace and strips reference frontmatter without rewriting workflow prose. In runtime paths to session files, `.apm/` stands for the selected APM session directory. Markdown links between documents resolve from the document containing the link.
+All targets use the same workflow sources, workspace-root `AGENTS.md` and initial APM session documents. The build maps instruction paths relative to the workspace and strips reference frontmatter without rewriting workflow prose. In runtime paths to session files, `.apm/` stands for the selected APM directory. Markdown links between documents resolve from the document containing the link.
 
 ## 3. Navigation
 
@@ -59,7 +59,7 @@ Define each artifact's location, naming, schema, allowed values, required and co
 - Task IDs use `N.M` in prose, integers in YAML (`stage: 2`, `task: 3`) and zero padding in paths (`stage-02/task-02-03.log.md`).
 - APM session document names use kebab-case; logs end in `.log.md` and summaries in `.summary.md`, including `session.summary.md`.
 
-Root APM session document paths at `.apm/`. When a Task Prompt or Handoff Prompt names the session directory itself, give its path relative to the workspace. Preserve field names, values, separators and identity rules used by the CLI and other roles. YAML frontmatter records `metadata.json`'s `sessionId` and `sessionName` as `session_id` and `session_name`; formats omit a missing ID or name. Distinguish literal content from fill-in values in format examples.
+Root APM session document paths at `.apm/`. When a Task Prompt or Handoff Prompt names the APM directory itself, give its path relative to the workspace. Preserve field names, values, separators and identity rules used by the CLI and other roles. YAML frontmatter records `metadata.json`'s `sessionId` and `sessionName` as `session_id` and `session_name`; formats omit a missing ID or name. Distinguish literal content from fill-in values in format examples.
 
 Optional supporting documents use the session-specific paths and structures agreed in the Spec. Plan Tasks carry their implementation instructions. Their use follows `WORKFLOW.md` §3.6.
 

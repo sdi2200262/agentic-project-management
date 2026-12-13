@@ -19,7 +19,7 @@ For a Worker, the Task Prompt has these sections:
    Check that the prompt belongs to your session per `{SKILL_PATH:apm-communication}` §3.
 2. If the frontmatter lists `tasks`, the prompt is a batch: execute its Tasks per §3.2.
 3. If the title starts with `APM Follow-Up Task`, this is another attempt at the same Task. The revised prompt says what remains and supplies a new `log_path` and links to earlier logs. Keep the Task ID and use that path.
-4. Work in the directory and on any branch specified in `Workspace`. Keep your APM session directory for every `.apm/` path.
+4. Work in the directory and on any branch specified in `Workspace`. Keep your APM directory for every `.apm/` path.
 5. If the prompt has a `Context from Dependencies` section, integrate it per §2. Otherwise start the work per §3.
 
 For corrected instructions, keep Task identity, branch, workspace and valid progress, including batch progress. Leave already logged Tasks as they are. Check what changed and what comes next. Ask the User to resolve conflicts with your checked workspace before affected work proceeds.

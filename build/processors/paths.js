@@ -10,6 +10,7 @@ const singleSkillFiles = {
   'apm-7-handoff-worker': 'guides/handoff-worker.md',
   'apm-8-summarize-session': 'guides/summarize-session.md',
   'apm-9-recover': 'guides/recover.md',
+  'apm-help': 'help.md',
   'apm-communication': 'communication/communication.md'
 };
 

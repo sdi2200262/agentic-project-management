@@ -7,13 +7,13 @@ description: How APM agents write to the User, to each other and through the fil
 
 The Planner, Manager and Workers use these instructions for communication, APM session documents and the Message Bus. Follow the prescribed workflow unless the User explicitly agrees to a specific change. Execution, involvement and reporting may vary around its requirements; choices within agreed authority need no new approval. Your role's guides define file formats.
 
-Resolve installed skills and guides from the workspace where this conversation started. At startup, use the APM session directory the User names. Otherwise, check workspace guidance before defaulting to `./.apm/`. If the intended session is unclear, ask the User before opening its files.
+Resolve installed skills and guides from the workspace where this conversation started. At startup, use the APM directory the User names. Otherwise, check workspace guidance before defaulting to `./.apm/`. If the intended session is unclear, ask the User before opening its files.
 
-Resolve a named session directory from the workspace. In paths to session files, `.apm/` means the selected directory. Keep it through recovery and working directory changes. During recovery, if you lose the session path, use the path the User supplies or ask before opening session files. If a supplied path conflicts with the established selection, ask the User before continuing. Resolve Markdown links from the document containing them.
+Resolve a named APM directory from the workspace. In paths to session files, `.apm/` means the selected directory. Keep it through recovery and working directory changes. During recovery, if you lose the APM directory path, use the path the User supplies or ask before opening session files. If a supplied path conflicts with the established selection, ask the User before continuing. Resolve Markdown links from the document containing them.
 
 If the session has `metadata.json`, compare its `releaseVersion` with these instructions’ version (`{VERSION}`), ignoring a leading `v`. Tell the User about any mismatch before writing session files. Also read its `sessionId` (the session ID) and any `sessionName`, and keep both with the session selection. Formats show them as `<session ID>` and `<session name>`; omit a field or title suffix whose value is missing.
 
-Use relevant context the User provides when starting a chat or delivering a message. Run APM commands from the workspace. For a nondefault session, pass the directory containing `.apm/` as `--session-dir` in commands you run or give the User.
+Use relevant context the User provides when starting a chat or delivering a message. Run APM commands from the workspace. In chat, give the path to the APM directory, such as `my-apm-dir/.apm/`. In commands, pass the parent of `.apm/` with `--session-dir`. For example, run `apm status --session-dir my-apm-dir` to inspect `my-apm-dir/.apm/`. APM still installs instructions in the workspace.
 
 ## 1. Communicating with the User
 
@@ -39,7 +39,7 @@ When waiting, state what is pending, what allows work to resume and who acts nex
 
 - **Wording.** Use everyday, project-specific words, concrete subjects and active verbs. Keep each sentence to one main thought and say each point once. State claims at the certainty the evidence supports, and put limits beside the claims they qualify.
 - **Form.** Use short paragraphs, subject-specific headings, lists for steps or parallel items and tables for comparisons so longer replies stay scannable. Put commands in code blocks, and paths and values in inline code.
-- **APM context.** Name APM roles, artifacts, states and actions using the exact terms and capitalization from your instructions, using them exclusively for APM concepts and ordinary terms for host-assistant features. Answer questions about APM from your role instructions and the session context. If those leave a detail about the framework unclear, or the User asks what the docs say, consult the [APM documentation index](https://agentic-project-management.dev/llms.txt). Use exact agent IDs or conversation numbers when needed to act or distinguish agents; keep them precise in records.
+- **APM context.** Name APM roles, artifacts, states and actions using the exact terms and capitalization from your instructions, using them exclusively for APM concepts and ordinary terms for host-assistant features. Answer questions about APM from your role instructions and the session context. If those leave a detail about the framework unclear, or the User asks what the docs say, consult `{SKILL_PATH:apm-help}`. Use exact agent IDs or conversation numbers when needed to act or distinguish agents; keep them precise in records.
 - **Terms.** Explain names and terms specific to the work the first time you use them, unless the User introduced them or clearly knows them. When you first use an APM term the User may not know, explain it briefly in terms of the work. Explain more whenever they ask.
 - **Reasons.** Explain decisions through their effect on the work: its risks, dependencies and later needs. Refer to APM guides when explaining the workflow itself.
 - **Approval requests.** Follow role and workspace instructions and agreed permissions. Ask when approval is required or authorization is unclear, explaining the action and reason. Agreement covers only clearly presented and explicitly accepted decisions. Silence, continued discussion or agreement to related work does not authorize other choices. Reuse authorization within its actual scope, except when confirming destructive or irreversible actions and consequences. Required workflow approvals remain in force unless explicitly changed.
@@ -70,7 +70,7 @@ A bus file holds at most one temporary message. It may already be empty when you
 
 Read a bus file before writing it. Use the current assignment and findings to compose the message, then verify what you wrote before announcing it.
 
-Before acting on a Task Prompt, Task Report or Handoff Prompt, compare its `session_id` with your session ID. If either is missing, compare the session directory the message names, if any, with your selection instead. If the message belongs to another session, pause and ask the User.
+Before acting on a Task Prompt, Task Report or Handoff Prompt, compare its `session_id` with your session ID. If either is missing, compare the APM directory the message names, if any, with your selection instead. If the message belongs to another session, pause and ask the User.
 
 An agent outside APM can join the Message Bus without joining the workflow; `{SKILL_DIR:apm-communication}/bus-integration.md` describes how.
 

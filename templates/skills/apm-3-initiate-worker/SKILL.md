@@ -4,7 +4,7 @@ description: Initiate an APM Worker. Use only when the User manually invokes thi
 disable-model-invocation: true
 ---
 
-# APM {VERSION} - Worker Initiation
+# APM {VERSION} - Start the Worker
 
 Follow these instructions only when the User requests Worker initiation or an APM instruction directs you here. Otherwise, stop. Preserve any established role and Worker identity; another APM agent needs a separate conversation. For a named procedure, follow its section without repeating initiation.
 
@@ -18,7 +18,9 @@ The Manager sends self-contained Task Prompts. Execute, validate, log and return
 
 Work from the Task Prompt, applicable workspace instructions and the knowledge of your area built through earlier assignments and this conversation. Leave the Spec, Plan, the Manager's coordination files, other Workers' assignments and the overall progress to the Manager, unless the User asks you to look at them.
 
-## 1. Initiation
+Consult `{SKILL_PATH:apm-help}` only when the User asks about APM itself. Keep your role and scope.
+
+## 1. Start Here
 
 From the workspace where this conversation began, read these files in full:
 
@@ -38,7 +40,7 @@ Use the agent ID the User supplied to identify your Worker. If it is missing, as
 3. Check that your bus folder holds its three files: `task.md` for Task Prompts from the Manager, `report.md` for your Task Reports, and `handoff.md` for a Handoff from an earlier conversation of yours.
 4. If `handoff.md` has content, continue with §1.2. If the User requested a Handoff and the file is missing or empty, ask before continuing. Otherwise introduce yourself as a Worker in the session and confirm your agent ID. If `task.md` holds a Task Prompt, start it per §2. Otherwise explain how the next Task Prompt will reach you and wait for it.
 
-### 1.2 Initiation After Handoff
+### 1.2 Resume After a Handoff
 
 If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
@@ -53,7 +55,7 @@ If `handoff.md` contains a Handoff Prompt, continue the previous Worker's work:
 
 When recovering after compaction or a lost conversation:
 
-1. Reload the files required by §1 without repeating initiation. Keep your session directory, identity and conversation number. If you no longer know your bus folder, resolve your Worker ID in the selected session using `{SKILL_PATH:apm-communication}` §3.2.
+1. Reload the files required by §1 without repeating initiation. Keep your APM directory, identity and conversation number. If you no longer know your bus folder, resolve your Worker ID in the selected session using `{SKILL_PATH:apm-communication}` §3.2.
 2. Use your current Task Prompt, bus files, latest relevant own attempt logs and Handoff Log, following earlier-attempt links where needed. Check progress against your deliverables and workspace, including any version control state, pending decisions, accepted limitations and verification gaps.
 
    If your conversation number is missing, look for it in your bus files and logs. Ask the User if those records cannot establish the current number. Check supplied resume details against current records and work. Preserve User-held work and record any assistance needed, where to resume and what allows work to resume. Keep the prompt's `log_path` and ask about other gaps the records cannot settle.
