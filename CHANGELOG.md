@@ -2,6 +2,30 @@
 
 APM versions its CLI (npm) and templates (GitHub Releases) separately using [Semantic Versioning](https://semver.org/). Entries follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for release rules.
 
+## CLI v1.1.0 + Templates v1.4.0 - 2026-12-13
+
+### Breaking Changes
+
+* **CLI v1.1.0 required.** Run `npm install -g agentic-pm@latest`, then `apm update`. Older CLIs cannot install Templates v1.4.0.
+
+### Added
+
+* **Built-in help.** Every target includes help (`apm-help`, or `apm` in single-skill targets) so you can ask your agent about APM, setup, troubleshooting or migration before or during a session. Replaces the standalone `apm-assist` skill.
+* **Instruction verification.** Session metadata records SHA-256 hashes of expected instruction files. `apm status` checks workspace instructions offline against those hashes, and `apm restore` verifies downloaded release files against recorded hashes before writing when hashes are present.
+* `apm status --verbose` lists missing, differing and unverified instruction paths alongside session metadata, and `apm status --json` outputs structured status.
+* `apm archive --dry-run` previews the archive destination, session files and linked worktree moves without changing files. The Session Summary workflow previews archival before moving session files.
+
+### Changed
+
+* Redesigned CLI terminal layout with quieter colours, reversible prompts, command-specific help screens and clearer error messages.
+* `apm status` inspects the selected APM directory, showing the workspace, archive count and immediate contents even without an active session.
+* `--dir` aliases `--session-dir` to pass the parent of `.apm/`. Templates and CLI output call `.apm/` the **APM directory**.
+* Maintainer customisation guidance moves from the standalone `apm-customization` skill to `CUSTOMISATION.md`. If you installed the retired standalone skills manually, you can remove their copies from your assistant's skills directory.
+
+### Fixed
+
+* The CLI rejects workspaces inside `.apm/` or `~/.apm/` (including through symlinks), rejects conflicting file contents across targets at the same path before writing, and lists archive folders whose metadata is missing or unreadable.
+
 ## Templates v1.3.1 - 2026-12-07
 
 Requires CLI v1.0.5 or later.
