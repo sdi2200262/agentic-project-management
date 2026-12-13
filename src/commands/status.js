@@ -1,109 +1,97 @@
-/**
- * Status Command Module
- *
- * Handles 'apm status' command for displaying installation state.
- *
- * @module src/commands/status
- */
-
+/** Inspect one APM directory and verify its instructions without a network request. */
 import fs from 'fs-extra';
-import path from 'path';
-import { readMetadata, getInstalledFiles, getAssistantNames, sessionPaths, sessionCommand, hasActiveDocuments } from '../core/metadata.js';
-import { formatAssistant } from '../core/assistants.js';
+import path from 'node:path';
+import { readMetadata, sessionPaths, sessionCommand } from '../core/metadata.js';
 import { countArchives } from '../services/archive.js';
-import logger from '../ui/logger.js';
+import { verifyInstructions } from '../services/extractor.js';
+import { row, section, info, hint, list, plural } from '../ui/logger.js';
 
-/**
- * Most missing files listed per assistant before the rest are summarized.
- */
-const MAX_MISSING_SHOWN = 10;
-
-/**
- * Executes the status command.
- *
- * @returns {Promise<void>}
- */
-export async function statusCommand(options = {}) {
-  logger.clearAndBanner();
-
-  const roots = await sessionPaths(options);
-  const { workspaceRoot, sessionParent, sessionDir } = roots;
-  const command = action => sessionCommand(action, roots);
-  logger.info(`APM session directory: ${sessionDir}`);
-  logger.info(`Workspace: ${workspaceRoot}`);
+async function inspectDirectory(roots) {
+  const { workspaceRoot, sessionDir, sessionParent } = roots;
   const metadata = await readMetadata(sessionParent);
+  const entries = await fs.readdir(sessionDir, { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  const contents = entries.map(entry => entry.name + (entry.isDirectory() ? '/' : '')).sort();
+  const archives = await countArchives(sessionParent);
+  const status = { workspace: workspaceRoot, directory: sessionDir, contents, archives };
+  if (!metadata) return { ...status, session: null, instructions: null };
 
-  if (!metadata) {
-    logger.info('No CLI metadata for this session.');
-    const archiveCount = await countArchives(sessionParent);
-    if (archiveCount > 0) {
-      logger.info(`${logger.plural(archiveCount, 'archived session')} found. Run ${command('archive -l')} to list them.`);
-    }
-    if (await hasActiveDocuments(sessionDir)) {
-      logger.info('Session documents are present. Manual ZIP sessions can use them directly. For an existing CLI session, recover metadata.json before running restore.');
-    } else {
-      logger.info(`Run ${command('init')} to start a new session.`);
-    }
-    return;
-  }
-
-  const chalk = logger.chalk;
-
-  console.log(chalk.cyan.bold('Session metadata'));
-  if (metadata.sessionId) console.log(`  Session ID: ${metadata.sessionId}`);
-  if (metadata.sessionName) console.log(`  Session name: ${metadata.sessionName}`);
-  console.log(`  Source: ${metadata.source}`);
-  console.log(`  Template repository: ${metadata.repository}`);
-  console.log(`  Expected release: ${metadata.releaseVersion}`);
-  if (metadata.cliVersion) console.log(`  Recorded CLI version: ${metadata.cliVersion}`);
-  if (metadata.installedAt) console.log(`  Session initialized: ${metadata.installedAt}`);
-  console.log('');
-
-  console.log(chalk.cyan.bold('Recorded installation targets'));
-  const installedFiles = getInstalledFiles(metadata);
-  if (!metadata.assistants.length) {
-    console.log(`  none (run ${command('add')} to add one)`);
-  }
-  const names = getAssistantNames(metadata);
-  let missingFiles = false;
-  for (const id of metadata.assistants) {
-    const label = formatAssistant(id, names[id]);
-    const files = installedFiles[id];
-    if (!Array.isArray(files)) {
-      console.log(`  ${label}: no file list recorded`);
-      continue;
-    }
-    const missing = [];
-    for (const file of files) {
-      if (!(await fs.pathExists(path.join(workspaceRoot, file)))) missing.push(file);
-    }
-    if (missing.length) {
-      missingFiles = true;
-      console.log(`  ${label}: ${logger.plural(files.length, 'recorded path')}, ${chalk.yellow(`${missing.length} missing`)}`);
-      for (const file of missing.slice(0, MAX_MISSING_SHOWN)) {
-        console.log(chalk.yellow(`    - ${file}`));
-      }
-      if (missing.length > MAX_MISSING_SHOWN) {
-        console.log(chalk.yellow(`    ... and ${missing.length - MAX_MISSING_SHOWN} more`));
-      }
-    } else {
-      console.log(`  ${label}: ${logger.plural(files.length, 'recorded path')} present`);
-    }
-  }
-  if (metadata.assistants.length) console.log('  Contents haven’t been verified.');
-  console.log('');
-
-  if (missingFiles) {
-    logger.warn(`Run ${command('restore')} to repair the missing workspace instructions.`);
-    console.log('');
-  }
-
-  const archiveCount = await countArchives(sessionParent);
-  if (archiveCount > 0) {
-    console.log(chalk.cyan.bold('Archives'));
-    console.log(`  ${logger.plural(archiveCount, 'archived session')}. Run ${command('archive -l')} to list them.`);
-    console.log('');
-  }
+  const { sessionName, sessionId, source, repository, releaseVersion, assistants, cliVersion, installedAt } = metadata;
+  const session = { sessionName, sessionId, source, repository, releaseVersion, assistants, cliVersion, installedAt };
+  return { ...status, session, instructions: await verifyInstructions(workspaceRoot, metadata) };
 }
 
-export default statusCommand;
+function describeInstructions({ matching, different, missing, unverified, unknownTargets }) {
+  const counts = [];
+  function count(files, singular, multiple) {
+    if (!files.length) return;
+    const subject = counts.length ? files.length : plural(files.length, 'instruction file');
+    counts.push(`${subject} ${files.length === 1 ? singular : multiple}`);
+  }
+  count(matching, 'matches', 'match');
+  count(different, 'differs', 'differ');
+  count(missing, 'is missing', 'are missing');
+  if (counts.length) info(list(counts) + '.');
+  else if (!unknownTargets.length && !unverified.length) info('The session has no recorded instruction files.');
+  if (unverified.length) {
+    info(`Cannot verify ${plural(unverified.length, 'instruction file')} without recorded hashes.`);
+  }
+  if (unknownTargets.length) info(`No file list was recorded for ${list(unknownTargets)}.`);
+}
+
+export async function statusCommand(options = {}) {
+  const roots = await sessionPaths(options);
+  const status = await inspectDirectory(roots);
+  if (options.json) return console.log(JSON.stringify(status, null, 2));
+
+  const { session, workspace, directory, archives, contents, instructions } = status;
+  const command = action => sessionCommand(action, roots);
+  section('APM directory status', { leadingBlank: false });
+  row('Workspace', workspace);
+  row('APM directory', path.relative(workspace, directory) + path.sep);
+  row('Archives', String(archives));
+  if (session?.sessionName) row('Session name', session.sessionName);
+  if (session?.sessionId) row('Session ID', session.sessionId);
+  if (session) {
+    if (options.verbose) {
+      row('Repository', session.repository);
+      if (session.installedAt) row('Started', session.installedAt);
+      if (session.cliVersion) row('Recorded CLI', session.cliVersion);
+    }
+  }
+  if (contents.length) {
+    section('Contents');
+    info(contents.join('   '));
+  }
+  if (!session) {
+    console.log();
+    if (contents.some(name => name !== 'archives/')) {
+      info('APM found session files but no metadata.json. If you installed from a ZIP, you can use the files directly.');
+      hint('If you started this session with the CLI, recover metadata.json before running apm restore.');
+    } else {
+      info(`No active session. Run ${command('init')} to start one.`);
+    }
+    if (archives) hint(`Run ${command('archive --list')} to list archived sessions.`);
+    return;
+  }
+  section('Workspace instructions');
+  const source = session.source === 'official' ? 'Official templates' : session.repository;
+  row('Template release', session.releaseVersion, 18);
+  row('Source', source, 18);
+  if (session.assistants.length) row('Targets', session.assistants.join(', '), 18);
+  console.log();
+  if (!session.assistants.length) return info(`This session has no recorded targets. Run ${command('add')} to add one.`);
+  describeInstructions(instructions);
+  if (options.verbose) {
+    for (const [label, files] of [['Differs', instructions.different], ['Missing', instructions.missing], ['Unverified', instructions.unverified]]) {
+      for (const file of files) row(label, file);
+    }
+  }
+  if (instructions.missing.length || instructions.different.length) {
+    console.log();
+    if (options.verbose) hint(`Run ${command('restore')} to restore the expected instructions.`);
+    else hint(`Run ${command('status --verbose')} to see the affected files.`);
+  }
+}

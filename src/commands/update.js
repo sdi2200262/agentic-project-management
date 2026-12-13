@@ -10,14 +10,15 @@
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
-import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest, resolveUpdateTargets } from '../core/assistants.js';
+import { assertCompatibleTargets, formatAssistantList, assistantNamesFromManifest, resolveUpdateTargets } from '../core/assistants.js';
 import { fetchOfficialReleases, fetchCustomReleases, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, isStableRelease, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, prepareBundleInstall, inspectBundleInstall, applyBundleInstall, assertInstructionChangesApproved } from '../services/extractor.js';
-import { createArchive, chooseArchiveName } from '../services/archive.js';
+import { assertArchiveName, createArchive, chooseArchiveName } from '../services/archive.js';
 import { removeInstalledFiles, validateInstalledFileRemoval, workspaceChangeDetails, instructionFileChanges } from '../services/cleanup.js';
-import { confirmDestructiveAction, confirmAction, selectRelease, selectPrompt, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
+import { back, confirmDestructiveAction, confirmAction, selectRelease, selectPrompt, confirmSecurityDisclaimer, isInteractive } from '../ui/prompts.js';
 import { getRepoSettings, addCustomRepo, updateRepoSettings } from '../core/config.js';
-import logger from '../ui/logger.js';
+import { installationNotes } from '../ui/installation.js';
+import * as logger from '../ui/logger.js';
 import path from 'path';
 
 /**
@@ -30,8 +31,7 @@ import path from 'path';
  */
 export async function updateCommand(options = {}) {
   const { force = false, name: archiveName } = options;
-
-  logger.clearAndBanner();
+  if (archiveName !== undefined) assertArchiveName(archiveName);
 
   const roots = await sessionPaths(options);
   const { workspaceRoot, sessionParent, sessionDir } = roots;
@@ -41,9 +41,9 @@ export async function updateCommand(options = {}) {
   if (!metadata) {
     throw CLIError.notInitialized(command('init'));
   }
-  // Check an explicit archive name before looking for releases
   if (archiveName !== undefined) await chooseArchiveName(sessionParent, metadata, { name: archiveName });
 
+  logger.row('Current release', metadata.releaseVersion, 17);
   let release;
 
   if (metadata.source === 'official') {
@@ -56,9 +56,7 @@ export async function updateCommand(options = {}) {
   assertSplitSupport(roots, { source: metadata.source, releaseVersion: release.tag_name });
 
   // Fetch manifest early to validate assistants before confirmation
-  let stop = logger.progress('Fetching release manifest');
-  const manifest = await fetchReleaseManifest(release);
-  stop();
+  const manifest = await logger.progress('Fetching release manifest', () => fetchReleaseManifest(release));
 
   // Names from the target release, falling back to those recorded at install
   const names = { ...getAssistantNames(metadata), ...assistantNamesFromManifest(manifest) };
@@ -79,8 +77,10 @@ export async function updateCommand(options = {}) {
   assertCompatibleTargets(manifest, survivingAssistants, { sources, removeCommand: command('remove') });
   const bundles = getRequiredBundles(release, manifest, survivingAssistants);
 
-  // Choose and check the archive name before confirmation
-  const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
+  logger.row('New release', release.tag_name, 17);
+  console.log();
+  logger.info('APM will archive this session and start a new one with the updated templates.');
+  let archive = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
   const session = sessionLabel(metadata);
 
   const readyBundles = await downloadBundles(bundles);
@@ -103,27 +103,34 @@ export async function updateCommand(options = {}) {
   if (!force) {
     const survivingList = formatAssistantList(survivingAssistants, names);
 
-    const bullets = [
-      `Archive ${session ? `session ${session}` : 'session records'} in ${plannedPath} and move any linked Git worktrees there`,
-      'Clear the active session after archival. Agents must stop writing first.',
-      `Install ${release.tag_name} for ${survivingList}`,
-      ...workspaceActions
-    ];
-    if (migrations.length) {
-      bullets.push(`Consolidate ${formatAssistantList(migrations.map(m => m.from), names)} into ${formatAssistantList([...new Set(migrations.map(m => m.to))], names)}`);
-    }
-    if (droppedAssistants.length > 0) {
-      bullets.push(`Drop unsupported ${droppedAssistants.length === 1 ? 'installation target' : 'installation targets'}: ${formatAssistantList(droppedAssistants, names)}`);
-    }
+    while (true) {
+      const bullets = [
+        `Archive ${session ? `session ${session}` : 'APM session documents'} in ${archive.archivePath} and move any linked Git worktrees there`,
+        'Clear the active session after archival. Agents must stop writing first.',
+        `Install ${release.tag_name} for ${survivingList}`,
+        ...workspaceActions
+      ];
+      if (migrations.length) {
+        bullets.push(`Consolidate ${formatAssistantList(migrations.map(m => m.from), names)} into ${formatAssistantList([...new Set(migrations.map(m => m.to))], names)}`);
+      }
+      if (droppedAssistants.length > 0) {
+        bullets.push(`Drop unsupported ${droppedAssistants.length === 1 ? 'installation target' : 'installation targets'}: ${formatAssistantList(droppedAssistants, names)}`);
+      }
 
-    const proceed = await confirmDestructiveAction(
-      bullets,
-      `Update to ${release.tag_name}?`,
-      { hint: 'Pass -f to update without confirmation.' }
-    );
-    if (!proceed) {
-      logger.info('Aborted.');
-      return;
+      const proceed = await confirmDestructiveAction(
+        bullets,
+        `Update to ${release.tag_name}?`,
+        { hint: 'Pass -f to update without confirmation.', canGoBack: archiveName === undefined }
+      );
+      if (proceed === back) {
+        archive = await chooseArchiveName(sessionParent, metadata);
+        continue;
+      }
+      if (!proceed) {
+        logger.info('Cancelled.');
+        return;
+      }
+      break;
     }
     const current = await inspectChanges();
     assertInstructionChangesApproved(obsoleteFiles, current.obsoleteFiles);
@@ -132,16 +139,14 @@ export async function updateCommand(options = {}) {
     logger.warn(workspaceActions.join('\n'));
   }
 
-  const archiveStop = logger.progress('Archiving current session');
-  const archived = await createArchive(sessionParent, { reason: 'update', name: resolvedName, expectedMetadata: metadata });
-  archiveStop();
+  const archived = await logger.progress('Archiving current session', () => createArchive(sessionParent, { reason: 'update', name: archive.name, expectedMetadata: metadata }));
 
   let newMetadata;
   try {
     await removeInstalledFiles(workspaceRoot, obsoleteFiles);
 
     // Extract new bundles for all assistants
-    const newInstalledFiles = await applyBundleInstall(installPlan);
+    const installation = await applyBundleInstall(installPlan);
 
     // Write fresh metadata
     newMetadata = createMetadata({
@@ -151,7 +156,7 @@ export async function updateCommand(options = {}) {
       cliVersion: CLI_VERSION,
       assistants: survivingAssistants,
       assistantNames: assistantNamesFromManifest(manifest, survivingAssistants),
-      installedFiles: newInstalledFiles
+      ...installation
     });
     await writeMetadata(newMetadata, sessionParent);
   } catch (error) {
@@ -171,9 +176,7 @@ export async function updateCommand(options = {}) {
       });
       if (saveRepo) {
         await addCustomRepo(metadata.repository);
-        const skipDisclaimer = await confirmAction('Skip security disclaimer for this repo in the future?', {
-          header: `Saved repositories can skip the security disclaimer on future use`
-        });
+        const skipDisclaimer = await confirmAction('Skip the trust prompt for this repository next time?');
         if (skipDisclaimer) {
           await updateRepoSettings(metadata.repository, { skipDisclaimer: true });
         }
@@ -187,17 +190,18 @@ export async function updateCommand(options = {}) {
   if (droppedAssistants.length > 0) {
     logger.warn(`Dropped ${logger.plural(droppedAssistants.length, 'installation target')} not in ${release.tag_name}: ${formatAssistantList(droppedAssistants, names)}`);
   }
-  for (const id of survivingAssistants) {
-    logger.success(`Updated ${formatAssistant(id, names[id])}`);
-  }
-  logger.success(`Updated to ${release.tag_name} (${logger.plural(survivingAssistants.length, 'installation target')})!`);
+  logger.success(`Started a session with ${release.tag_name} for ${formatAssistantList(survivingAssistants, names)}.`);
+  console.log();
   if (archived.worktrees.length) {
-    logger.info(`Preserved ${logger.plural(archived.worktrees.length, 'worktree')}; they remain attached to their source repositories.`);
-    for (const worktree of archived.worktrees) logger.info(`${worktree.from} -> ${worktree.to}${worktree.unfinished ? ' (unfinished work)' : ''}`);
+    logger.info(`Preserved ${logger.plural(archived.worktrees.length, 'linked worktree')}:`);
+    for (const worktree of archived.worktrees) {
+      logger.info(`  ${path.relative(workspaceRoot, worktree.from)} → ${path.relative(workspaceRoot, worktree.to)}${worktree.unfinished ? ' (unfinished work)' : ''}`);
+    }
   }
   logger.info(`Your previous session is in ${path.relative(workspaceRoot, archived.archivePath)}.`);
-  logger.info(`New session ID: ${newMetadata.sessionId}`);
-  logger.showInstallationNotes(manifest, survivingAssistants, roots);
+  logger.row('Session ID', newMetadata.sessionId);
+  console.log();
+  installationNotes(manifest, survivingAssistants, roots);
 }
 
 /**
@@ -206,9 +210,7 @@ export async function updateCommand(options = {}) {
  * if currently on one and no stable update exists.
  */
 async function findOfficialUpdate(metadata, updateCommand) {
-  const stop = logger.progress('Fetching releases');
-  const releases = await fetchOfficialReleases();
-  stop();
+  const releases = await logger.progress('Fetching releases', () => fetchOfficialReleases());
 
   if (!releases.length) {
     throw CLIError.releaseNotFound(`${OFFICIAL_REPO.owner}/${OFFICIAL_REPO.repo}`);
@@ -237,9 +239,10 @@ async function findOfficialUpdate(metadata, updateCommand) {
         )
       : null;
 
+    console.log();
     // Nothing available
     if (!newerStable && !newestPrerelease) {
-      logger.success(`Already on the latest pre-release (${metadata.releaseVersion}).`);
+      logger.info(`Already on the latest pre-release (${metadata.releaseVersion}).`);
       if (!latest) {
         logger.info(`No stable release available yet for v${CLI_MAJOR_VERSION}.x.`);
       }
@@ -286,7 +289,7 @@ async function findOfficialUpdate(metadata, updateCommand) {
     ];
 
     const selected = await selectPrompt({
-      message: 'Select a version:',
+      message: 'Which template release should APM use?',
       choices,
       header: currentHeader,
       hint
@@ -300,8 +303,9 @@ async function findOfficialUpdate(metadata, updateCommand) {
     return newerStable;
   }
 
+  console.log();
   if (latest) {
-    logger.success(`Already on the latest version (${metadata.releaseVersion}).`);
+    logger.info(`Already on the latest version (${metadata.releaseVersion}).`);
   } else {
     logger.info(`No stable releases found for v${CLI_MAJOR_VERSION}.x.`);
   }
@@ -314,18 +318,17 @@ async function findOfficialUpdate(metadata, updateCommand) {
  * Lets user select from available releases.
  */
 async function findCustomUpdate(metadata, updateCommand) {
+  console.log();
   const repoSettings = await getRepoSettings(metadata.repository);
   if (!repoSettings?.skipDisclaimer) {
     const accepted = await confirmSecurityDisclaimer();
     if (!accepted) {
-      logger.info('Aborted.');
+      logger.info('Cancelled.');
       return null;
     }
   }
 
-  const stop = logger.progress(`Fetching releases from ${metadata.repository}`);
-  const allReleases = await fetchCustomReleases(metadata.repository);
-  stop();
+  const allReleases = await logger.progress(`Fetching releases from ${metadata.repository}`, () => fetchCustomReleases(metadata.repository));
 
   if (!allReleases.length) {
     throw CLIError.releaseNotFound(metadata.repository);
@@ -342,7 +345,7 @@ async function findCustomUpdate(metadata, updateCommand) {
     : allReleases.filter(r => r.tag_name !== metadata.releaseVersion);
 
   if (!newerReleases.length) {
-    logger.success(`Already on the latest version (${metadata.releaseVersion}).`);
+    logger.info(`Already on the latest version (${metadata.releaseVersion}).`);
     return null;
   }
 

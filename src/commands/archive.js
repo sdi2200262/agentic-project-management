@@ -10,9 +10,9 @@ import path from 'path';
 import { CLIError } from '../core/errors.js';
 import { readMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
 import { formatAssistantList } from '../core/assistants.js';
-import { createArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives, chooseArchiveName } from '../services/archive.js';
-import { confirmDestructiveAction } from '../ui/prompts.js';
-import logger from '../ui/logger.js';
+import { assertArchiveName, createArchive, planArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives } from '../services/archive.js';
+import { back, confirmDestructiveAction } from '../ui/prompts.js';
+import * as logger from '../ui/logger.js';
 
 /**
  * Executes the archive command.
@@ -26,16 +26,28 @@ import logger from '../ui/logger.js';
  * @returns {Promise<void>}
  */
 export async function archiveCommand(options = {}) {
-  const { list, force = false, name, delete: deleteArchive, clear } = options;
+  const { list, force = false, name, delete: deleteArchive, clear, dryRun } = options;
 
-  logger.clearAndBanner();
-
+  const modes = [
+    list && '--list',
+    deleteArchive !== undefined && '--delete',
+    clear && '--clear',
+    dryRun && '--dry-run'
+  ].filter(Boolean);
+  if (modes.length > 1) {
+    throw CLIError.invalidUsage(`Choose one archive operation. You passed ${logger.list(modes)}.`);
+  }
+  if (name !== undefined && (list || deleteArchive !== undefined || clear)) {
+    throw CLIError.invalidUsage('--name applies only when creating or previewing an archive.');
+  }
+  if (name !== undefined) assertArchiveName(name);
+  if (deleteArchive !== undefined) assertArchiveName(deleteArchive);
   const roots = await sessionPaths(options);
   if (list) return listMode(roots.sessionParent);
   if (deleteArchive) return deleteMode(roots.sessionParent, deleteArchive, force);
   if (clear) return clearMode(roots.sessionParent, force);
 
-  return createMode(roots, force, name);
+  return createMode(roots, force, name, dryRun);
 }
 
 /**
@@ -49,23 +61,17 @@ async function listMode(sessionParent) {
     return;
   }
 
-  logger.info(`Archives (${archives.length}), oldest first:`);
-  logger.blank();
-
-  const chalk = logger.chalk;
-
+  logger.info(`Archives (oldest first)`);
   for (const { name, metadata } of archives) {
-    console.log(chalk.bold(name));
-    if (metadata.sessionId) console.log(`  Session ID:   ${metadata.sessionId}`);
-    if (metadata.sessionName) console.log(`  Session name: ${metadata.sessionName}`);
-    console.log(`  Version:      ${metadata.releaseVersion || 'unknown'}`);
-    console.log(`  Targets:      ${formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'unknown'}`);
-    console.log(`  Archived:     ${metadata.archivedAt || 'unknown'}`);
-    if (metadata.archivedWorktrees?.length) console.log(`  Worktrees:    ${metadata.archivedWorktrees.length} (recorded at archival)`);
-    if (metadata.reason) {
-      console.log(`  Reason:       ${metadata.reason}`);
-    }
-    console.log('');
+    logger.section(name);
+    const width = 18;
+    if (metadata.sessionId) logger.row('Session ID', metadata.sessionId, width);
+    if (metadata.sessionName) logger.row('Session name', metadata.sessionName, width);
+    logger.row('Template release', metadata.releaseVersion || 'Unknown', width);
+    logger.row('Targets', formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'Unknown', width);
+    logger.row('Archived', metadata.archivedAt || 'Unknown', width);
+    if (metadata.archivedWorktrees?.length) logger.row('Worktrees', String(metadata.archivedWorktrees.length), width);
+    if (metadata.reason) logger.row('Reason', metadata.reason, width);
   }
 }
 
@@ -85,14 +91,13 @@ async function deleteMode(sessionParent, name, force) {
       'Delete?'
     );
     if (!proceed) {
-      logger.info('Aborted.');
+      logger.info('Cancelled.');
       return;
     }
   }
 
   await removeArchives(sessionParent, [archive]);
-  logger.clearAndBanner();
-  logger.success(`Deleted archive: ${name}`);
+  logger.success(`Deleted archive "${name}".`);
 }
 
 /**
@@ -111,13 +116,12 @@ async function clearMode(sessionParent, force) {
     actions.push(...worktreeWarnings(archives.flatMap(a => a.worktrees)));
     const proceed = await confirmDestructiveAction(actions, `Delete all ${archives.length} archives?`);
     if (!proceed) {
-      logger.info('Aborted.');
+      logger.info('Cancelled.');
       return;
     }
   }
 
   const count = await removeArchives(sessionParent, archives);
-  logger.clearAndBanner();
   logger.success(`Deleted ${logger.plural(count, 'archive')}.`);
 }
 
@@ -133,42 +137,47 @@ function worktreeWarnings(worktrees) {
 /**
  * Creates an archive and clears the active session metadata.
  */
-async function createMode(roots, force, archiveName) {
+async function createMode(roots, force, archiveName, dryRun) {
   const { workspaceRoot, sessionParent } = roots;
   const metadata = await readMetadata(sessionParent);
   if (!metadata) {
     throw CLIError.notInitialized(sessionCommand('init', roots));
   }
 
-  // Choose and check the archive name before confirmation
-  const { name: resolvedName, archivePath: plannedPath } = await chooseArchiveName(sessionParent, metadata, { name: archiveName, force });
-  const session = sessionLabel(metadata);
+  const plan = await planArchive(sessionParent, { name: archiveName, force: dryRun || force, expectedMetadata: metadata });
+  logger.info(dryRun ? 'Archive preview. No files have changed.' : 'APM will move the active session to the archive path below.');
+  console.log();
+  logger.row('Session', sessionLabel(metadata) || 'Unnamed', 23);
+  logger.row('Archive path', path.relative(workspaceRoot, plan.archivePath) + path.sep, 23);
+  const otherFiles = plan.entries.filter(name => name === 'metadata.json' || name === '.gitignore');
+  const documents = plan.entries.filter(name => name !== 'worktrees' && !otherFiles.includes(name));
+  if (documents.length) logger.row('APM session documents', documents.join(', '), 23);
+  if (otherFiles.length) logger.row('Other session files', otherFiles.join(', '), 23);
+  for (const { worktree, destination } of plan.moves) {
+    logger.row('Worktree move', `${path.relative(workspaceRoot, worktree.from)} → ${path.relative(workspaceRoot, destination)}${worktree.state.status ? ' (unfinished work)' : ''}`, 23);
+  }
+  console.log();
+  logger.info('Workspace instructions and earlier archives stay in place.');
+  if (dryRun) return;
 
-  // Confirm destructive action
   if (!force) {
+    logger.warn('Stop all agents working on this session before continuing.');
     const proceed = await confirmDestructiveAction(
-      [
-        `Archive ${session ? `session ${session}` : 'session records'} in ${plannedPath} and move any linked Git worktrees there`,
-        'Clear the active session after archival. Agents must stop writing first.',
-        'Keep workspace instructions in place'
-      ],
-      'Archive this session?'
+      [],
+      'Archive this session?', { canGoBack: archiveName === undefined }
     );
-    if (!proceed) {
-      logger.info('Aborted.');
-      return;
-    }
+    if (proceed === back) return createMode(roots, force, archiveName, dryRun);
+    if (!proceed) return logger.info('Cancelled.');
   }
-  const { archivePath, worktrees } = await createArchive(sessionParent, { reason: 'archive', name: resolvedName, expectedMetadata: metadata });
+  const { archivePath, worktrees } = await createArchive(sessionParent, { reason: 'archive', name: plan.name, expectedMetadata: metadata });
 
-  // Clear content for final output
-  logger.clearAndBanner();
-  logger.success(`Archived to ${path.relative(workspaceRoot, archivePath)}`);
+  console.log();
+  logger.success(`Archived the session in ${path.relative(workspaceRoot, archivePath)}.`);
+  console.log();
   if (worktrees.length) {
-    logger.info(`Preserved ${logger.plural(worktrees.length, 'worktree')}; they remain attached to their source repositories.`);
-    for (const worktree of worktrees) logger.info(`${worktree.from} -> ${worktree.to}${worktree.unfinished ? ' (unfinished work)' : ''}`);
+    logger.info(`Preserved ${logger.plural(worktrees.length, 'linked worktree')}.`);
   }
-  logger.info(`To start a new session here, run ${sessionCommand('init', roots)} or ${sessionCommand('custom', roots)}.`);
+  logger.info(`Start a new session with ${sessionCommand('init', roots)} or ${sessionCommand('custom', roots)}.`);
 }
 
 export default archiveCommand;
