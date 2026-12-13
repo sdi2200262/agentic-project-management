@@ -10,6 +10,8 @@
  * Error codes for CLI operations.
  */
 export const CLIErrorCode = {
+  INVALID_USAGE: 'INVALID_USAGE',
+
   // Network errors
   NETWORK_ERROR: 'NETWORK_ERROR',
 
@@ -114,10 +116,14 @@ export class CLIError extends Error {
    */
   static cliTooOld(tag, minCliVersion) {
     return new CLIError(
-      `${tag} requires agentic-pm ${minCliVersion} or later. Update with: npm update -g agentic-pm`,
+      `${tag} requires agentic-pm ${minCliVersion} or later. Run npm update -g agentic-pm.`,
       CLIErrorCode.CLI_TOO_OLD,
       { tag, minCliVersion }
     );
+  }
+
+  static invalidUsage(message) {
+    return new CLIError(message, CLIErrorCode.INVALID_USAGE);
   }
 
   /** Reports incompatible selections without changing the installation. */
@@ -180,7 +186,7 @@ export class CLIError extends Error {
    */
   static notInitialized(command = 'apm init') {
     return new CLIError(
-      `No CLI metadata for the selected session. To create a new session, run ${command}.`,
+      `APM could not find metadata.json for this session. To start a new session, run ${command}.`,
       CLIErrorCode.NOT_INITIALIZED
     );
   }

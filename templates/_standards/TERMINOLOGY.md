@@ -113,7 +113,7 @@ The Tracker, Memory (including the Index, Stage Summaries and logs) and the opti
 | **Message Bus** | The file-based system through which agents exchange messages. Each agent has its own folder, each file holds at most one message, and the User delivers messages by default unless another coordination arrangement is explicitly agreed. | `.apm/bus/` |
 | **Task Prompt** | The Manager's message giving a Worker everything needed to execute and validate a Task or batch. | |
 | **Task Report** | The Worker's short message to the Manager with a Task's outcome and the path to its Task Log, or with the outcomes of a batch. | |
-| **Handoff Prompt** | The outgoing agent's message identifying the APM session directory, current state, what to read and what to do next. | |
+| **Handoff Prompt** | The outgoing agent's message identifying the APM directory, current state, what to read and what to do next. | |
 | **Task Bus** | The file that carries Task Prompts to a Worker. | `.apm/bus/<worker-slug>/task.md` |
 | **Report Bus** | The file that carries a Worker's Task Reports to the Manager. | `.apm/bus/<worker-slug>/report.md` |
 | **Handoff Bus** | The file that carries a Handoff Prompt to the incoming agent. | `.apm/bus/<agent-slug>/handoff.md` |
@@ -128,13 +128,13 @@ These terms keep ordinary lowercase (retaining standard acronyms and any embedde
 |---|---|
 | **APM session** | An agreed body of work taken through planning and implementation. It may address a larger goal in full or deliver a coherent part of it. It ends when the work is complete or the User stops early; later sessions can build on its results and findings. |
 | **workspace** | The directory from which the User opens APM conversations and runs the CLI. Installed skills and guides resolve from here. |
-| **APM session directory** | The `.apm/` directory that holds the session’s documents. It can sit directly in the workspace or in a directory beneath it. |
-| **APM session documents** | The planning, coordination and historical documents agents maintain in the APM session directory. |
+| **APM directory** | The `.apm/` directory that holds at most one active session and any archived sessions. It can sit directly in the workspace or in a directory beneath it. |
+| **APM session documents** | The planning, coordination and historical documents agents maintain in the APM directory. |
 | **conversation** | One chat with the Planner, Manager or a particular Worker within a session. Each agent has its own conversation; Manager and Worker Handoffs start that agent’s next numbered conversation in the same session. Compaction and recovery preserve its conversation and number. |
 | **recovery** | Rebuilding a Manager's or Worker's working context after compaction or a lost conversation. It keeps the role's conversation number. |
 | **single dispatch** | One Task sent to one Worker. |
 | **batch dispatch** | Two or three Tasks sent to the same Worker together, executed in order. Dependencies may be Done or come earlier in the batch. |
 | **parallel dispatch** | Tasks or batches sent to different Workers at the same time. |
 | **follow-up Task** | Another Worker attempt at a Task after review, delivered through a revised Task Prompt. It keeps its Task ID and stays Active. |
-| **session ID** | The identifier the CLI records as `sessionId` in the session's `metadata.json`. It identifies the session independently of the session directory's path. |
-| **archive** | A snapshot of an APM session's `.apm/` files, stored in `.apm/archives/`. Archiving is optional; later sessions can use archives as context. |
+| **session ID** | The identifier the CLI records as `sessionId` in the session's `metadata.json`. It identifies the session independently of the APM directory's path. |
+| **archive** | A saved session under `.apm/archives/`. It includes the active session’s files and excludes earlier archives. Archiving is optional; later sessions can use archives as context. |

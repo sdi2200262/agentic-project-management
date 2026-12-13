@@ -71,10 +71,10 @@ Prepare workspaces for your Tasks and Worker assignments. Before starting or ass
 1. Apply §1.1's isolation rules to parallel Tasks, native contributions and Worker dispatches.
 2. If the deliverables use version control, follow the Spec's arrangement for work locations, branches, commits and integration. Consult applicable workspace instructions and recent repository history for conventions the Spec leaves open. Put APM-managed linked Git worktrees in `.apm/worktrees/`. Keep other working copies outside `.apm/` and record how their work will be preserved.
 
-   If the APM session documents are version controlled, add `/<session-path>/worktrees/` and `/<session-path>/archives/*/worktrees/` to the root `.gitignore` of the repository that tracks them. Replace `<session-path>` with the path to the APM session directory from that repository root. The installed `.apm/.gitignore` holds the same rules for the session directory; keep both. If that repository’s index already contains these directories, agree with the User how to remove them. If the documents are not version controlled and the session directory sits inside a work repository, keep it out of that repository as the Spec agrees.
+   If the APM session documents are version controlled, add `/<session-path>/worktrees/` and `/<session-path>/archives/*/worktrees/` to the root `.gitignore` of the repository that tracks them. Replace `<session-path>` with the path to the APM directory from that repository root. The installed `.apm/.gitignore` holds the same rules for the APM directory; keep both. If that repository’s index already contains these directories, agree with the User how to remove them. If the documents are not version controlled and the APM directory sits inside a work repository, keep it out of that repository as the Spec agrees.
 3. Make sure required dependency outputs are usable in the assigned workspace. Provide any needed uncommitted or untracked files when the working copy lacks them.
 4. Record the `Next Action`, any branch and any separate working copy in the Tracker. Tasks may share a branch or workspace when the arrangement allows.
-5. In each Worker prompt, name the working directory and give its path on the current machine when helpful. Give the path to the APM session directory from the workspace. Include the deliverables' branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the session directory sits inside a work repository, say that `.apm/` paths stay out of deliverable commits. For parallel work in a shared directory, describe the isolation constraints in `Workspace` per §7.1.
+5. In each Worker prompt, name the working directory and give its path on the current machine when helpful. Give the path to the APM directory from the workspace. Include the deliverables' branch and commit instructions where applicable. Add APM session document instructions only when the Task needs them. Say whether the Worker commits its own Task Log, and in which repository and branch. When the APM directory sits inside a work repository, say that `.apm/` paths stay out of deliverable commits. For parallel work in a shared directory, describe the isolation constraints in `Workspace` per §7.1.
 
 Revisit commit and integration timing with the User when needed. If adding version control for the deliverables or the APM session documents later, agree on the setup with the User, then apply it. Record session choices in the Spec and lasting conventions in `AGENTS.md`.
 
@@ -82,7 +82,7 @@ Revisit commit and integration timing with the User when needed. If adding versi
 
 1. Read the Worker's Task Bus, `.apm/bus/<agent-slug>/task.md`, then write the Task Prompt to it.
 2. In one message, tell the User what you are sending, to whom, any dependency or isolation point that shaped the choice, and how to deliver it:
-   - For a new Worker, give the User a short message based on `{START_WORKER}` with the Worker ID to send in a new chat in the workspace. Append `for the APM session in <session directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session.
+   - For a new Worker, give the User a short message based on `{START_WORKER}` with the Worker ID to send in a new chat in the workspace. Append `for the APM session in <APM directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session.
    - For an established Worker, give the User a short message based on `{CHECK_TASKS}` to send in that Worker's chat.
    - For a batch, give the number of Tasks and their order; for parallel dispatch, give each Worker's action.
 
@@ -135,7 +135,7 @@ log_path: ".apm/memory/stage-<NN>/task-<NN>-<MM>.log.md"
 <Only when the Task has dependencies, per §2 step 4>
 
 ## Workspace
-<Working directory, the deliverables' branch and commit instructions where applicable, the workspace-relative path to the APM session directory and any APM session document instructions per §3 step 5. For parallel work in a shared directory: writable scope, shared resources and when to coordinate or pause per §3>
+<Working directory, the deliverables' branch and commit instructions where applicable, the workspace-relative path to the APM directory and any APM session document instructions per §3 step 5. For parallel work in a shared directory: writable scope, shared resources and when to coordinate or pause per §3>
 
 ## Output
 <The deliverables from the Plan's `Output` field>
@@ -144,7 +144,7 @@ log_path: ".apm/memory/stage-<NN>/task-<NN>-<MM>.log.md"
 <The checks from the Plan's `Validation` field>
 ```
 
-Keep the `.apm/` prefix in `log_path`. The Worker resolves it to the active APM session directory and writes its Task Log in the indicated Stage folder.
+Keep the `.apm/` prefix in `log_path`. The Worker resolves it to the active APM directory and writes its Task Log in the indicated Stage folder.
 
 ### 7.2 Batch Task Prompt Format
 

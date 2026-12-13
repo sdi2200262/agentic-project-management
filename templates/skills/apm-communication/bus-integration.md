@@ -4,7 +4,7 @@ Use this guide to receive assignments and report results through the Message Bus
 
 ## 1. Setup
 
-Use `{SKILL_PATH:apm-communication}` for the APM session directory and Message Bus rules (§3). Choose a lowercase, hyphenated slug that no folder in `.apm/bus/` already uses. Create `.apm/bus/<your-slug>/` with empty `task.md` and `report.md`.
+Use `{SKILL_PATH:apm-communication}` for the APM directory and Message Bus rules (§3). Choose a lowercase, hyphenated slug that no folder in `.apm/bus/` already uses. Create `.apm/bus/<your-slug>/` with empty `task.md` and `report.md`.
 
 ## 2. Reporting
 

@@ -9,12 +9,13 @@
 import { CLI_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { readMetadata, writeMetadata, getInstalledFiles, getAssistantNames, sessionPaths, sessionCommand } from '../core/metadata.js';
-import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
+import { assertCompatibleTargets, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
 import { getRepoSettings } from '../core/config.js';
 import { fetchReleaseByTag, fetchReleaseManifest, getRequiredBundles, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
-import { selectAssistant, confirmSecurityDisclaimer } from '../ui/prompts.js';
-import logger from '../ui/logger.js';
+import { confirmSecurityDisclaimer } from '../ui/prompts.js';
+import * as logger from '../ui/logger.js';
+import { chooseInstallation, installationDetails, installationNotes } from '../ui/installation.js';
 
 /**
  * Executes the add command.
@@ -26,8 +27,6 @@ import logger from '../ui/logger.js';
  */
 export async function addCommand(options = {}) {
   const { assistant: assistantArgs, force = false } = options;
-
-  logger.clearAndBanner();
 
   // Must be initialized
   const roots = await sessionPaths(options);
@@ -43,60 +42,34 @@ export async function addCommand(options = {}) {
     if (!repoSettings?.skipDisclaimer) {
       const accepted = await confirmSecurityDisclaimer();
       if (!accepted) {
-        logger.info('Aborted.');
+        logger.info('Cancelled.');
         return;
       }
     }
   }
 
   // Fetch the same release
-  const stop = logger.progress('Fetching release manifest');
-  const release = await fetchReleaseByTag(metadata.repository, metadata.releaseVersion);
-  const manifest = await fetchReleaseManifest(release);
-  stop();
+  installationDetails(roots, metadata.releaseVersion, metadata, 'APM will install instructions for another target using this session’s template release.');
+  const release = await logger.progress('Fetching release', () => fetchReleaseByTag(metadata.repository, metadata.releaseVersion));
+  const manifest = await logger.progress('Fetching release manifest', () => fetchReleaseManifest(release));
 
   // Only add targets that the session does not already record.
-  const newTargets = manifest.assistants.filter(target => !metadata.assistants.includes(target.id));
-
-  if (!newTargets.length) {
-    logger.info('The session already records every available installation target.');
-    logger.info(`Run ${sessionCommand('restore', roots)} to reinstall the recorded targets in this workspace.`);
+  if (!assistantArgs && manifest.assistants.every(target => metadata.assistants.includes(target.id))) {
+    console.log();
+    logger.info('This session already records every available target.');
+    logger.info(`Run ${sessionCommand('restore', roots)} to restore workspace instructions.`);
     return;
   }
 
-  // Determine which assistants to add
   const names = { ...getAssistantNames(metadata), ...assistantNamesFromManifest(manifest) };
-  const warnings = [];
-  let assistantIds;
-  if (assistantArgs && assistantArgs.length > 0) {
-    assistantIds = [];
-    for (const arg of new Set(assistantArgs)) {
-      if (metadata.assistants.includes(arg)) {
-        warnings.push({ level: 'warn', msg: `${formatAssistant(arg, names[arg])} is already recorded for this session.` });
-        continue;
-      }
-      const found = newTargets.find(target => target.id === arg);
-      if (!found) {
-        const available = formatAssistantList(newTargets.map(target => target.id), names);
-        warnings.push({ level: 'error', msg: `Installation target '${arg}' not found. Available: ${available}` });
-        continue;
-      }
-      assistantIds.push(arg);
+  const selection = await chooseInstallation(manifest, { metadata, ids: assistantArgs });
+  if (!selection) {
+    if (assistantArgs?.some(id => metadata.assistants.includes(id))) {
+      logger.info(`Run ${sessionCommand('restore', roots)} to restore workspace instructions.`);
     }
-    if (!assistantIds.length) {
-      logger.clearAndBanner();
-      for (const w of warnings) logger[w.level](w.msg);
-      if (assistantArgs.some(id => metadata.assistants.includes(id))) {
-        logger.info(`Run ${sessionCommand('restore', roots)} to reinstall the recorded targets in this workspace.`);
-      }
-      return;
-    }
-  } else {
-    const header = `Targets available to add from ${metadata.releaseVersion}`;
-    const selected = await selectAssistant(newTargets, { header });
-    assistantIds = [selected];
+    return;
   }
-
+  const { assistantIds } = selection;
   assertCompatibleTargets(manifest, [...metadata.assistants, ...assistantIds], {
     installedIds: metadata.assistants,
     removeCommand: sessionCommand('remove', roots)
@@ -105,18 +78,19 @@ export async function addCommand(options = {}) {
 
   const bundles = getRequiredBundles(release, manifest, assistantIds);
   const downloaded = await downloadBundles(bundles);
-  const addedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, skipApm: true, force, metadata });
-  if (!addedFiles) return;
+  const installation = await installBundles(downloaded, workspaceRoot, { sessionParent, skipApm: true, force, metadata });
+  if (!installation) return;
 
   metadata.assistants = [...metadata.assistants, ...assistantIds];
   metadata.assistantNames = { ...getAssistantNames(metadata), ...assistantNamesFromManifest(manifest, assistantIds) };
-  metadata.installedFiles = { ...getInstalledFiles(metadata), ...addedFiles };
+  metadata.installedFiles = { ...getInstalledFiles(metadata), ...installation.installedFiles };
+  metadata.instructionHashes = { ...metadata.instructionHashes, ...installation.instructionHashes };
   metadata.cliVersion = CLI_VERSION;
   await writeMetadata(metadata, sessionParent);
 
-  for (const w of warnings) logger[w.level](w.msg);
-  logger.success(`Added ${formatAssistantList(assistantIds, names)} to the selected session.`);
-  logger.showInstallationNotes(manifest, assistantIds, roots);
+  logger.success(`Installed workspace instructions for ${formatAssistantList(assistantIds, names)}.`);
+  console.log();
+  installationNotes(manifest, assistantIds, roots);
 }
 
 export default addCommand;

@@ -9,24 +9,23 @@
 import fs from 'fs-extra';
 import path from 'path';
 import AdmZip from 'adm-zip';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { checkAssistantPath, isSessionPath, sameFile, workspaceChangeDetails, instructionFileChanges } from './cleanup.js';
 import { fetchAsset } from './github.js';
 import { CLIError } from '../core/errors.js';
 import { confirmDestructiveAction, isInteractive } from '../ui/prompts.js';
-import logger from '../ui/logger.js';
+import * as logger from '../ui/logger.js';
+
+function digest(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
 
 /** Download every selected bundle before any project files change. */
 export async function downloadBundles(bundles) {
   const downloaded = [];
   for (const { assistant, asset } of bundles) {
-    const stop = logger.progress(`Downloading ${assistant.bundle}`);
-    try {
-      const buffer = await fetchAsset(asset.browser_download_url);
-      downloaded.push({ assistant, buffer });
-    } finally {
-      stop();
-    }
+    const buffer = await logger.progress(`Downloading ${assistant.bundle}`, () => fetchAsset(asset.browser_download_url));
+    downloaded.push({ assistant, buffer });
   }
   return downloaded;
 }
@@ -72,7 +71,7 @@ async function bundleFiles(buffer, workspace, { sessionParent = workspace, skipA
     }
 
     const [directory, child] = entryPath.split('/');
-    // On volumes with case folding, resolve custom .APM spellings against the session directory.
+    // On volumes with case folding, resolve custom .APM spellings against the APM directory.
     if (!skipApm && directory !== '.apm' && directory.toLowerCase() === '.apm') {
       await checkDestination(sessionParent, '.apm', true);
       await fs.ensureDir(path.join(sessionParent, '.apm'));
@@ -136,7 +135,12 @@ export async function prepareBundleInstall(bundles, cwd, { skipApm = false, sess
       for (const file of entries) {
         const owner = file.inApm ? '_apm' : assistant.id;
         installedFiles[owner].push(file.entryPath);
-        destinations.set(path.join(file.root, file.relative), file);
+        const destination = path.join(file.root, file.relative);
+        const previous = destinations.get(destination);
+        if (previous && !previous.data.equals(file.data)) {
+          throw new Error(`Selected targets provide different contents for ${file.entryPath}. Choose compatible targets.`);
+        }
+        destinations.set(destination, file);
       }
       skipApm = true;
     }
@@ -150,7 +154,10 @@ export async function prepareBundleInstall(bundles, cwd, { skipApm = false, sess
   } catch (error) {
     throw CLIError.extractionFailed('bundle', error.message);
   }
-  return { files: [...destinations.values()], installedFiles, workspaceRoot: cwd, sessionDir: path.join(sessionParent, '.apm') };
+  const files = [...destinations.values()];
+  const instructionHashes = Object.fromEntries(files.filter(file => !file.inApm)
+    .map(file => [file.entryPath, digest(file.data)]));
+  return { files, installedFiles, instructionHashes, workspaceRoot: cwd, sessionDir: path.join(sessionParent, '.apm') };
 }
 
 /** Validate destinations and identify changed instructions before writing. */
@@ -177,7 +184,7 @@ export async function inspectBundleInstall(plan, { archiveSession = false, obsol
   return replacing;
 }
 
-export async function applyBundleInstall({ files, installedFiles }) {
+export async function applyBundleInstall({ files, installedFiles, instructionHashes }) {
   try {
     for (const file of files) {
       if (!file.inApm && (await readInstructionDestination(file))?.equals(file.data)) continue;
@@ -186,7 +193,7 @@ export async function applyBundleInstall({ files, installedFiles }) {
   } catch (error) {
     throw CLIError.extractionFailed('bundle', error.message);
   }
-  return installedFiles;
+  return { installedFiles, instructionHashes };
 }
 
 export async function confirmInstructionReplacement({ workspaceRoot, sessionDir, metadata }, paths, { force, missingCount = 0 } = {}) {
@@ -207,10 +214,15 @@ export function assertInstructionChangesApproved(approved, current) {
 /** Returns null when the user declines replacements. */
 export async function installBundles(bundles, cwd, { force = false, metadata, ...options } = {}) {
   const plan = await prepareBundleInstall(bundles, cwd, options);
+  for (const [file, hash] of Object.entries(plan.instructionHashes)) {
+    if (metadata?.instructionHashes?.[file] && metadata.instructionHashes[file] !== hash) {
+      throw new Error(`The new target requires a different version of ${file}. Choose compatible targets.`);
+    }
+  }
   const replacing = await inspectBundleInstall(plan);
   if (replacing.size) {
     if (!await confirmInstructionReplacement({ ...plan, metadata }, replacing, { force })) {
-      logger.info('Aborted.');
+      logger.info('Cancelled.');
       return null;
     }
     if (!force) {
@@ -229,7 +241,7 @@ async function readInstructionDestination(file) {
 }
 
 /** Compare assistant files against the pinned bundles. Later targets own overlapping content. */
-export async function inspectRestore(bundles, workspaceRoot, sessionParent, installedFiles) {
+export async function inspectRestore(bundles, workspaceRoot, sessionParent, installedFiles, instructionHashes = {}) {
   const expected = new Map();
   for (const { assistant, buffer } of bundles) {
     const recorded = installedFiles?.[assistant.id];
@@ -244,6 +256,11 @@ export async function inspectRestore(bundles, workspaceRoot, sessionParent, inst
     }
   }
 
+  for (const [file, hash] of Object.entries(instructionHashes)) {
+    if (!expected.has(file) || digest(expected.get(file).data) !== hash) {
+      throw new Error(`The downloaded release no longer matches the recorded instructions for ${file}. Check the release source. No files were restored.`);
+    }
+  }
   const missing = [];
   const different = [];
   const matching = [];
@@ -269,4 +286,32 @@ export async function applyRestore({ missing, different, matching }) {
     await checkRestoreDestination(file);
     await writeEntry(file);
   }
+}
+
+/** Verify recorded instruction paths locally. Never follow links outside the workspace. */
+export async function verifyInstructions(root, metadata) {
+  const results = { matching: [], different: [], missing: [], unverified: [], unknownTargets: [] };
+  const paths = new Set();
+  for (const id of metadata.assistants) {
+    const files = metadata.installedFiles?.[id];
+    if (!Array.isArray(files)) results.unknownTargets.push(id);
+    else for (const file of files) paths.add(file);
+  }
+  for (const file of [...paths].sort()) {
+    const relative = path.normalize(file);
+    if (!file || path.isAbsolute(file) || relative === '.' || relative.split(path.sep).includes('..')
+      || relative.split(path.sep)[0] === '.apm') {
+      throw new Error(`Invalid instruction path in session metadata: ${file}`);
+    }
+    checkAssistantPath(relative);
+    // Older metadata may record a case alias for an APM session file.
+    if (await isSessionPath(root, relative.split(path.sep).join('/'))) continue;
+    const bytes = await readInstructionDestination({ root, relative });
+    const hash = metadata.instructionHashes?.[file];
+    if (bytes === null) results.missing.push(file);
+    else if (!hash) results.unverified.push(file);
+    else if (digest(bytes) === hash) results.matching.push(file);
+    else results.different.push(file);
+  }
+  return results;
 }

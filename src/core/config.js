@@ -8,7 +8,7 @@
 
 import fs from 'fs-extra';
 import { CONFIG_DIR, CONFIG_FILE } from './constants.js';
-import logger from '../ui/logger.js';
+import * as logger from '../ui/logger.js';
 
 /**
  * Reads the global config file.

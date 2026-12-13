@@ -1,6 +1,6 @@
 {
   "name": "agentic-pm",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "description": "Agentic Project Management CLI",
   "scripts": {
     "build": "node build/index.js",
@@ -24,6 +24,7 @@
     "src/",
     "CHANGELOG.md",
     "CONTRIBUTING.md",
+    "CUSTOMISATION.md",
     "SECURITY.md"
   ],
   "bin": {

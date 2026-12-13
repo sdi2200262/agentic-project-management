@@ -58,13 +58,13 @@ Before updating, check the [changelog](CHANGELOG.md) for migration notes, upgrad
 
 | Command | Description |
 |---------|-------------|
-| `apm init` | Install an official release |
-| `apm custom` | Install from a custom repository |
-| `apm update` | Archive the session and install an available update from its source |
-| `apm archive` | Archive a session or manage archives |
+| `apm init` | Start a session with official templates |
+| `apm custom` | Start a session with custom templates or manage saved repositories |
+| `apm update` | Archive the session and install an available template update |
+| `apm archive` | Archive a session or manage archived sessions |
 | `apm add` / `apm remove` | Add or remove installation targets |
-| `apm restore` | Restore installed skills and guides from session metadata |
-| `apm status` | Show installation state |
+| `apm restore` | Restore workspace instructions from session metadata |
+| `apm status` | Inspect an APM directory and check workspace instructions |
 
 See the [CLI Guide](https://agentic-project-management.dev/docs/cli) for options and examples.
 
@@ -72,20 +72,13 @@ See the [CLI Guide](https://agentic-project-management.dev/docs/cli) for options
 
 You can adapt APM's workflow through a custom repository. Fork this repository to retain its history and pull in upstream changes, or use **Use this template** to start with a clean history. Change the templates, build and publish a release, then install it with `apm custom -r owner/repo`. Review a custom repository before installing it; see [SECURITY.md](SECURITY.md).
 
-The [Customisation Guide](https://agentic-project-management.dev/docs/customisation-guide) explains the process. The [customisation skill](skills/apm-customization/) guides your assistant through the repository's structure, conventions, build, and release steps.
+The [Customisation Guide](https://agentic-project-management.dev/docs/customisation-guide) explains the process. See [CUSTOMISATION.md](CUSTOMISATION.md) for the source layout, build checks and release steps.
 
 For a working example, see [apm-atlassian](https://github.com/sdi2200262/apm-atlassian).
 
 ## Help
 
-The [apm-assist skill](skills/apm-assist/) helps with APM questions, installation checks and migration. See the [skills README](skills/README.md) for installation instructions.
-
-You can ask your assistant to install it:
-
-```text
-Install the apm-assist skill into this project using the instructions at:
-https://github.com/sdi2200262/agentic-project-management/blob/main/skills/README.md
-```
+Every APM installation includes built-in help (`apm-help`, or `apm` in single-skill targets). Ask your agent about APM, setup or migration in a new chat or during a session.
 
 See the [Troubleshooting Guide](https://agentic-project-management.dev/docs/troubleshooting-guide).
 

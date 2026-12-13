@@ -35,9 +35,9 @@ Write `.apm/bus/manager/handoff.md` per §5.2. Give paths on the current machine
 
 Record what work the User holds, any assistance needed, where to resume and what allows work to resume. Carry forward agreed review points, pending decisions and accepted limits with evidence links.
 
-## 4. Continuation Instructions
+## 4. Resume in a New Chat
 
-Briefly recap what passes on, pending decisions or checks, and the next action. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <session directory>. Continue the Handoff.` Use the workspace-relative path, including `./.apm/` when selected. You may link the files for optional review.
+Briefly recap what passes on, pending decisions or checks, and the next action. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <APM directory>. Continue the Handoff.` Use the workspace-relative path, including `./.apm/` when selected. You may link the files for optional review.
 
 By default your preparation ends here: wait while the User completes delivery to the new conversation. Do not claim to transfer yourself. Follow a different coordination mechanism only when explicitly agreed with the User.
 
@@ -76,7 +76,7 @@ handoff_log: <path of the Handoff Log>
 
 # Manager Handoff Prompt - Conversation <number + 1>
 
-APM session directory: <workspace-relative path to the selected APM session directory>
+APM directory: <workspace-relative path to the selected APM directory>
 
 <What to read: the Handoff Log and the Task Logs the next conversation needs, by path>
 

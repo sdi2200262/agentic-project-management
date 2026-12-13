@@ -10,18 +10,18 @@ import { fetchJSON, fetchAsset } from './github.js';
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION, RELEASE_MANIFEST } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
 import { validateReleaseManifest } from '../schemas/release.js';
-import logger from '../ui/logger.js';
+import * as logger from '../ui/logger.js';
 
 // Earlier official role instructions always open the workspace's own .apm/ directory.
 export function assertSplitSupport({ workspaceRoot, sessionParent }, { source, releaseVersion }) {
   if (workspaceRoot === sessionParent) return;
   if (source !== 'official') {
-    logger.warn('Custom instructions must support a separate APM session directory. Check the template source before starting agents.');
+    logger.warn('Custom instructions must support a separate APM directory. Check the template source before starting agents.');
     return;
   }
   const version = parseVersion(releaseVersion);
   if (!version || version.major < 1 || (version.major === 1 && version.minor < 3)) {
-    throw new Error('Separate APM session directories require official templates v1.3.0 or later.');
+    throw new Error('Separate APM directories require official templates v1.3.0 or later.');
   }
 }
 

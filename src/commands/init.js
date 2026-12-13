@@ -12,9 +12,9 @@ import { CLIError } from '../core/errors.js';
 import { createMetadata, writeMetadata, readMetadata, sessionPaths, sessionCommand, checkFreshSession, assertSessionName, sessionLabel } from '../core/metadata.js';
 import { fetchOfficialReleases, findReleaseByTag, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, installBundles } from '../services/extractor.js';
-import { selectAssistant, inputSessionName, isInteractive } from '../ui/prompts.js';
-import { assertCompatibleTargets, formatAssistant, formatAssistantList, assistantNamesFromManifest } from '../core/assistants.js';
-import logger from '../ui/logger.js';
+import { assertCompatibleTargets, assistantNamesFromManifest } from '../core/assistants.js';
+import * as logger from '../ui/logger.js';
+import { chooseInstallation, installationDetails, installationNotes } from '../ui/installation.js';
 
 /**
  * Executes the init command.
@@ -29,8 +29,11 @@ import logger from '../ui/logger.js';
 export async function initCommand(options = {}) {
   const { tag, assistant: assistantArgs, force = false, name } = options;
 
-  logger.clearAndBanner();
   if (name !== undefined) assertSessionName(name);
+  if (tag && parseVersion(tag)?.major !== CLI_MAJOR_VERSION) {
+    throw CLIError.invalidUsage(`Choose a v${CLI_MAJOR_VERSION}.x template release with --tag.`);
+  }
+
 
   // Fresh only — show info for existing installations
   const roots = await sessionPaths(options);
@@ -40,17 +43,14 @@ export async function initCommand(options = {}) {
   if (existing) {
     const label = sessionLabel(existing);
     logger.warn(`This session is already initialized (${label ? `session ${label}, ` : ''}${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
-    logger.blank();
+    console.log();
     logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
   }
   await checkFreshSession(roots);
-  const sessionName = name ?? (!force && isInteractive() ? await inputSessionName() : null);
 
   // Fetch and filter releases
-  let stop = logger.progress('Fetching releases');
-  const releases = await fetchOfficialReleases();
-  stop();
+  const releases = await logger.progress('Fetching releases', fetchOfficialReleases);
   if (!releases.length) {
     throw CLIError.releaseNotFound(`${OFFICIAL_REPO.owner}/${OFFICIAL_REPO.repo}`);
   }
@@ -58,10 +58,6 @@ export async function initCommand(options = {}) {
   // Find target release
   let release;
   if (tag) {
-    // Look the tag up directly so it works beyond the fetched list; keep to this CLI's major version
-    if (parseVersion(tag)?.major !== CLI_MAJOR_VERSION) {
-      throw CLIError.releaseNotFound(`${OFFICIAL_REPO.owner}/${OFFICIAL_REPO.repo} (tag: ${tag}; this CLI installs v${CLI_MAJOR_VERSION}.x releases)`);
-    }
     release = releases.find(r => r.tag_name === tag)
       || await findReleaseByTag(`${OFFICIAL_REPO.owner}/${OFFICIAL_REPO.repo}`, tag);
     if (!release) {
@@ -71,58 +67,31 @@ export async function initCommand(options = {}) {
     release = getLatestRelease(releases);
     if (!release) {
       logger.error(`No stable releases found for CLI v${CLI_MAJOR_VERSION}.x`);
-      logger.blank();
+      console.log();
       logger.info('Available pre-release versions:');
       for (const r of releases) {
-        logger.info(`  ${r.tag_name}`, { indent: true });
+        logger.info(`  ${r.tag_name}`);
       }
-      logger.blank();
+      console.log();
       logger.info(`To install a pre-release, run ${command('init')} --tag <tag>.`);
       return;
     }
   }
 
   // Fetch and validate manifest
-  stop = logger.progress('Fetching release manifest');
   assertSplitSupport(roots, { source: 'official', releaseVersion: release.tag_name });
-  const manifest = await fetchReleaseManifest(release);
-  stop();
+  const manifest = await logger.progress('Fetching release manifest', () => fetchReleaseManifest(release));
+  installationDetails(roots, release.tag_name);
 
-  // Determine assistants to install
-  const assistantList = assistantArgs && assistantArgs.length > 0 ? assistantArgs : null;
-  let assistantIds;
-
-  const warnings = [];
-
-  if (assistantList) {
-    // Validate all requested assistants
-    assistantIds = [];
-    for (const arg of new Set(assistantList)) {
-      const found = manifest.assistants.find(a => a.id === arg);
-      if (!found) {
-        const available = formatAssistantList(manifest.assistants.map(a => a.id), assistantNamesFromManifest(manifest));
-        warnings.push({ level: 'error', msg: `Installation target '${arg}' not found. Available: ${available}` });
-        continue;
-      }
-      assistantIds.push(arg);
-    }
-    if (!assistantIds.length) {
-      logger.clearAndBanner();
-      for (const w of warnings) logger[w.level](w.msg);
-      return;
-    }
-  } else {
-    const header = `Found ${logger.plural(manifest.assistants.length, 'installation target')} available in ${release.tag_name}`;
-    const selected = await selectAssistant(manifest.assistants, { header });
-    assistantIds = [selected];
-  }
-
+  const selection = await chooseInstallation(manifest, { name, force, ids: assistantArgs });
+  if (!selection) return;
+  const { assistantIds, sessionName } = selection;
   assertCompatibleTargets(manifest, assistantIds);
   const bundles = getRequiredBundles(release, manifest, assistantIds);
 
   const downloaded = await downloadBundles(bundles);
-  const installedFiles = await installBundles(downloaded, workspaceRoot, { sessionParent, force });
-  if (!installedFiles) return;
+  const installation = await installBundles(downloaded, workspaceRoot, { sessionParent, force });
+  if (!installation) return;
 
   // Write metadata
   const metadata = createMetadata({
@@ -132,22 +101,17 @@ export async function initCommand(options = {}) {
     cliVersion: CLI_VERSION,
     assistants: assistantIds,
     assistantNames: assistantNamesFromManifest(manifest, assistantIds),
-    installedFiles,
+    ...installation,
     sessionName
   });
   await writeMetadata(metadata, sessionParent);
 
-  for (const w of warnings) logger[w.level](w.msg);
-  for (const id of assistantIds) {
-    const assistant = manifest.assistants.find(a => a.id === id);
-    if (installedFiles[id]) logger.success(`Installed ${formatAssistant(id, assistant.name)}`);
-  }
-  logger.success('APM initialized!');
-  logger.info(`Session ID: ${metadata.sessionId}`);
-  if (sessionName) logger.info(`Session name: ${sessionName}`);
-  logger.showInstallationNotes(manifest, assistantIds, roots);
-  console.log('');
-  logger.info('New to APM? The apm-assist skill lets your assistant explain how APM works: https://github.com/sdi2200262/agentic-project-management/tree/main/skills/apm-assist');
+  if (sessionName) logger.row('Session name', sessionName, 18);
+  logger.row('Session ID', metadata.sessionId, 18);
+  console.log();
+  logger.success('Started a session with official templates.');
+  console.log();
+  installationNotes(manifest, assistantIds, roots);
 }
 
 export default initCommand;

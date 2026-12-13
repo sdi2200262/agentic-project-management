@@ -3,7 +3,7 @@
     "sourceDir": "templates",
     "outputDir": "dist",
     "cleanOutput": true,
-    "minCliVersion": "1.0.5"
+    "minCliVersion": "1.1.0"
   },
   "targets": [
     {
@@ -26,7 +26,7 @@
       "conflictsWith": [
         "agents-single-skill"
       ],
-      "postInstallNote": "To start planning, invoke the apm-1-initiate-planner skill in a new chat."
+      "postInstallNote": "In a new chat in this workspace, ask your agent to use the apm-1-initiate-planner skill to start planning."
     },
     {
       "id": "claude",
@@ -41,7 +41,7 @@
       "conflictsWith": [
         "claude-single-skill"
       ],
-      "postInstallNote": "To start planning, invoke the apm-1-initiate-planner skill in a new chat."
+      "postInstallNote": "In a new chat in this workspace, ask your agent to use the apm-1-initiate-planner skill to start planning."
     },
     {
       "id": "agents-single-skill",
@@ -56,7 +56,7 @@
       "conflictsWith": [
         "agents"
       ],
-      "postInstallNote": "[RESEARCH PREVIEW] To start planning, invoke the apm skill in a new chat and ask it to start the planning phase."
+      "postInstallNote": "Research preview. In a new chat in this workspace, ask your agent to start planning with the apm skill."
     },
     {
       "id": "claude-single-skill",
@@ -71,7 +71,7 @@
       "conflictsWith": [
         "claude"
       ],
-      "postInstallNote": "[RESEARCH PREVIEW] To start planning, invoke the apm skill in a new chat and ask it to start the planning phase."
+      "postInstallNote": "Research preview. In a new chat in this workspace, ask your agent to start planning with the apm skill."
     }
   ]
 }

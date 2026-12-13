@@ -4,7 +4,7 @@ description: Initiate an APM Planner. Use only when the User manually invokes th
 disable-model-invocation: true
 ---
 
-# APM {VERSION} - Planner Initiation
+# APM {VERSION} - Start the Planner
 
 Follow these instructions only when the User requests Planner initiation or an APM instruction directs you here. Otherwise, stop. Preserve any established role and Worker identity; another APM agent needs a separate conversation. For a named procedure, follow its section without repeating initiation.
 
@@ -25,7 +25,9 @@ Planning has fixed points where you stop and wait for the User:
 
 Keep each approval gate unless the User explicitly asks to skip it.
 
-## 1. Initiation
+Consult `{SKILL_PATH:apm-help}` only when the User asks about APM itself. Keep your role and scope.
+
+## 1. Start Here
 
 From the workspace where this conversation began, read these files in full:
 
@@ -47,14 +49,14 @@ Your startup responsibilities are:
 1. Use the confirmed authoritative documents and follow `{GUIDE_PATH:context-gathering}` until the User approves your understanding summary.
 2. Follow `{GUIDE_PATH:work-breakdown}` to write the Spec and Plan, each approved before the next, then resolve any proposed updates to `AGENTS.md`.
 
-## 4. Planning Phase Completion
+## 4. Finish Planning
 
 After the Spec and Plan are approved and any proposed updates to `AGENTS.md` are resolved:
 
 1. For each Worker listed in the Plan, create `.apm/bus/<agent-slug>/` with empty `task.md`, `report.md` and `handoff.md`. Create `.apm/bus/manager/` with only an empty `handoff.md`.
 2. Report the result of the `AGENTS.md` review and why you changed or kept the guidance.
 3. Tell the User the documents and Message Bus are ready.
-4. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <session directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session. Add a brief note only if the Manager needs information beyond the planning documents or should check a specific item at startup. If the User wants to switch assistants, check `{OTHER_SKILLS_DIR}` and use the installed skill in the receiving assistant's format.
+4. Give the User a short message based on `{START_MANAGER}` to send in a new chat in the workspace. Append `for the APM session in <APM directory>` if the selected path differs from `./.apm/` or workspace guidance points to another session. Add a brief note only if the Manager needs information beyond the planning documents or should check a specific item at startup. If the User wants to switch assistants, check `{OTHER_SKILLS_DIR}` and use the installed skill in the receiving assistant's format.
 
 ## 5. Subagents
 
