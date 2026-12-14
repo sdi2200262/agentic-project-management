@@ -9,7 +9,7 @@
 
 import { OFFICIAL_REPO, CLI_VERSION, CLI_MAJOR_VERSION } from '../core/constants.js';
 import { CLIError } from '../core/errors.js';
-import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
+import { getInstalledFiles, readMetadata, writeMetadata, createMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel, templateSource } from '../core/metadata.js';
 import { assertCompatibleTargets, formatAssistantList, assistantNamesFromManifest, resolveUpdateTargets } from '../core/assistants.js';
 import { fetchOfficialReleases, fetchCustomReleases, getLatestRelease, fetchReleaseManifest, getRequiredBundles, parseVersion, isStableRelease, assertSplitSupport } from '../services/releases.js';
 import { downloadBundles, prepareBundleInstall, inspectBundleInstall, applyBundleInstall, assertInstructionChangesApproved } from '../services/extractor.js';
@@ -44,6 +44,7 @@ export async function updateCommand(options = {}) {
   if (archiveName !== undefined) await chooseArchiveName(sessionParent, metadata, { name: archiveName });
 
   logger.row('Current release', metadata.releaseVersion, 17);
+  logger.row('Source', templateSource(metadata), 17);
   let release;
 
   if (metadata.source === 'official') {

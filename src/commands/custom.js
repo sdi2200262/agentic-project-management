@@ -64,7 +64,8 @@ export async function customCommand(options = {}) {
   const existing = await readMetadata(sessionParent);
   if (existing) {
     const label = sessionLabel(existing);
-    logger.warn(`This session is already initialized (${label ? `session ${label}, ` : ''}${existing.source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
+    const source = existing.source === 'official' ? 'official' : existing.repository;
+    logger.warn(`This session is already initialized (${label ? `session ${label}, ` : ''}${source} ${existing.releaseVersion}, ${logger.plural(existing.assistants.length, 'installation target')}).`);
     console.log();
     logger.info(`Run ${command('add')} to add targets, ${command('update')} to update, or ${command('archive')} to archive the session.`);
     return;
@@ -125,7 +126,7 @@ export async function customCommand(options = {}) {
   const manifest = await logger.progress('Fetching release manifest', () => fetchReleaseManifest(release));
 
   console.log();
-  installationDetails(roots, release.tag_name);
+  installationDetails(roots, release.tag_name, { source: repoString });
   const selection = await chooseInstallation(manifest, { name, force, ids: assistantArgs });
   if (!selection) return;
   const { assistantIds, sessionName } = selection;

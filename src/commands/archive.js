@@ -8,7 +8,7 @@
 
 import path from 'path';
 import { CLIError } from '../core/errors.js';
-import { readMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel } from '../core/metadata.js';
+import { readMetadata, getAssistantNames, sessionPaths, sessionCommand, sessionLabel, templateSource } from '../core/metadata.js';
 import { formatAssistantList } from '../core/assistants.js';
 import { assertArchiveName, createArchive, planArchive, listArchivesWithInfo, inspectArchiveDeletion, inspectArchiveDeletions, removeArchives } from '../services/archive.js';
 import { back, confirmDestructiveAction } from '../ui/prompts.js';
@@ -68,6 +68,7 @@ async function listMode(sessionParent) {
     if (metadata.sessionId) logger.row('Session ID', metadata.sessionId, width);
     if (metadata.sessionName) logger.row('Session name', metadata.sessionName, width);
     logger.row('Template release', metadata.releaseVersion || 'Unknown', width);
+    logger.row('Source', templateSource(metadata), width);
     logger.row('Targets', formatAssistantList(metadata.assistants || [], getAssistantNames(metadata)) || 'Unknown', width);
     logger.row('Archived', metadata.archivedAt || 'Unknown', width);
     if (metadata.archivedWorktrees?.length) logger.row('Worktrees', String(metadata.archivedWorktrees.length), width);
