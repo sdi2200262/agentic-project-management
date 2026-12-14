@@ -2,6 +2,13 @@
 
 APM versions its CLI (npm) and templates (GitHub Releases) separately using [Semantic Versioning](https://semver.org/). Entries follow [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). See [CONTRIBUTING.md](CONTRIBUTING.md#releases) for release rules.
 
+## CLI v1.1.1 - 2026-12-14
+
+### Changed
+
+* `apm status` warns when the selected `.apm/` directory does not exist, and marks missing metadata and differing or missing instructions with `Warning.`.
+* Show the template source (`Official templates` or the custom repository) alongside the release version in `archive --list`, `update`, `init`, `custom`, `add`, and `remove`.
+
 ## CLI v1.1.0 + Templates v1.4.0 - 2026-12-13
 
 ### Breaking Changes

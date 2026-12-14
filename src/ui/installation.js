@@ -2,7 +2,7 @@
 import path from 'node:path';
 import { input, select } from '@inquirer/prompts';
 import { CLIError } from '../core/errors.js';
-import { isSessionName, sessionLabel } from '../core/metadata.js';
+import { isSessionName, sessionLabel, templateSource } from '../core/metadata.js';
 import { findTargetConflicts } from '../core/assistants.js';
 import { isInteractive, ask, back, confirmChoice } from './prompts.js';
 import { accent, muted, row, info, warn } from './logger.js';
@@ -20,12 +20,13 @@ function targetChoices(manifest, installed) {
   });
 }
 
-export function installationDetails(roots, release, metadata, message) {
+export function installationDetails(roots, release, { metadata, source, message } = {}) {
   info(message || 'APM will install the agent instructions in this workspace and create the session documents in your APM directory.');
   console.log();
   row('Workspace', roots.workspaceRoot, 18);
   row('APM directory', roots.sessionDir + path.sep, 18);
   row('Template release', release, 18);
+  row('Source', source || templateSource(metadata), 18);
   if (metadata) {
     row('Session', sessionLabel(metadata) || 'Unnamed', 18);
     row('Targets', metadata.assistants.join(', ') || 'None', 18);

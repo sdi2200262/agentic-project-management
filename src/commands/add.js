@@ -49,7 +49,7 @@ export async function addCommand(options = {}) {
   }
 
   // Fetch the same release
-  installationDetails(roots, metadata.releaseVersion, metadata, 'APM will install instructions for another target using this session’s template release.');
+  installationDetails(roots, metadata.releaseVersion, { metadata, message: 'APM will install instructions for another target using this session’s template release.' });
   const release = await logger.progress('Fetching release', () => fetchReleaseByTag(metadata.repository, metadata.releaseVersion));
   const manifest = await logger.progress('Fetching release manifest', () => fetchReleaseManifest(release));
 

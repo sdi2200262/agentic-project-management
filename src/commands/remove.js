@@ -41,7 +41,7 @@ export async function removeCommand(options = {}) {
   const names = getAssistantNames(metadata);
   const label = id => formatAssistant(id, names[id]);
 
-  installationDetails(roots, metadata.releaseVersion, metadata, 'APM will remove the selected targets’ instructions and keep the session documents.');
+  installationDetails(roots, metadata.releaseVersion, { metadata, message: 'APM will remove the selected targets’ instructions and keep the session documents.' });
 
   let assistantIds;
   if (assistantArgs?.length) {

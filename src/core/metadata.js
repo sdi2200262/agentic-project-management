@@ -39,6 +39,14 @@ export function sessionLabel(metadata) {
   return sessionId || sessionName || null;
 }
 
+/** Describe the template source for display: official templates, a custom repository, or unknown. */
+export function templateSource(metadata) {
+  if (metadata?.source === 'official') return 'Official templates';
+  if (typeof metadata?.repository === 'string' && metadata.repository) return metadata.repository;
+  if (metadata?.source === 'custom') return 'Custom templates';
+  return 'Unknown';
+}
+
 // The home directory or its settings directory may itself be a symlink.
 async function realPathIfPresent(directory) {
   try {
@@ -234,5 +242,6 @@ export default {
   generateSessionId,
   isSessionName,
   assertSessionName,
-  sessionLabel
+  sessionLabel,
+  templateSource
 };
